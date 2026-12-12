@@ -1,8 +1,8 @@
-# Salon
+# Masach
 
 A quiet, fast home screen for Android TV, built from scratch for the boxes people actually own.
 
-Most Android TV launchers are ad surfaces with an app grid bolted on. Salon is the opposite: one screen, your apps, a clock, and nothing that moves unless you move it. It is designed RTL-first for Hebrew, but works for any locale.
+Most Android TV launchers are ad surfaces with an app grid bolted on. Masach is the opposite: one screen, your apps, a clock, and nothing that moves unless you move it. It is designed RTL-first for Hebrew, but works for any locale.
 
 > **סטטוס:** בשלב עיצוב. הקוד ייכתב אחרי אישור שפת העיצוב. אין עדיין APK.
 

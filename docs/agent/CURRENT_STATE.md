@@ -4,7 +4,7 @@
 
 ## Done
 
-- Repo created, name chosen: **Salon**, package `io.github.davidrotner.salon`.
+- Repo created, name chosen: **Masach**, package `io.github.davidrotner.masach`.
 - Brief, license, README.
 - First visual pass: 3 HTML mockups (A quiet single row, B cinematic shelf, C category collections) in the original scratch folder.
 - Decision: no "Continue watching" row. User explicitly does not want it.

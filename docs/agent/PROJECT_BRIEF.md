@@ -1,6 +1,6 @@
-# Salon — Project brief
+# Masach — Project brief
 
-**Name:** Salon (סלון) · repo `salon-tv`
+**Name:** Masach (מסך) · repo `masach-launcher`
 **One line:** a quiet, fast, ad-free home screen for Android TV, Hebrew/RTL first.
 **License:** MIT · **Owner:** David Rotner
 

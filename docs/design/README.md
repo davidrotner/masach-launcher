@@ -1,6 +1,6 @@
 # Design
 
-This folder holds the design language for Salon.
+This folder holds the design language for Masach.
 
 | File | Purpose |
 |---|---|
