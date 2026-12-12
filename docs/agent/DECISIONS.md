@@ -8,3 +8,6 @@
 | 4 | 2026-12-12 | Android TV 9 / 2GB is the primary target | that is the actual device at home |
 | 5 | 2026-12-12 | Design first, code after approval | avoids building the wrong UI twice |
 | 6 | 2026-12-12 | Renamed Salon -> Masach (מסך), repo `masach-launcher`, package `io.github.davidrotner.masach` | user: "Salon" describes a room, not the product; the name must say what it is |
+| 7 | 2026-12-12 | Design book v1.0 with three directions; recommendation is `cinematic` (red masthead, focus by color inversion) with 3 amendments | strongest focus legibility at 3m + continues the brand language; the amendments keep it inside the 2GB budget |
+| 8 | 2026-12-12 | App tiles carry the name as text only, no service logos | we do not invent or copy assets; the tile must render without any image loading |
+| 9 | 2026-12-12 | Focus on a filled (accent) element uses a white ring, not the accent ring | red-on-red is invisible; found while rendering the empty-state CTA |

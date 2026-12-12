@@ -1,11 +1,22 @@
 # Design
 
-This folder holds the design language for Masach.
+The design language for Masach, as a book plus working sources.
 
 | File | Purpose |
 |---|---|
-| `DESIGN_BOOK.md` / `.html` | the full design book: brand, tokens, type, spacing, motion, focus, components |
-| `directions/` | three visual directions, each rendered at 1920x1080 with a PNG proof |
-| `mapping/` | remote buttons → actions → components; screen state matrix |
+| `DESIGN_BOOK.md` | the full text: principles, brand, directions, tokens, remote map, components, screens, RTL, perf |
+| `design-book.html` | the same book as a document you open in a browser. Self-contained: fonts are embedded, no network calls |
+| `directions/<slug>/` | three visual directions: `home.png`, `states.png`, `home.html`, `states.html`, `NOTES.md` |
+| `screens/` | the eight-screen matrix rendered at 1920x1080 |
+| `screens.html` | source for the matrix. `?s=five|twenty|empty|loading|error|search|settings|wallpaper` |
+| `tokens.css` | colour, type and geometry tokens of the approved direction + embedded Heebo |
 
-Rules: every screen must be specified at 1920x1080, RTL first, with focus, pressed, disabled, loading, empty and error states.
+Regenerate a screen:
+
+```bash
+google-chrome --headless=new --disable-gpu --hide-scrollbars \
+  --force-device-scale-factor=1 --window-size=1920,1080 \
+  --screenshot=screens/search.png "file://$PWD/screens.html?s=search"
+```
+
+Rules: every screen is specified at 1920x1080, RTL first, with focus, pressed, disabled, loading, empty and error states. No service logos, no stock imagery, no network assets.

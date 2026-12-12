@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>Masach · screen matrix · direction B</title>
+<link rel="stylesheet" href="tokens.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1920px;height:1080px;overflow:hidden}
+body{background:var(--bg);color:var(--txt);font-family:Heebo,sans-serif;direction:rtl;-webkit-font-smoothing:antialiased}
+.screen{position:absolute;inset:0;display:grid;grid-template-rows:300px 1fr 76px;grid-auto-rows:min-content;
+  background:
+    radial-gradient(1100px 700px at 20% 0%,rgba(123,97,255,.13),transparent 62%),
+    radial-gradient(900px 620px at 92% 100%,rgba(255,46,77,.07),transparent 60%),
+    var(--bg)}
+.screen.overlay{grid-template-rows:104px 1fr 76px}
+.body,.mid{grid-row:2}
+.hint{grid-row:3}
+.screen.overlay .hint{grid-row:3}
+.field{grid-row:2}
+.search-body{grid-row:3}
+.screen.overlay[data-screen="search"]{grid-template-rows:104px auto 1fr 76px}
+.screen.overlay[data-screen="search"] .hint{grid-row:4}
+.set,[data-screen="wallpaper"] .wp{grid-row:2}
+[hidden]{display:none!important}
+
+/* ---------- masthead (home screens) ---------- */
+.mast{position:absolute;top:0;right:0;width:640px;height:300px;background:var(--accent);
+  padding:34px 56px 30px 48px;display:flex;flex-direction:column;justify-content:space-between}
+.mast .brand{font:800 17px/1 Heebo;letter-spacing:.16em;color:#12030a;text-align:end}
+.mast .clock{font:900 132px/.82 Heebo;letter-spacing:-7px;color:#12030a;direction:ltr;font-variant-numeric:tabular-nums;text-align:end}
+.mast .date{font:700 21px/1 Heebo;color:#12030a;text-align:end;margin-top:8px}
+.poster{position:absolute;top:64px;right:700px;text-align:end;max-width:640px}
+.poster h1{font:900 84px/.92 Heebo;letter-spacing:-3px;color:var(--txt)}
+.poster h1 i{font-style:normal;color:#6d7a90}
+.poster p{font:500 19px/1.35 Heebo;color:var(--muted);margin-top:18px;max-width:36ch;margin-inline-start:auto;margin-inline-end:0}
+
+/* ---------- compact bar (overlays) ---------- */
+.bar{display:flex;align-items:center;justify-content:space-between;padding:0 80px;height:104px;gap:32px}
+.bar .brand{font:800 16px/1 Heebo;letter-spacing:.16em;color:var(--accent)}
+.bar .clock{font:700 44px/1 Heebo;letter-spacing:-1.5px;font-variant-numeric:tabular-nums;direction:ltr;display:flex;align-items:baseline;gap:16px}
+.bar .clock span{font:500 17px/1 Heebo;color:var(--dim);letter-spacing:0;direction:rtl}
+.bar .tools{display:flex;gap:12px}
+.ic{width:52px;height:52px;border-radius:4px;background:var(--s1);border:1px solid var(--line);display:grid;place-items:center}
+.ic svg{width:24px;height:24px;stroke:var(--txt);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ic.f{background:var(--s2);box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--accent)}
+.pill{display:inline-flex;align-items:center;gap:10px;height:42px;padding:0 18px;border-radius:999px;
+  background:var(--s1);border:1px solid var(--line);font:600 15px/1 Heebo;color:var(--muted)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--cyan);box-shadow:0 0 10px var(--cyan)}
+
+/* ---------- content ---------- */
+.body{padding:26px 80px 20px;display:flex;flex-direction:column;justify-content:center;min-height:0}
+.h-sec{display:flex;align-items:baseline;gap:16px;margin-bottom:26px}
+.h-sec h2{font:800 38px/1.05 Heebo;letter-spacing:-1px}
+.h-sec span{font:500 17px/1 Heebo;color:var(--dim)}
+
+.grid{display:grid;grid-template-columns:repeat(5,var(--tile-w));gap:var(--gutter) var(--gutter);align-content:start}
+.tile{width:var(--tile-w);height:var(--tile-h);border-radius:var(--r);position:relative;overflow:hidden;
+  background:var(--s1);border:1px solid var(--line);box-shadow:0 14px 32px rgba(0,0,0,.28);
+  display:flex;flex-direction:column;justify-content:space-between;padding:16px 18px}
+.tile .cat{font:600 13px/1 Heebo;color:var(--muted);text-align:end}
+.tile b{font:800 26px/1 Heebo;letter-spacing:-.6px;color:var(--txt);text-align:start}
+.tile .lat{font:500 13px/1 Heebo;color:#5c6779;direction:ltr;text-align:start;letter-spacing:.04em}
+.tile.f{background:var(--accent);border-color:var(--accent);transform:scale(1.04);z-index:2;
+  box-shadow:0 0 0 3px var(--bg),0 0 0 8px var(--accent),0 30px 56px rgba(255,46,77,.26)}
+.tile.f b{color:#12030a;font-size:30px}
+.tile.f .cat{color:#12030a;opacity:.75}
+.tile.f .lat{color:#12030a;opacity:.6}
+.tile.skel{background:var(--s1);box-shadow:none;border-color:transparent}
+.tile.skel::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.05),transparent);
+  transform:translateX(100%);animation:sh 1.8s infinite}
+@keyframes sh{to{transform:translateX(-100%)}}
+.tile .warn{position:absolute;top:12px;left:12px;width:20px;height:20px;border-radius:50%;
+  border:1.6px solid var(--accent);display:grid;place-items:center;font:800 12px/1 Heebo;color:var(--accent)}
+
+/* pager */
+.pager{display:flex;align-self:flex-start;align-items:center;gap:10px;margin-top:22px;
+  font:600 15px/1 Heebo;color:var(--dim);direction:ltr}
+.pager i{width:24px;height:3px;border-radius:99px;background:#ffffff26;display:block}
+.pager i.on{background:var(--accent);width:38px}
+
+/* ---------- hint ---------- */
+.hint{display:flex;align-items:center;gap:26px;padding:0 80px 40px;font:600 16px/1 Heebo;color:var(--dim)}
+.hint em{display:inline-flex;align-items:center;gap:8px;font-style:normal}
+.k{display:inline-flex;align-items:center;justify-content:center;min-width:32px;height:28px;padding:0 8px;
+  border-radius:4px;background:#ffffff10;border:1px solid #ffffff24;border-bottom-width:2px;
+  font:600 13px/1 Heebo;color:#c3cfe0}
+.hint .right{margin-inline-start:auto;color:#4a566b;font-weight:500}
+
+/* ---------- states ---------- */
+.mid{display:grid;place-items:center;height:100%;text-align:center}
+.state{max-width:760px;display:flex;flex-direction:column;align-items:center;gap:16px}
+.state .glyph{width:76px;height:76px;border-radius:4px;background:var(--s1);border:1px solid var(--line);
+  display:grid;place-items:center;margin-bottom:4px}
+.state .glyph svg{width:34px;height:34px;stroke:var(--accent);fill:none;stroke-width:2;stroke-linecap:round}
+.state h2{font:900 48px/1.08 Heebo;letter-spacing:-1.6px}
+.state p{font:500 20px/1.45 Heebo;color:var(--muted);max-width:44ch}
+.btn{display:inline-flex;align-items:center;gap:10px;height:60px;padding:0 32px;border-radius:999px;
+  background:var(--accent);color:#12030a;font:800 19px/1 Heebo;margin-top:8px}
+.btn.ghost{background:transparent;border:1px solid #ffffff2e;color:var(--txt)}
+.btn.f{box-shadow:0 0 0 3px var(--bg),0 0 0 6px #fff}
+
+/* loading bar */
+.pbar{position:absolute;top:0;inset-inline:0;height:3px;background:#ffffff10;overflow:hidden}
+.pbar i{position:absolute;inset-block:0;width:30%;background:var(--accent);animation:pb 1.4s ease-in-out infinite}
+@keyframes pb{0%{inset-inline-start:-30%}100%{inset-inline-start:100%}}
+
+/* ---------- search ---------- */
+.field{height:84px;border-radius:999px;background:var(--s1);border:1px solid var(--line);
+  display:flex;align-items:center;gap:16px;padding:0 26px;margin:0 80px 26px}
+.field.f{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--accent)}
+.field svg{width:26px;height:26px;stroke:var(--muted);fill:none;stroke-width:2.2}
+.field .q{font:500 25px/1 Heebo}
+.field .car{width:2px;height:30px;background:var(--accent);animation:bl 1s steps(2) infinite}
+@keyframes bl{50%{opacity:0}}
+.field .mic{margin-inline-start:auto;display:flex;align-items:center;gap:8px;font:600 14px/1 Heebo;color:var(--dim)}
+.search-body{display:grid;grid-template-columns:minmax(0,1fr) 840px;gap:48px;padding:0 80px;min-height:0;align-content:center}
+.res{display:flex;flex-direction:column;gap:8px;min-height:0}
+.res h4{font:700 14px/1 Heebo;color:var(--dim);letter-spacing:.06em;margin-bottom:4px}
+.res .row{display:flex;align-items:center;gap:16px;height:84px;padding:0 18px;border-radius:4px;max-width:620px}
+.res .row.f{background:var(--accent);color:#12030a;box-shadow:0 0 0 3px var(--bg),0 0 0 7px var(--accent)}
+.res .row .sq{width:48px;height:48px;border-radius:4px;background:var(--s2);border:1px solid var(--line);flex:none}
+.res .row b{font:700 20px/1 Heebo}
+.res .row span{font:500 14px/1 Heebo;color:var(--dim);margin-inline-start:auto;direction:ltr}
+.res .row.f span{color:#12030a;opacity:.6}
+.kb{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;align-content:start;min-height:0}
+.key{height:84px;border-radius:4px;background:var(--s1);border:1px solid var(--line);
+  display:grid;place-items:center;font:600 25px/1 Heebo;color:#dbe4f2}
+.key.f{background:var(--accent);color:#12030a;box-shadow:0 0 0 3px var(--bg),0 0 0 7px var(--accent)}
+.key.sys{background:#ffffff08;color:var(--dim);font-size:16px;font-weight:600}
+
+/* ---------- settings ---------- */
+.set{display:grid;grid-template-columns:340px minmax(0,1fr);gap:56px;padding:0 80px;height:100%}
+.set-side{display:flex;flex-direction:column;padding-top:4px}
+.set-side h1{font:900 42px/1.05 Heebo;letter-spacing:-1.2px;margin-bottom:10px}
+.set-side p{font:500 17px/1.5 Heebo;color:var(--muted)}
+.set-side .ver{margin-top:auto;font:500 13px/1.6 Heebo;color:var(--dim);padding-bottom:8px}
+.set-list{display:flex;flex-direction:column;gap:2px;min-height:0}
+.cat{font:700 13px/1 Heebo;color:var(--dim);letter-spacing:.08em;margin:18px 0 8px}
+.cat:first-child{margin-top:0}
+.srow{height:74px;border-radius:4px;display:flex;align-items:center;gap:14px;padding:0 20px}
+.srow.f{background:var(--s1);box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--accent)}
+.srow b{font:600 20px/1 Heebo}
+.srow .meta{margin-inline-start:auto;display:flex;align-items:center;gap:14px;font:500 16px/1 Heebo;color:var(--muted)}
+.srow .meta .chev{font-size:20px;color:var(--dim)}
+.tog{width:52px;height:28px;border-radius:99px;background:#ffffff26;position:relative;display:block}
+.tog i{position:absolute;top:3px;inset-inline-start:3px;width:22px;height:22px;border-radius:50%;background:#fff}
+.tog.on{background:var(--accent)}
+.tog.on i{inset-inline-start:auto;inset-inline-end:3px}
+.sw-mini{width:32px;height:32px;border-radius:3px;border:1px solid #ffffff2e;display:block;flex:none}
+
+/* ---------- wallpaper ---------- */
+.wp{padding:0 80px;height:100%;display:flex;flex-direction:column;justify-content:center}
+.wp-row{display:flex;gap:24px;margin-top:30px}
+.sw{width:330px;height:186px;border-radius:4px;border:1px solid var(--line);position:relative;overflow:hidden;
+  box-shadow:0 14px 30px rgba(0,0,0,.45)}
+.sw.f{box-shadow:0 0 0 3px var(--bg),0 0 0 7px var(--accent),0 26px 50px rgba(255,46,77,.22);transform:scale(1.04);z-index:2}
+.sw.sel::after{content:"✓";position:absolute;top:10px;inset-inline-end:10px;width:28px;height:28px;border-radius:50%;
+  background:var(--accent);color:#12030a;display:grid;place-items:center;font:800 16px/1 Heebo}
+.sw span{position:absolute;bottom:12px;inset-inline-start:14px;font:600 14px/1 Heebo;color:#fff;text-shadow:0 2px 8px #000}
+</style>
+</head>
+<body>
+
+<!-- ============ MASTHEAD PARTIAL (home screens) ============ -->
+<!-- ============ 5 APPS ============ -->
+<section class="screen" data-screen="five">
+  <div class="mast">
+    <div class="brand">מ ס ך</div>
+    <div><div class="clock">21:47</div><div class="date">שבת · 12 בדצמבר 2026</div></div>
+  </div>
+  <div class="poster">
+    <h1>הערב<br><i>במסך.</i></h1>
+    <p>8 אפליקציות, במקום אחד. בלי פרסומות, בלי המלצות.</p>
+  </div>
+  <div class="body">
+    <div class="h-sec"><h2>שלך</h2><span>5 אפליקציות</span></div>
+    <div class="grid">
+      <div class="tile f"><span class="cat">וידאו</span><b>נטפליקס</b><span class="lat">NETFLIX</span></div>
+      <div class="tile"><span class="cat">וידאו</span><b>סטרמיו</b><span class="lat">STREMIO</span></div>
+      <div class="tile"><span class="cat">וידאו</span><b>יוטיוב</b><span class="lat">YOUTUBE</span></div>
+      <div class="tile"><span class="cat">מקומי</span><b>ספריית מדיה</b><span class="lat">LIBRARY</span></div>
+      <div class="tile"><span class="cat">מוזיקה</span><b>ספוטיפיי</b><span class="lat">SPOTIFY</span></div>
+    </div>
+  </div>
+  <div class="hint"><em><span class="k">OK</span> פתח</em><em><span class="k">☰</span> תפריט</em><em><span class="k">◀ ▶</span> מעבר</em><em><span class="k">Back</span> סגור</em><span class="right">1080p · 60Hz</span></div>
+</section>
+
+<!-- ============ 20 APPS ============ -->
+<section class="screen" data-screen="twenty" hidden>
+  <div class="mast">
+    <div class="brand">מ ס ך</div>
+    <div><div class="clock">21:47</div><div class="date">שבת · 12 בדצמבר 2026</div></div>
+  </div>
+  <div class="poster">
+    <h1>הערב<br><i>במסך.</i></h1>
+    <p>20 אפליקציות, שתי שורות בעמוד. הדפדוף נשאר במקום.</p>
+  </div>
+  <div class="body">
+    <div class="h-sec"><h2>שלך</h2><span>20 אפליקציות</span></div>
+    <div class="grid">
+      <div class="tile f"><span class="cat">וידאו</span><b>נטפליקס</b><span class="lat">NETFLIX</span></div>
+      <div class="tile"><span class="cat">וידאו</span><b>סטרמיו</b><span class="lat">STREMIO</span></div>
+      <div class="tile"><span class="cat">וידאו</span><b>יוטיוב</b><span class="lat">YOUTUBE</span></div>
+      <div class="tile"><span class="cat">מקומי</span><b>ספריית מדיה</b><span class="lat">LIBRARY</span></div>
+      <div class="tile"><span class="cat">מוזיקה</span><b>ספוטיפיי</b><span class="lat">SPOTIFY</span></div>
+      <div class="tile"><span class="cat">מדיה</span><b>קודי</b><span class="lat">KODI</span></div>
+      <div class="tile"><span class="cat">אינטרנט</span><b>דפדפן</b><span class="lat">BROWSER</span></div>
+      <div class="tile"><span class="cat">מערכת</span><b>הגדרות</b><span class="lat">SETTINGS</span></div>
+      <div class="tile"><span class="cat">טלוויזיה</span><b>כאן 11</b><span class="lat">KAN 11</span></div>
+      <div class="tile"><span class="cat">טלוויזיה</span><b>ערוצים</b><span class="lat">LIVE TV</span></div>
+    </div>
+    <div class="pager"><i class="on"></i><i></i><span>1 / 2</span></div>
+  </div>
+  <div class="hint"><em><span class="k">OK</span> פתח</em><em><span class="k">◀ ▶</span> מעבר</em><em><span class="k">▶▶</span> עמוד</em><em><span class="k">Back</span> סגור</em><span class="right">עמוד 1 מתוך 2</span></div>
+</section>
+
+<!-- ============ EMPTY ============ -->
+<section class="screen" data-screen="empty" hidden>
+  <div class="mast">
+    <div class="brand">מ ס ך</div>
+    <div><div class="clock">21:47</div><div class="date">שבת · 12 בדצמבר 2026</div></div>
+  </div>
+  <div class="poster">
+    <h1>הערב<br><i>במסך.</i></h1>
+    <p>עוד לא בחרת מה יופיע כאן.</p>
+  </div>
+  <div class="mid">
+    <div class="state">
+      <div class="glyph"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="1.5"/><path d="M8 21h8M12 18v3"/></svg></div>
+      <h2>אין כאן אפליקציות</h2>
+      <p>בחר מה יופיע במסך הבית. אפשר תמיד לחזור ולשנות.</p>
+      <span class="btn f">בחר אפליקציות</span>
+    </div>
+  </div>
+  <div class="hint"><em><span class="k">OK</span> בחר</em><em><span class="k">☰</span> תפריט</em><em><span class="k">ⓘ</span> כל האפליקציות</em></div>
+</section>
+
+<!-- ============ LOADING ============ -->
+<section class="screen" data-screen="loading" hidden>
+  <div class="pbar"><i></i></div>
+  <div class="mast">
+    <div class="brand">מ ס ך</div>
+    <div><div class="clock">21:47</div><div class="date">שבת · 12 בדצמבר 2026</div></div>
+  </div>
+  <div class="poster">
+    <h1>הערב<br><i>במסך.</i></h1>
+    <p>טוען את רשימת האפליקציות. השעון כבר כאן.</p>
+  </div>
+  <div class="body">
+    <div class="h-sec"><h2>טוען</h2><span>רגע אחד</span></div>
+    <div class="grid">
+      <div class="tile skel"></div><div class="tile skel"></div><div class="tile skel"></div><div class="tile skel"></div><div class="tile skel"></div>
+      <div class="tile skel"></div><div class="tile skel"></div><div class="tile skel"></div><div class="tile skel"></div><div class="tile skel"></div>
+    </div>
+  </div>
+  <div class="hint"><em><span class="k">Back</span> בטל</em><em><span class="k">◀ ▶</span> לא זמין בזמן טעינה</em><span class="right">בדרך כלל פחות משנייה</span></div>
+</section>
+
+<!-- ============ ERROR ============ -->
+<section class="screen" data-screen="error" hidden>
+  <div class="mast">
+    <div class="brand">מ ס ך</div>
+    <div><div class="clock">21:47</div><div class="date">שבת · 12 בדצמבר 2026</div></div>
+  </div>
+  <div class="poster">
+    <h1>הערב<br><i>במסך.</i></h1>
+    <p>משהו ברשימת האפליקציות לא הסתדר.</p>
+  </div>
+  <div class="mid">
+    <div class="state">
+      <div class="glyph"><svg viewBox="0 0 24 24"><path d="M12 8v5M12 16.5v.2"/><circle cx="12" cy="12" r="8.6"/></svg></div>
+      <h2>לא הצלחנו לקרוא את רשימת האפליקציות</h2>
+      <p>קורה לפעמים מיד אחרי עדכון מערכת. נסה שוב, או פתח את כל האפליקציות.</p>
+      <span class="btn f">נסה שוב</span>
+    </div>
+  </div>
+  <div class="hint"><em><span class="k">OK</span> נסה שוב</em><em><span class="k">ⓘ</span> כל האפליקציות</em><em><span class="k">Back</span> סגור</em></div>
+</section>
+
+<!-- ============ SEARCH ============ -->
+<section class="screen overlay" data-screen="search" hidden>
+  <div class="bar">
+    <div class="brand">מסך</div>
+    <div class="clock">21:47 <span>שבת · 12.12</span></div>
+    <div class="tools"><div class="pill"><span class="dot"></span> חיפוש מקומי</div></div>
+  </div>
+  <div class="field f">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg>
+      <span class="q">נט</span><span class="car"></span>
+      <span class="mic">🎙 אפשר לדבר לשלט</span>
+    </div>
+  <div class="search-body">
+      <div class="kb">
+        <div class="key">א</div><div class="key">ב</div><div class="key">ג</div><div class="key">ד</div><div class="key">ה</div><div class="key">ו</div>
+        <div class="key">ז</div><div class="key">ח</div><div class="key">ט</div><div class="key">י</div><div class="key">כ</div><div class="key">ל</div>
+        <div class="key">מ</div><div class="key">נ</div><div class="key">ס</div><div class="key">ע</div><div class="key">פ</div><div class="key">צ</div>
+        <div class="key sys">123</div><div class="key sys">ABC</div><div class="key">רווח</div><div class="key sys">מחק</div><div class="key sys">סגור</div><div class="key f sys">הבא</div>
+      </div>
+      <div class="res">
+        <h4>2 תוצאות</h4>
+        <div class="row f"><div class="sq"></div><b>נטפליקס</b><span>com.netflix.ninja</span></div>
+        <div class="row"><div class="sq"></div><b>Net Monitor</b><span>com.example.netmon</span></div>
+      </div>
+  </div>
+  <div class="hint"><em><span class="k">OK</span> הקלד</em><em><span class="k">◀ ▶</span> מעבר</em><em><span class="k">Back</span> מחק ואז סגור</em><span class="right">החיפוש לא יוצא מהמכשיר</span></div>
+</section>
+
+<!-- ============ SETTINGS ============ -->
+<section class="screen overlay" data-screen="settings" hidden>
+  <div class="bar">
+    <div class="brand">מסך</div>
+    <div class="clock">21:47 <span>שבת · 12.12</span></div>
+    <div class="tools">
+      <div class="ic"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg></div>
+      <div class="ic f"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M18.4 5.6l-1.8 1.8M7.4 16.6l-1.8 1.8"/></svg></div>
+    </div>
+  </div>
+  <div class="set">
+    <div class="set-side">
+      <h1>הגדרות</h1>
+      <p>הכול מקומי. שום דבר לא נשלח לשום מקום.</p>
+      <div class="ver">מסך · גרסה 1.0 (1)<br>io.github.davidrotner.masach</div>
+    </div>
+    <div class="set-list">
+      <div class="cat">מראה</div>
+      <div class="srow f"><b>רקע</b><span class="meta"><span class="sw-mini" style="background:linear-gradient(140deg,#17233a,#0a101c)"></span><span class="chev">›</span></span></div>
+      <div class="srow"><b>ערכת נושא</b><span class="meta">כהה<span class="chev">›</span></span></div>
+      <div class="srow"><b>הצג שעון</b><span class="meta"><span class="tog on"><i></i></span></span></div>
+      <div class="cat">מסך הבית</div>
+      <div class="srow"><b>סדר אפליקציות</b><span class="meta">ידני<span class="chev">›</span></span></div>
+      <div class="srow"><b>אפליקציות מוסתרות</b><span class="meta">2<span class="chev">›</span></span></div>
+      <div class="srow"><b>עמודות בגריד</b><span class="meta">5<span class="chev">›</span></span></div>
+      <div class="cat">מקשים</div>
+      <div class="srow"><b>לחיצה ארוכה על OK</b><span class="meta">תפריט הקשר<span class="chev">›</span></span></div>
+      <div class="srow" style="opacity:.45"><b>מקש YouTube</b><span class="meta">לא זוהה בשלט הזה</span></div>
+    </div>
+  </div>
+  <div class="hint"><em><span class="k">OK</span> בחר</em><em><span class="k">▲ ▼</span> מעבר</em><em><span class="k">Back</span> חזור</em><span class="right">הגדרות נשמעות מיד</span></div>
+</section>
+
+<!-- ============ WALLPAPER ============ -->
+<section class="screen overlay" data-screen="wallpaper" hidden>
+  <div class="bar">
+    <div class="brand">מסך</div>
+    <div class="clock">21:47 <span>שבת · 12.12</span></div>
+    <div class="tools"><div class="pill"><span class="dot"></span> 8 רקעים</div></div>
+  </div>
+  <div class="wp">
+    <div class="h-sec"><h2>בחירת רקע</h2><span>משתנה מיד, בלי הפעלה מחדש</span></div>
+    <div class="wp-row">
+      <div class="sw sel" style="background:linear-gradient(150deg,#22345a,#0a1220)"><span>כחול לילה</span></div>
+      <div class="sw f" style="background:radial-gradient(130% 130% at 18% 0%,#ff2e4d7a,#2a0a12 55%,#070b14 100%)"><span>אדמוני</span></div>
+      <div class="sw" style="background:radial-gradient(130% 130% at 82% 4%,#7b61ff80,#1a1233 55%,#070b14 100%)"><span>סגול</span></div>
+      <div class="sw" style="background:radial-gradient(130% 130% at 40% 100%,#5ce1e659,#0b2226 55%,#070b14 100%)"><span>ציאן</span></div>
+      <div class="sw" style="background:#0a0e17"><span>שחור שקט</span></div>
+    </div>
+  </div>
+  <div class="hint"><em><span class="k">OK</span> החל</em><em><span class="k">◀ ▶</span> מעבר</em><em><span class="k">Back</span> ביטול</em><span class="right">רקע מקומי או גרדיאנט</span></div>
+</section>
+
+<script>
+const p = new URLSearchParams(location.search).get('s') || 'five';
+document.querySelectorAll('[data-screen]').forEach(el => { el.hidden = el.dataset.screen !== p; });
+</script>
+</body>
+</html>
