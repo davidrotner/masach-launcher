@@ -14,3 +14,14 @@ captures/
 .DS_Store
 # Node (design tooling)
 node_modules/
+
+# local
+local.properties
+.gradle/
+build/
+*.iml
+.DS_Store
+
+# signing
+*.jks
+keystore.properties

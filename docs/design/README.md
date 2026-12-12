@@ -1,5 +1,7 @@
 # Design
 
+> **Approved language:** [`round2/`](round2/). The directions in `directions/` below were explored earlier and rejected; they are kept for the record.
+
 The design language for Masach, as a book plus working sources.
 
 | File | Purpose |

@@ -1,23 +1,26 @@
 # Open tasks
 
-## Blocking
+## Now
 
-- [ ] **Approve a direction** (recommendation: `cinematic` + 3 amendments, see design book ch. 3). Nothing gets built before this.
+- [ ] Install the release APK on the Mi Box and verify the screen against `docs/design/round2/home.jpg`.
+- [ ] Measure PSS and cold start (`dumpsys meminfo`, logcat `Displayed`); budget <40MB and <1.2s.
+- [ ] Measure frames with `dumpsys gfxinfo` during five minutes of D-pad navigation.
+- [ ] Confirm the Hebrew date renders with Hebrew numerals (ICU on Android 9).
 
-## After approval
+## If the device shows problems
 
-- [ ] Port the approved language to the 8 matrix screens at full geometry (`screens.html` is the source of truth).
-- [ ] Scaffold Android project: Kotlin, minSdk 28, `io.github.davidrotner.masach`, label `מסך`.
-- [ ] Decide Compose for TV vs Views after a PSS spike on the Mi Box (budget: <60MB, <1.2s cold).
-- [ ] Home intent role + app list query (`LauncherApps` / `queryIntentActivities`) + install/uninstall broadcast receiver.
-- [ ] Focus engine: index-based, RTL-aware (LEFT = next), no `nextFocusLeft`.
-- [ ] Key handling per design book ch. 5, including the debug "unmapped key" toast to discover vendor keycodes on the actual remote.
-- [ ] Config: wallpaper, accent, hidden apps, manual order (DataStore, no Room).
-- [ ] Screen states: loading skeleton, empty, error, search overlay with Hebrew keyboard.
-- [ ] Measure PSS + cold start on the Mi Box, compare against budget.
-- [ ] GitHub release APK + install guide for Mi Box S.
+- [ ] Jank: remove the five card shadows, keep the focus glow. Then reduce the drift to a static scale.
+- [ ] Memory: decode wallpapers at 1024x576 instead of 1280x720 (2.4MB per bitmap).
+- [ ] Date: if ICU falls back, format the Hebrew date manually from `HebrewCalendar` fields.
 
-## Design debt (small)
+## Product decisions still open
 
-- [ ] `directions/*/states.html` still carry two bidi nits in numeric ranges (`RAM — 8`, `226×426`); cosmetic, fix when touched.
-- [ ] Decide whether the design book ships as the public `/docs` page on Netlify or stays repo-only.
+- [ ] More than eight launchable apps: second dock row / long-press drawer / not supported.
+- [ ] Wallpaper quality: replace the 1280x720 masters with higher-resolution originals when available.
+- [ ] Default-launcher onboarding: how we ask the user to pick "always".
+- [ ] Release pipeline: GitHub release with the signed APK and an install guide.
+
+## Hygiene
+
+- [ ] Keystore: the local `masach-upload.jks` is fine for sideloading; a proper release key is needed before publishing.
+- [ ] The old design book still documents the rejected directions; add one line at the top pointing to `round2/`.

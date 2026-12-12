@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">מסך</string>
+    <string name="hero_eyebrow">האווירה שלך</string>
+    <string name="wallpaper_current">הרקע הנוכחי</string>
+    <string name="wallpaper_choose">בחירת רקע</string>
+    <string name="hint_nav">ניווט</string>
+    <string name="hint_ok">בחירה</string>
+    <string name="hint_back">חזרה</string>
+    <string name="status_home">מסך הבית</string>
+    <string name="toast_applied">הרקע נבחר · %1$s</string>
+    <string name="toast_app_missing">לא ניתן לפתוח את %1$s</string>
+    <string name="cd_clock">שעון</string>
+    <string name="cd_wallpapers">רקעים קולנועיים</string>
+    <string name="cd_apps">אפליקציות</string>
+    <string name="cd_selected">נבחר</string>
+</resources>

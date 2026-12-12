@@ -1,50 +1,79 @@
-# Masach
+# מסך (Masach)
 
-A quiet, fast home screen for Android TV, built from scratch for the boxes people actually own.
+A quiet home screen for Android TV. One photograph, your apps, the time. No ads, no recommendations, no "continue watching" row. Hebrew/RTL first, built for the boxes people actually own.
 
-Most Android TV launchers are ad surfaces with an app grid bolted on. Masach is the opposite: one screen, your apps, a clock, and nothing that moves unless you move it. It is designed RTL-first for Hebrew, but works for any locale.
+**מסך** is the screen you land on. That is all it tries to be.
 
-> **סטטוס:** בשלב עיצוב. הקוד ייכתב אחרי אישור שפת העיצוב. אין עדיין APK.
+| | |
+|---|---|
+| Package | `io.github.davidrotner.masach` |
+| Min SDK | 28 (Android 9) |
+| Target | Xiaomi Mi Box S, 2GB RAM, 1080p |
+| License | MIT |
 
-## Why
+## What it does
 
-- **Runs on weak hardware.** Target: Xiaomi Mi Box S / Mi Box 4 (Amlogic S905X, 2GB RAM, Android 9 / SDK 28). UI budget under ~40MB RAM, no background services, no web views.
-- **No ads, no sponsored rows, no recommendations.** Ever.
-- **No "Continue watching" row.** State lives in the apps, not in the launcher.
-- **Honest about the remote.** Everything is reachable with D-pad and Back. Focus is always visible.
-- **Hebrew first.** RTL is the default layout, not a translation pass.
-
-## Design
-
-The visual language follows the two most recent Stremio addons we shipped (ScrapisTV and FreeKtuviot): near-black surfaces, one saturated accent, bold Hebrew display type, generous spacing, no gradients-for-the-sake-of-it.
-
-The full design book, three visual directions, and the complete button/state mapping live in [`docs/design/`](docs/design/).
-
-## Roadmap
-
-| Phase | What | Status |
-|---|---|---|
-| 0 | Design book: 3 directions, component inventory, button mapping | in progress |
-| 1 | Launcher skeleton: Home intent, app list, focus engine, RTL | planned |
-| 2 | Customization: wallpaper, categories, hidden apps, accent color | planned |
-| 3 | Release APK + GitHub releases, install guide for Mi Box | planned |
-
-## Target devices
-
-| Device | OS | RAM | Status |
-|---|---|---|---|
-| Xiaomi Mi Box S / Mi Box 4 (MIBOX4) | Android 9 | 2GB | primary target |
-| Android TV 9+ boxes, NVIDIA Shield | Android 9-14 | any | expected to work |
-| Google TV (Chromecast, Sony, TCL) | Android 11+ | any | untested |
+- Full-bleed wallpaper that cross-fades between five scenes, with a slow drift and a soft parallax.
+- A frosted dock with up to eight launchable apps.
+- Clock and Hebrew-calendar date.
+- D-pad first: left/right moves, up/down switches between the carousel and the dock, OK selects, Back restores the saved wallpaper.
+- The carousel chooses wallpapers. It is not a content row.
 
 ## Build
 
 ```bash
-./gradlew assembleDebug
-adb install -r app/build/outputs/apk/debug/app-debug.apk
+./gradlew :app:assembleRelease
 ```
 
-> Note: on some Xiaomi firmware, USB debugging cuts power to the USB port. Turn debugging off when done.
+The APK lands in `app/build/outputs/apk/release/app-release.apk`.
+
+Release builds are signed locally if `keystore.properties` exists (gitignored). Without it the APK is unsigned, which is fine for CI.
+
+Debug build:
+
+```bash
+./gradlew :app:assembleDebug
+```
+
+## Install on the Mi Box
+
+```bash
+adb connect <box-ip>:5555
+adb install -r app/build/outputs/apk/release/app-release.apk
+```
+
+Then press Home and pick **מסך**. To make it the default launcher, choose "always" when Android asks.
+
+> On some Xiaomi firmware, USB debugging cuts power to the USB port. Turn debugging off when done.
+
+## Design
+
+The approved visual language lives in [`docs/design/round2/`](docs/design/round2/): the reference render, the interactive prototype, the token sheet, and [`IMPLEMENTATION.md`](docs/design/round2/IMPLEMENTATION.md) which maps every value from the reference to the code.
+
+Earlier exploration (three rejected directions, the full design book) is in [`docs/design/`](docs/design/).
+
+## Performance budget
+
+| Metric | Budget | Status |
+|---|---|---|
+| PSS | < 40MB | not measured on device |
+| First frame (cold) | < 1.2s | not measured on device |
+| Dropped frames | 0 in 5 min | not measured on device |
+| Bitmaps held | < 10MB | 9.5MB by construction |
+| APK | — | 2.1MB (release, R8) |
+
+The measurement commands are in `docs/design/round2/IMPLEMENTATION.md` §5.
+
+## Structure
+
+```
+app/src/main/java/io/github/davidrotner/masach/
+  MainActivity.kt        Home intent, fullscreen
+  ui/                    HomeScreen, WallpaperStage, Rail, Dock, Chrome, Tokens
+  data/                  ImageStore, AppsRepository, Settings, Wallpapers
+  util/                  HebrewDate, Glyphs
+app/src/main/assets/wallpapers/
+```
 
 ## License
 
