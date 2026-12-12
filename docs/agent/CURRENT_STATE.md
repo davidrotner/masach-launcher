@@ -18,9 +18,12 @@
   - Persistence: chosen wallpaper in SharedPreferences.
 - Builds: `assembleDebug`, `assembleRelease` (R8, signed locally), `lintDebug`, `testDebugUnitTest` all green. Release APK 2.1MB.
 
-## Not verified
+## Verified on an emulator
 
-- **Nothing has run on hardware.** This machine has no device, no emulator (no `/dev/kvm`), and the Mi Box is in use. PSS, cold start and frame times are unmeasured.
+- Ran on an Android TV API 28 emulator at 1920×1080 / 320dpi. Screenshots in `docs/design/round2/` (`app-rail.jpg`, `app-applied.jpg`, `app-dock-focus.jpg`, `compare.jpg`).
+- **PSS 35.8MB** with the full UI, under the 40MB budget.
+- Three real bugs found and fixed: leanback-only apps missing, a single app stretching the dock, and the card reflection rendering as a hard strip.
+- Frame times are meaningless there (TCG, no KVM). Cold start and sustained fps still need the box.
 - Hebrew date formatting depends on `android.icu` data on the device; a fallback is in place but untested.
 - Visual parity was checked against the reference numerically (see `IMPLEMENTATION.md` §2), not on a screen.
 

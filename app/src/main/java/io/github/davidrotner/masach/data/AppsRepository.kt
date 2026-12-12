@@ -1,72 +1,92 @@
 package io.github.davidrotner.masach.data
 
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.content.pm.ResolveInfo
 import io.github.davidrotner.masach.model.AppEntry
 
 /**
- * Reads the launchable apps once per resume and picks the eight that belong in
- * the dock. Known packages keep a fixed order; anything else follows by name.
- * There is no online lookup and no logo download: a tile is a glyph plus a label.
+ * Finds the apps that belong in the dock.
+ *
+ * TV apps are inconsistent: some declare CATEGORY_LAUNCHER, many declare only
+ * CATEGORY_LEANBACK_LAUNCHER. We query both and keep one entry per package,
+ * preferring the leanback activity, then launch that exact component. Known
+ * packages keep a fixed order; the rest follow by label.
  */
 class AppsRepository(private val context: Context) {
 
     fun load(limit: Int = DOCK_SLOTS): List<AppEntry> {
         val pm = context.packageManager
-        val intent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
-        val resolved: List<ResolveInfo> = runCatching {
-            pm.queryIntentActivities(intent, 0)
-        }.getOrDefault(emptyList())
-
         val self = context.packageName
-        val seen = HashSet<String>()
-        val entries = resolved.asSequence()
-            .mapNotNull { info ->
-                val pkg = info.activityInfo?.applicationInfo?.packageName ?: return@mapNotNull null
-                val name = info.activityInfo?.packageName ?: return@mapNotNull null
-                if (pkg.isEmpty() || pkg == self || !seen.add(pkg)) return@mapNotNull null
-                val label = runCatching {
-                    info.activityInfo?.applicationInfo?.loadLabel(pm)?.toString()
-                }.getOrNull()?.takeIf { it.isNotBlank() } ?: name.substringAfterLast('.')
-                AppEntry(packageName = pkg, label = label, glyph = glyphFor(pkg))
+        val chosen = LinkedHashMap<String, Pair<AppEntry, Boolean>>()
+
+        for (category in CATEGORIES) {
+            val intent = Intent(Intent.ACTION_MAIN).addCategory(category)
+            val resolved: List<ResolveInfo> = runCatching {
+                pm.queryIntentActivities(intent, 0)
+            }.getOrDefault(emptyList())
+
+            for (info in resolved) {
+                val activityInfo = info.activityInfo ?: continue
+                val pkg = activityInfo.packageName ?: continue
+                if (pkg == self) continue
+
+                val leanback = category == CATEGORY_LEANBACK
+                val previous = chosen[pkg]
+                if (previous != null && (previous.second || !leanback)) continue
+
+                val label = runCatching { activityInfo.loadLabel(pm)?.toString() }
+                    .getOrNull()?.takeIf { it.isNotBlank() }
+                    ?: pkg.substringAfterLast('.')
+
+                chosen[pkg] = AppEntry(
+                    packageName = pkg,
+                    activityName = activityInfo.name,
+                    label = label,
+                    glyph = glyphFor(pkg),
+                ) to leanback
             }
+        }
+
+        return chosen.values
+            .map { it.first }
             .sortedWith(compareBy({ rank(it.packageName) }, { it.label }))
             .take(limit)
-            .toList()
-
-        return entries
     }
 
     /** Returns true when an activity was actually started. */
-    fun launch(packageName: String): Boolean {
-        val intent = context.packageManager.getLaunchIntentForPackage(packageName) ?: return false
-        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        return runCatching {
-            context.startActivity(intent)
-            true
-        }.getOrDefault(false)
+    fun launch(app: AppEntry): Boolean {
+        val explicit = Intent()
+            .setComponent(ComponentName(app.packageName, app.activityName))
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        if (runCatching { context.startActivity(explicit) }.isSuccess) return true
+
+        val fallback = context.packageManager.getLaunchIntentForPackage(app.packageName)
+            ?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) ?: return false
+        return runCatching { context.startActivity(fallback) }.isSuccess
     }
 
     private fun rank(pkg: String): Int {
-        val index = PREFERRED.indexOfFirst { it.contains(pkg) }
+        val index = PREFERRED.indexOfFirst { it.any { known -> pkg.contains(known) } }
         return if (index >= 0) index else PREFERRED.size
     }
 
-    private fun glyphFor(pkg: String): String = when {
-        KNOWN.any { pkg in it.value } -> KNOWN.entries.first { pkg in it.value }.key
-        else -> "generic"
-    }
+    private fun glyphFor(pkg: String): String =
+        KNOWN.entries.firstOrNull { (_, packages) -> packages.any { pkg.contains(it) } }?.key
+            ?: "generic"
 
     companion object {
         const val DOCK_SLOTS = 8
+
+        private const val CATEGORY_LEANBACK = "android.intent.category.LEANBACK_LAUNCHER"
+        private val CATEGORIES = listOf(Intent.CATEGORY_LAUNCHER, CATEGORY_LEANBACK)
 
         /** Order of the dock. Packages are matched by containment, so vendor variants line up. */
         private val PREFERRED = listOf(
             listOf("com.netflix.ninja", "com.netflix.mediaclient", "com.netflix"),
             listOf("com.stremio"),
-            listOf("com.google.android.youtube"),
+            listOf("com.google.android.youtube", "com.google.android.tv"),
             listOf("com.spotify"),
             listOf("com.android.documentsui", "com.google.android.videos", "org.videolan.vlc"),
             listOf("org.xbmc.kodi"),

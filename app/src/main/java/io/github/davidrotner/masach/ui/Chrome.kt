@@ -30,10 +30,12 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -108,7 +110,13 @@ fun Scrim() {
 @Composable
 fun ClockBlock(modifier: Modifier = Modifier) {
     val d = LocalDesign.current
+    val density = LocalDensity.current
     val now = rememberNow()
+    val clockShadow = Shadow(
+        color = Color(0x50171419),
+        offset = Offset(0f, with(density) { d.px(2f).toPx() }),
+        blurRadius = with(density) { d.px(16f).toPx() },
+    )
     Column(modifier, horizontalAlignment = Alignment.End) {
         Text(
             text = now.first,
@@ -121,6 +129,7 @@ fun ClockBlock(modifier: Modifier = Modifier) {
                 fontWeight = FontWeight.Light,
                 letterSpacing = d.sp(-5f),
                 fontFeatureSettings = "tnum",
+                shadow = clockShadow,
             ),
             textAlign = TextAlign.End,
         )
@@ -134,6 +143,7 @@ fun ClockBlock(modifier: Modifier = Modifier) {
                 fontSize = d.sp(27f),
                 lineHeight = d.sp(34f),
                 fontWeight = FontWeight.Normal,
+                shadow = clockShadow,
             ),
             textAlign = TextAlign.End,
         )
@@ -173,6 +183,12 @@ fun Hero(
     modifier: Modifier = Modifier,
 ) {
     val d = LocalDesign.current
+    val density = LocalDensity.current
+    val heroShadow = Shadow(
+        color = Color(0x80171419),
+        offset = Offset(0f, with(density) { d.px(2f).toPx() }),
+        blurRadius = with(density) { d.px(24f).toPx() },
+    )
     Column(modifier) {
         Text(
             text = stringRes(R.string.hero_eyebrow),
@@ -194,6 +210,7 @@ fun Hero(
                 lineHeight = d.sp(80f),
                 fontWeight = FontWeight.Medium,
                 letterSpacing = d.sp(-1.2f),
+                shadow = heroShadow,
             ),
             textAlign = TextAlign.Start,
         )
@@ -206,6 +223,7 @@ fun Hero(
                 fontSize = d.sp(31f),
                 lineHeight = d.sp(46f),
                 fontWeight = FontWeight.Normal,
+                shadow = heroShadow,
             ),
             textAlign = TextAlign.Start,
         )

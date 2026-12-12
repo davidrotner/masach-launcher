@@ -18,6 +18,7 @@ data class Wallpaper(
  */
 data class AppEntry(
     val packageName: String,
+    val activityName: String,
     val label: String,
     val glyph: String,
 )

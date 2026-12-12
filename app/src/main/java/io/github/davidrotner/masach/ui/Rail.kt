@@ -65,7 +65,7 @@ fun WallpaperRail(
     val d = LocalDesign.current
     Row(
         modifier = modifier,
-        verticalAlignment = Alignment.Top,
+        verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(d.px(24f)),
     ) {
         Wallpapers.all.forEachIndexed { index, wallpaper ->
@@ -188,6 +188,10 @@ private fun SceneCard(
                     .fillMaxWidth()
                     .height(d.px(52f))
                     .offset(y = d.px(179f))
+                    .graphicsLayer {
+                        compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen
+                        alpha = 0.15f
+                    }
                     .drawWithContent {
                         drawContent()
                         drawRect(
@@ -198,10 +202,7 @@ private fun SceneCard(
                             blendMode = BlendMode.DstIn,
                         )
                     }
-                    .graphicsLayer {
-                        scaleY = -1f
-                        alpha = 0.15f
-                    },
+                    .graphicsLayer { scaleY = -1f },
                 contentScale = ContentScale.Crop,
                 alignment = Alignment.BottomCenter,
                 filterQuality = FilterQuality.Low,

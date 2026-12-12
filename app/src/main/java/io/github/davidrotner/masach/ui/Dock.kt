@@ -34,6 +34,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import io.github.davidrotner.masach.data.AppsRepository
 import io.github.davidrotner.masach.model.AppEntry
 import io.github.davidrotner.masach.util.Glyph
 
@@ -89,6 +90,9 @@ fun AppDock(
                     app = app,
                     focused = focused && index == focusedIndex,
                 )
+            }
+            repeat((AppsRepository.DOCK_SLOTS - apps.size).coerceAtLeast(0)) {
+                Spacer(Modifier.weight(1f))
             }
         }
     }

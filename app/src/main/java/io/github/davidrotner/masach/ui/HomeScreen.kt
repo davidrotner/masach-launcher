@@ -99,7 +99,7 @@ private fun HomeContent() {
     }
 
     fun launch(app: AppEntry) {
-        if (!appsRepository.launch(app.packageName)) {
+        if (!appsRepository.launch(app)) {
             showToast(context.getString(R.string.toast_app_missing, app.label))
         }
     }

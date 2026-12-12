@@ -89,38 +89,52 @@ app/src/main/assets/wallpapers/   5 רקעים + 5 תמונות ממוזערות
 
 ---
 
-## 5. מה נבדק ומה לא
+## 5. מה נבדק, על מה, ומה התוצאה
 
-**נבדק כאן:**
-- `assembleDebug`, `assembleRelease` (R8), `lintDebug`, `testDebugUnitTest` — כולם עוברים.
-- APK חתום, 2.1MB, `minSdk 28`, תווית "מסך", הרשאת HOME, בלי הרשאת INTERNET.
-- 3 בדיקות יחידה על מודל הרקעים (אינדקס ברירת מחדל, clamping, שלמות נכסים).
+### הרצה אמיתית על אמולטור
 
-**לא נבדק כאן:** ריצה על המכשיר. בסביבה הזו אין התקן מחובר, אין אמולטור (אין `/dev/kvm`) ואין גישה לסטרימר בזמן צפייה. לכן **לא בוצעה השוואה חזותית על מסך אמיתי ולא נמדד PSS/פריימים.**
+הורכב אמולטור Android TV (API 28, 1920×1080, 320dpi — בדיוק קנבס העיצוב), האפליקציה הותקנה והורצה. שלושה צילומי מסך:
 
-**איך מודדים על ה־Mi Box (3 פקודות):**
+| קובץ | מצב |
+|---|---|
+| `app-rail.jpg` | קרוסלה בפוקוס, רקע חי, תג "✓ נבחר" |
+| `app-applied.jpg` | אחרי מעבר ל"עיר בשעת זהב" — התצוגה המקדימה מתחלפת לפני האישור |
+| `app-dock-focus.jpg` | סרגל בפוקוס: הרקע מטשטש, פריט בפוקוס עם טבעת שמפניה והילה |
+
+`compare.jpg` מציג את הרפרנס מעל ותמונת המכשיר מתחת, אותה סקלה.
+
+### מדידות
+
+| מדד | תוצאה | הערה |
+|---|---|---|
+| PSS | **35.8MB** | `dumpsys meminfo`, אמולטור API 28, UI מלא. מתחת ליעד 40MB |
+| Native heap | 20.3MB | כולל ~9.5MB bitmaps + Skia |
+| Dalvik + ART | 6.0MB | |
+| APK | 2.1MB | release, R8 |
+| פריימים | לא מדיד | האמולטור רץ ב־TCG (אין KVM במכונה), 200ms לפריים — מספר חסר משמעות |
+
+### שלושה באגים שההרצה חשפה ותוקנו
+
+1. **אפליקציות TV לא הופיעו.** חיפוש רק לפי `CATEGORY_LAUNCHER` מפספס אפליקציות שמצהירות רק `LEANBACK_LAUNCHER`. עכשיו שולפים את שתי הקטגוריות, ממזגים לפי חבילה, מעדיפים את רכיב ה־leanback ומשגרים אותו במפורש.
+2. **אפליקציה בודדת תפסה את כל הסרגל.** `weight` התחלק בין מה שקיים. עכשיו תמיד שמונה משבצות שוות, גם אם יש פחות אפליקציות.
+3. **השתקפות כרטיס נראתה כפס כהה קשיח.** המסכה חושבה מחוץ לשכבה. עכשיו `CompositingStrategy.Offscreen` + מסכת `DstIn` בתוך השכבה, וההשתקפות דועכת כמו ברפרנס.
+
+בנוסף: הקרוסלה הייתה מיושרת לראש הרצועה במקום למרכזה (20.5px), וצלליות הטקסט (שעון, Hero) היו חסרות.
+
+### מה עדיין לא נמדד
+
+פריימים אמיתיים, זמן עלייה קרה ויציבות לאורך שעות — רק על ה־Mi Box. הפקודות בסעיף 5.1.
+
+### 5.1 מדידה על המכשיר
 
 ```bash
-./gradlew :app:assembleRelease
 adb install -r app/build/outputs/apk/release/app-release.apk
 adb shell dumpsys meminfo io.github.davidrotner.masach | head -20
-```
-
-לפריימים:
-
-```bash
 adb shell dumpsys gfxinfo io.github.davidrotner.masach reset
 # חמש דקות ניווט בשלט
-adb shell dumpsys gfxinfo io.github.davidrotner.masach | sed -n '/Janky frames/p;/50th/p;/90th/p;/95th/p;/99th/p'
+adb shell dumpsys gfxinfo io.github.davidrotner.masach | grep -E "Janky|50th|90th|95th|99th"
+adb exec-out screencap -p > device.png
 ```
-
-לצילום מסך להשוואה:
-
-```bash
-adb exec-out screencap -p > /tmp/masach-device.png
-```
-
----
 
 ## 6. סיכונים ידועים
 
