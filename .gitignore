@@ -1,0 +1,16 @@
+# Android / Gradle
+.gradle/
+build/
+local.properties
+*.iml
+.idea/
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+!docs/**/*.apk
+# OS
+.DS_Store
+# Node (design tooling)
+node_modules/
