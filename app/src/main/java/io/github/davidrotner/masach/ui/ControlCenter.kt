@@ -124,7 +124,7 @@ fun ControlCenter(
                         ),
                     )
                     T(
-                        text = "MENU לסגירה · OK להפעלה",
+                        text = "BACK לסגירה · OK להפעלה",
                         color = Palette.HintText.copy(alpha = 0.7f),
                         style = TextStyle(
                             fontFamily = HebrewFont,

@@ -266,6 +266,7 @@ fun HintBar(modifier: Modifier = Modifier) {
         "◀ ▶" to stringRes(R.string.hint_nav),
         "OK" to stringRes(R.string.hint_ok),
         "↩" to stringRes(R.string.hint_back),
+        "OK ארוך" to stringRes(R.string.hint_control),
     )
     Row(
         modifier = modifier,

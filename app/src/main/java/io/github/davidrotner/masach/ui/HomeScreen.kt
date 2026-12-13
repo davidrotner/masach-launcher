@@ -50,11 +50,14 @@ import io.github.davidrotner.masach.data.SystemMetrics
 import io.github.davidrotner.masach.data.Wallpapers
 import io.github.davidrotner.masach.model.AppEntry
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 private enum class Zone { Rail, Dock }
+
+private const val LONG_PRESS_MS = 500L
 
 /**
  * Root composable. The design is authored on a 960x540 dp canvas (1920x1080 at
@@ -107,6 +110,9 @@ private fun HomeContent() {
         mutableStateOf(SystemMetrics.Snapshot(0, 0, 0f, 1f, null))
     }
     var lastLoad by remember { mutableLongStateOf(0L) }
+    var okDownAt by remember { mutableLongStateOf(0L) }
+    var okLongFired by remember { mutableStateOf(false) }
+    var okLongJob by remember { mutableStateOf<Job?>(null) }
 
     fun showToast(message: String) {
         toast = message
@@ -222,6 +228,21 @@ private fun HomeContent() {
             .focusRequester(focusRequester)
             .focusable()
             .onPreviewKeyEvent { event ->
+                if (event.type == KeyEventType.KeyUp) {
+                    val isOk = event.key == Key.DirectionCenter || event.key == Key.Enter ||
+                        event.key == Key.NumPadEnter
+                    if (isOk && !remoteTest && !panelOpen) {
+                        okLongJob?.cancel()
+                        val held = android.os.SystemClock.elapsedRealtime() - okDownAt
+                        if (!okLongFired && held < LONG_PRESS_MS) {
+                            if (zone == Zone.Rail) applyWallpaper(selected)
+                            else apps.getOrNull(dockIndex)?.let(::launch)
+                        }
+                        okLongFired = false
+                        return@onPreviewKeyEvent true
+                    }
+                    return@onPreviewKeyEvent false
+                }
                 if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
 
                 // 1. Remote inspector swallows everything except Back.
@@ -280,9 +301,25 @@ private fun HomeContent() {
                     }
 
                     Key.DirectionCenter, Key.Enter, Key.NumPadEnter -> {
+                        // Some remotes flag the hold instead of repeating; honour both.
+                        if (event.nativeKeyEvent.isLongPress) {
+                            okLongFired = true
+                            panelIndex = 0
+                            panelOpen = true
+                            return@onPreviewKeyEvent true
+                        }
                         if (event.nativeKeyEvent.repeatCount == 0) {
-                            if (zone == Zone.Rail) applyWallpaper(selected)
-                            else apps.getOrNull(dockIndex)?.let(::launch)
+                            okDownAt = android.os.SystemClock.elapsedRealtime()
+                            okLongFired = false
+                            okLongJob?.cancel()
+                            okLongJob = scope.launch {
+                                delay(LONG_PRESS_MS)
+                                if (!okLongFired) {
+                                    okLongFired = true
+                                    panelIndex = 0
+                                    panelOpen = true
+                                }
+                            }
                         }
                         true
                     }

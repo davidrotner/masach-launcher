@@ -8,6 +8,7 @@
     <string name="hint_ok">בחירה</string>
     <string name="hint_back">חזרה</string>
     <string name="status_home">מסך הבית</string>
+    <string name="hint_control">שליטה</string>
     <string name="toast_applied">הרקע נבחר · %1$s</string>
     <string name="toast_app_missing">לא ניתן לפתוח את %1$s</string>
     <string name="cd_clock">שעון</string>

@@ -20,7 +20,7 @@
 
 ## Control centre (round 2)
 
-- MENU opens a glass panel: memory, storage, temperature, background motion toggle, remote key inspector.
+- Long-press OK (or MENU, where the remote has it) opens a glass panel: memory, storage, temperature, background motion toggle, remote key inspector.
 - Memory action uses `killBackgroundProcesses` (works on Android 9; the OS limits it from 11+).
 - No root, no system permissions; anything that needs them was left out on purpose.
 - Screenshots: `docs/design/round2/control-center.jpg`, `remote-test.jpg`.
