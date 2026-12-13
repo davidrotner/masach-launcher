@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -220,7 +219,7 @@ private fun SceneCard(
                 horizontalArrangement = Arrangement.spacedBy(d.px(6f)),
             ) {
                 SelectedCheck(d.px(16f))
-                Text(
+                T(
                     text = stringRes(R.string.cd_selected),
                     color = Color.White,
                     style = TextStyle(

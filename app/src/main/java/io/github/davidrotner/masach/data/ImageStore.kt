@@ -36,6 +36,13 @@ class ImageStore(context: Context) {
 
     suspend fun thumb(path: String): Bitmap? = cached(thumbs, path) { decode(path) }
 
+    /**
+     * Cached-or-decode on the calling thread. 380x214 is a ~3ms decode; it is
+     * only used for the very first paint, before the full wallpaper is ready.
+     */
+    fun thumbNow(path: String): Bitmap? =
+        thumbs.get(path) ?: decode(path)?.also { thumbs.put(path, it) }
+
     suspend fun blurred(path: String): Bitmap? = cached(blurred, path) {
         val source = cached(full, path) { decode(path) } ?: return@cached null
         boxBlur(scaleDown(source, 4), passes = 2, radius = 2)

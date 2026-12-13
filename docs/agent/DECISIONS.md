@@ -15,3 +15,7 @@
 | 11 | 2026-12-12 | Implement natively in Compose, no WebView | explicit product requirement; also the only way to stay inside the 40MB / 60fps budget |
 | 12 | 2026-12-12 | Dock blur is a pre-blurred 320x180 bitmap cross-faded on focus, not a live blur | API 28 has no RenderEffect; a live blur costs more than the rest of the screen combined |
 | 13 | 2026-12-12 | Wallpapers stay at 1280x720 and are upscaled by the GPU | halves bitmap memory versus 1080p with no visible difference behind the scrim |
+| 14 | 2026-12-13 | Background motion off by default, toggle in the control centre | 0 frames at rest versus 60fps of full-screen animation; the user asked for maximum speed |
+| 15 | 2026-12-13 | No Material3 dependency | we only used Text; removing it cut classes and Dalvik heap without changing a pixel |
+| 16 | 2026-12-13 | Control centre is an overlay, not a settings screen | the approved design has one screen; a modal keeps the composition intact |
+

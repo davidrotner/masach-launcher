@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -118,7 +117,7 @@ fun ClockBlock(modifier: Modifier = Modifier) {
         blurRadius = with(density) { d.px(16f).toPx() },
     )
     Column(modifier, horizontalAlignment = Alignment.End) {
-        Text(
+        T(
             text = now.first,
             color = Palette.Text,
             maxLines = 1,
@@ -134,7 +133,7 @@ fun ClockBlock(modifier: Modifier = Modifier) {
             textAlign = TextAlign.End,
         )
         Spacer(Modifier.height(d.px(17f)))
-        Text(
+        T(
             text = now.second,
             color = Palette.Text,
             maxLines = 1,
@@ -154,7 +153,7 @@ fun ClockBlock(modifier: Modifier = Modifier) {
 fun Brand(modifier: Modifier = Modifier) {
     val d = LocalDesign.current
     Column(modifier) {
-        Text(
+        T(
             text = "מסך",
             color = Palette.Text,
             style = TextStyle(
@@ -190,7 +189,7 @@ fun Hero(
         blurRadius = with(density) { d.px(24f).toPx() },
     )
     Column(modifier) {
-        Text(
+        T(
             text = stringRes(R.string.hero_eyebrow),
             color = Palette.Eyebrow,
             style = TextStyle(
@@ -201,7 +200,7 @@ fun Hero(
             ),
         )
         Spacer(Modifier.height(d.px(13f)))
-        Text(
+        T(
             text = title,
             color = Palette.Text,
             style = TextStyle(
@@ -215,7 +214,7 @@ fun Hero(
             textAlign = TextAlign.Start,
         )
         Spacer(Modifier.height(d.px(13f)))
-        Text(
+        T(
             text = subtitle,
             color = Palette.HeroBody,
             style = TextStyle(
@@ -247,7 +246,7 @@ private fun ApplyPill(label: String) {
         horizontalArrangement = Arrangement.spacedBy(d.px(15f)),
     ) {
         CheckGlyph(d.px(24f))
-        Text(
+        T(
             text = label,
             color = Palette.ApplyFg,
             style = TextStyle(
@@ -283,7 +282,7 @@ fun HintBar(modifier: Modifier = Modifier) {
                 )
             }
             Row(horizontalArrangement = Arrangement.spacedBy(d.px(7f))) {
-                Text(
+                T(
                     text = item.first,
                     color = Palette.Text,
                     style = TextStyle(
@@ -292,7 +291,7 @@ fun HintBar(modifier: Modifier = Modifier) {
                         fontWeight = FontWeight.Normal,
                     ),
                 )
-                Text(
+                T(
                     text = item.second,
                     color = Palette.HintText,
                     style = TextStyle(
@@ -309,7 +308,7 @@ fun HintBar(modifier: Modifier = Modifier) {
 @Composable
 fun StatusLabel(modifier: Modifier = Modifier) {
     val d = LocalDesign.current
-    Text(
+    T(
         text = stringRes(R.string.status_home),
         color = Palette.HintText.copy(alpha = 0.8f),
         modifier = modifier,
@@ -339,7 +338,7 @@ fun Toast(message: String, modifier: Modifier = Modifier) {
             }
             .padding(horizontal = d.px(30f), vertical = d.px(16f))
     ) {
-        Text(
+        T(
             text = message,
             color = Palette.Text,
             style = TextStyle(

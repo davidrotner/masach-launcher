@@ -2,6 +2,10 @@
 
 ## Now
 
+- [ ] Measure the same numbers on the Mi Box: PSS, idle frames, cold start.
+- [ ] Check that MENU exists on the actual remote; if not, expose the panel another way.
+- [ ] Verify `killBackgroundProcesses` frees anything on Android 9 with the real app set.
+
 - [ ] Install the release APK on the Mi Box and verify the screen against `docs/design/round2/home.jpg`.
 - [ ] Measure PSS and cold start (`dumpsys meminfo`, logcat `Displayed`); budget <40MB and <1.2s.
 - [ ] Measure frames with `dumpsys gfxinfo` during five minutes of D-pad navigation.

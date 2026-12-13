@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -168,7 +167,7 @@ private fun RowScope.DockItem(app: AppEntry, focused: Boolean) {
             color = if (focused) Color.White else Palette.Text,
         )
         Spacer(Modifier.height(d.px(11f)))
-        Text(
+        T(
             text = app.label,
             color = if (focused) Color.White else Palette.Text,
             maxLines = 1,

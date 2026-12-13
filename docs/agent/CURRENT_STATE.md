@@ -18,6 +18,20 @@
   - Persistence: chosen wallpaper in SharedPreferences.
 - Builds: `assembleDebug`, `assembleRelease` (R8, signed locally), `lintDebug`, `testDebugUnitTest` all green. Release APK 2.1MB.
 
+## Control centre (round 2)
+
+- MENU opens a glass panel: memory, storage, temperature, background motion toggle, remote key inspector.
+- Memory action uses `killBackgroundProcesses` (works on Android 9; the OS limits it from 11+).
+- No root, no system permissions; anything that needs them was left out on purpose.
+- Screenshots: `docs/design/round2/control-center.jpg`, `remote-test.jpg`.
+
+## Performance (round 2)
+
+- Material3 removed; text draws on `BasicText`.
+- Background motion is **off by default**: `dumpsys gfxinfo` shows **0 frames rendered in 10 seconds at rest**. The toggle in the panel restores it.
+- PSS 33.2MB (was 35.9MB), APK 2.0MB.
+- First paint uses the cached thumbnail, so there is no black frame while the wallpaper decodes.
+
 ## Verified on an emulator
 
 - Ran on an Android TV API 28 emulator at 1920×1080 / 320dpi. Screenshots in `docs/design/round2/` (`app-rail.jpg`, `app-applied.jpg`, `app-dock-focus.jpg`, `compare.jpg`).

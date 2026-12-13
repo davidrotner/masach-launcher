@@ -14,7 +14,15 @@ class Settings(context: Context) {
             prefs.edit().putInt(KEY_WALLPAPER, value.coerceIn(0, Wallpapers.all.lastIndex)).apply()
         }
 
+    /** Off by default: a static screen is the fastest screen on this box. */
+    var motionEnabled: Boolean
+        get() = prefs.getBoolean(KEY_MOTION, false)
+        set(value) {
+            prefs.edit().putBoolean(KEY_MOTION, value).apply()
+        }
+
     private companion object {
         const val KEY_WALLPAPER = "wallpaper_index"
+        const val KEY_MOTION = "motion_enabled"
     }
 }

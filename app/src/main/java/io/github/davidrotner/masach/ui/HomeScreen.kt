@@ -1,5 +1,8 @@
 package io.github.davidrotner.masach.ui
 
+import android.app.Activity
+import android.content.Intent
+import android.provider.Settings as AndroidSettings
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Box
@@ -15,10 +18,12 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -33,6 +38,7 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalLifecycleOwner
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -40,6 +46,7 @@ import io.github.davidrotner.masach.R
 import io.github.davidrotner.masach.data.AppsRepository
 import io.github.davidrotner.masach.data.ImageStore
 import io.github.davidrotner.masach.data.Settings
+import io.github.davidrotner.masach.data.SystemMetrics
 import io.github.davidrotner.masach.data.Wallpapers
 import io.github.davidrotner.masach.model.AppEntry
 import kotlinx.coroutines.Dispatchers
@@ -71,11 +78,13 @@ fun HomeScreen() {
 @Composable
 private fun HomeContent() {
     val context = LocalContext.current
+    val view = LocalView.current
     val d = LocalDesign.current
     val scope = rememberCoroutineScope()
     val focusRequester = remember { FocusRequester() }
     val imageStore = remember { ImageStore(context) }
     val appsRepository = remember { AppsRepository(context) }
+    val metrics = remember { SystemMetrics(context) }
     val settings = remember { Settings(context) }
 
     var saved by remember { mutableIntStateOf(settings.wallpaperIndex) }
@@ -87,9 +96,30 @@ private fun HomeContent() {
     var toast by remember { mutableStateOf<String?>(null) }
     var toastTick by remember { mutableIntStateOf(0) }
 
+    var motion by remember { mutableStateOf(settings.motionEnabled) }
+    var panelOpen by remember { mutableStateOf(false) }
+    var panelIndex by remember { mutableIntStateOf(0) }
+    var remoteTest by remember { mutableStateOf(false) }
+    var lastKey by remember { mutableStateOf("") }
+    var lastCode by remember { mutableIntStateOf(-1) }
+    var lastScan by remember { mutableIntStateOf(-1) }
+    var snapshot by remember {
+        mutableStateOf(SystemMetrics.Snapshot(0, 0, 0f, 1f, null))
+    }
+    var lastLoad by remember { mutableLongStateOf(0L) }
+
     fun showToast(message: String) {
         toast = message
         toastTick++
+    }
+
+    fun refreshApps(force: Boolean = false) {
+        val now = android.os.SystemClock.elapsedRealtime()
+        if (!force && now - lastLoad < 800L) return
+        lastLoad = now
+        scope.launch {
+            apps = withContext(Dispatchers.IO) { appsRepository.load() }
+        }
     }
 
     fun applyWallpaper(index: Int) {
@@ -104,12 +134,51 @@ private fun HomeContent() {
         }
     }
 
+    fun openStorageSettings() {
+        val intent = Intent(AndroidSettings.ACTION_INTERNAL_STORAGE_SETTINGS)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        val fallback = Intent(AndroidSettings.ACTION_SETTINGS)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        runCatching {
+            context.startActivity(
+                if (intent.resolveActivity(context.packageManager) != null) intent else fallback
+            )
+        }
+    }
+
+    fun activateCard(index: Int) {
+        when (index) {
+            0 -> scope.launch {
+                val (before, after) = withContext(Dispatchers.IO) { metrics.releaseBackground() }
+                snapshot = withContext(Dispatchers.IO) { metrics.snapshot() }
+                val freed = (after - before).coerceAtLeast(0)
+                showToast(if (freed > 0) "פינינו $freed MB" else "אין מה לפנות כרגע")
+            }
+            1 -> openStorageSettings()
+            3 -> {
+                motion = !motion
+                settings.motionEnabled = motion
+                showToast(if (motion) "תנועת רקע פעילה" else "מצב מהיר")
+            }
+            4 -> {
+                remoteTest = true
+                lastKey = ""
+                lastCode = -1
+                lastScan = -1
+            }
+            else -> Unit
+        }
+    }
+
+    // Wallpapers first, then the thumbnails: the big decode owns the disk at startup.
     LaunchedEffect(Unit) {
         thumbs = Wallpapers.all.map { imageStore.thumb(it.thumb)?.asImageBitmap() }
     }
-
     LaunchedEffect(Unit) {
         apps = withContext(Dispatchers.IO) { appsRepository.load() }
+    }
+    LaunchedEffect(Unit) {
+        snapshot = withContext(Dispatchers.IO) { metrics.snapshot() }
     }
 
     LaunchedEffect(toastTick) {
@@ -118,14 +187,20 @@ private fun HomeContent() {
         toast = null
     }
 
+    // Live numbers only while the panel is on screen.
+    LaunchedEffect(panelOpen) {
+        if (!panelOpen) return@LaunchedEffect
+        while (true) {
+            snapshot = withContext(Dispatchers.IO) { metrics.snapshot() }
+            delay(2_000)
+        }
+    }
+
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     DisposableEffect(lifecycle) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
-                scope.launch {
-                    apps = withContext(Dispatchers.IO) { appsRepository.load() }
-                }
-                if (dockIndex > apps.lastIndex) dockIndex = apps.lastIndex.coerceAtLeast(0)
+                refreshApps()
                 runCatching { focusRequester.requestFocus() }
             }
         }
@@ -133,7 +208,11 @@ private fun HomeContent() {
         onDispose { lifecycle.removeObserver(observer) }
     }
 
-    LaunchedEffect(Unit) { runCatching { focusRequester.requestFocus() } }
+    LaunchedEffect(Unit) {
+        runCatching { focusRequester.requestFocus() }
+        withFrameNanos { }
+        (view.context as? Activity)?.reportFullyDrawn()
+    }
 
     val maxIndex = Wallpapers.all.lastIndex
 
@@ -144,6 +223,33 @@ private fun HomeContent() {
             .focusable()
             .onPreviewKeyEvent { event ->
                 if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
+
+                // 1. Remote inspector swallows everything except Back.
+                if (remoteTest) {
+                    if (event.key == Key.Back || event.key == Key.Escape) {
+                        remoteTest = false
+                    } else {
+                        lastKey = android.view.KeyEvent.keyCodeToString(event.nativeKeyEvent.keyCode).removePrefix("KEYCODE_")
+                        lastCode = event.nativeKeyEvent.keyCode
+                        lastScan = event.nativeKeyEvent.scanCode
+                    }
+                    return@onPreviewKeyEvent true
+                }
+
+                // 2. Control centre.
+                if (panelOpen) {
+                    when (event.key) {
+                        Key.DirectionLeft -> if (panelIndex < 4) panelIndex++
+                        Key.DirectionRight -> if (panelIndex > 0) panelIndex--
+                        Key.DirectionCenter, Key.Enter, Key.NumPadEnter ->
+                            if (event.nativeKeyEvent.repeatCount == 0) activateCard(panelIndex)
+                        Key.Back, Key.Escape, Key.Menu -> panelOpen = false
+                        else -> Unit
+                    }
+                    return@onPreviewKeyEvent true
+                }
+
+                // 3. Home.
                 when (event.key) {
                     Key.DirectionLeft -> {
                         if (zone == Zone.Rail) {
@@ -175,12 +281,15 @@ private fun HomeContent() {
 
                     Key.DirectionCenter, Key.Enter, Key.NumPadEnter -> {
                         if (event.nativeKeyEvent.repeatCount == 0) {
-                            if (zone == Zone.Rail) {
-                                applyWallpaper(selected)
-                            } else {
-                                apps.getOrNull(dockIndex)?.let(::launch)
-                            }
+                            if (zone == Zone.Rail) applyWallpaper(selected)
+                            else apps.getOrNull(dockIndex)?.let(::launch)
                         }
+                        true
+                    }
+
+                    Key.Menu -> {
+                        panelIndex = 0
+                        panelOpen = true
                         true
                     }
 
@@ -198,6 +307,7 @@ private fun HomeContent() {
             index = selected,
             dockFocused = zone == Zone.Dock,
             parallax = (selected - Wallpapers.DEFAULT_INDEX) * 5f,
+            motion = motion,
         )
         Scrim()
 
@@ -274,5 +384,18 @@ private fun HomeContent() {
                     .padding(bottom = d.px(244f)),
             )
         }
+
+        ControlCenter(
+            visible = panelOpen && !remoteTest,
+            cards = ControlCards.build(snapshot, motion, apps.size),
+            focusedIndex = panelIndex,
+        )
+
+        RemoteTestOverlay(
+            visible = remoteTest,
+            lastKey = lastKey,
+            lastCode = lastCode,
+            lastScan = lastScan,
+        )
     }
 }

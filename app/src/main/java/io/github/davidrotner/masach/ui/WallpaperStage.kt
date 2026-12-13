@@ -53,6 +53,7 @@ fun WallpaperStage(
     index: Int,
     dockFocused: Boolean,
     parallax: Float,
+    motion: Boolean,
 ) {
     val context = LocalContext.current
     val store = remember { ImageStore(context) }
@@ -116,7 +117,7 @@ fun WallpaperStage(
         onDispose { lifecycle.removeObserver(observer) }
     }
 
-    val drift: ComposeState<Float> = if (resumed) {
+    val drift: ComposeState<Float> = if (resumed && motion) {
         val transition = rememberInfiniteTransition(label = "drift")
         transition.animateFloat(
             initialValue = 1f,
@@ -138,7 +139,24 @@ fun WallpaperStage(
     )
     val parallaxPx = with(density) { d.px(parallaxDp).toPx() }
 
+    // Instant first paint: the thumbnail is decoded synchronously only while
+    // there is no full-size bitmap yet (a ~3ms decode for a 380x214 JPEG).
+    val immediate = remember(index) {
+        if (front == null) store.thumbNow(Wallpapers.all[index].thumb)?.asImageBitmap() else null
+    }
+
     Box(Modifier.fillMaxSize().clipToBounds()) {
+        if (front == null) {
+            immediate?.let { bitmap ->
+                WallpaperLayer(
+                    bitmap = bitmap,
+                    alpha = { 1f },
+                    scale = { 1f },
+                    translationX = { 0f },
+                    filterQuality = FilterQuality.Low,
+                )
+            }
+        }
         front?.let { bitmap ->
             WallpaperLayer(
                 bitmap = bitmap,
