@@ -98,13 +98,12 @@ class RemoteHomeLookIntegrationTest {
 
     @Test
     fun pairingEntryPreservesPreviousCardsAndFocusAndBlocksRemoteForWholeSession() {
-        assertEquals(11, ControlCardCount)
-        assertEquals(9, BACKUP_CARD_INDEX)
-        assertEquals(10, PAIRING_CARD_INDEX)
+        assertEquals(6, ControlCardCount)
+        assertEquals(0, BACKUP_CARD_INDEX)
+        assertEquals(3, PAIRING_CARD_INDEX)
         val home = homeSource()
-        assertTrue(home.contains("internal const val PAIRING_CARD_INDEX = 10"))
-        assertTrue(home.contains("PAIRING_CARD_ACTION_INDEX -> openPairing()"))
-        assertTrue(home.contains("label = \"צימוד וחיבור\""))
+        assertTrue(home.contains("internal const val PAIRING_CARD_INDEX = 3"))
+        assertTrue(home.contains("PAIRING_CARD_INDEX -> openPairing()"))
         assertTrue(home.contains("fun openPairing()"))
         assertTrue(home.contains("overlay = Overlay.Pairing"))
         assertTrue(home.contains("pairingReturnPanelIndex = panelIndex"))
@@ -141,8 +140,7 @@ class RemoteHomeLookIntegrationTest {
         val center = resolveProjectFile(
             "src/main/java/io/github/davidrotner/masach/ui/ControlCenter.kt",
         ).readText()
-        assertTrue(center.contains("internal const val ControlColumns = 5"))
-        assertTrue(center.contains("internal const val ControlCardCount = 11"))
-        assertTrue(center.contains("cards.chunked(ControlColumns)"))
+        assertTrue(center.contains("internal const val ControlColumns = 1"))
+        assertTrue(center.contains("internal const val ControlCardCount = 6"))
     }
 }

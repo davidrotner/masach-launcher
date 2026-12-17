@@ -47,7 +47,6 @@ class AboutProfileTest {
         assertEquals(UNPAIRED_STATUS, info.pairingStatus)
         assertNull(info.warning)
         assertTrue(info.pairingStatus.startsWith("לא מחובר"))
-        assertTrue(info.pairingStatus.contains("אין צימוד פעיל"))
         assertFalse(info.pairingStatus.contains("מצומד"))
     }
 
@@ -155,24 +154,13 @@ class AboutProfileTest {
         return candidates.firstOrNull { it.isFile } ?: candidates.first()
     }
 
-    @Test fun controlCentreGridFitsAllElevenCards() {
-        assertEquals(11, ControlCardCount)
-        assertEquals(5, ControlColumns)
-        assertEquals(1, moveGridIndex(0, ControlCardCount, ControlColumns, NavDirection.Left))
-        assertEquals(4, moveGridIndex(3, ControlCardCount, ControlColumns, NavDirection.Left))
-        assertEquals(4, moveGridIndex(4, ControlCardCount, ControlColumns, NavDirection.Left))
-        assertEquals(3, moveGridIndex(4, ControlCardCount, ControlColumns, NavDirection.Right))
-        assertEquals(7, moveGridIndex(8, ControlCardCount, ControlColumns, NavDirection.Right))
+    @Test fun settingsListHasSixEntriesMovedUpAndDown() {
+        assertEquals(6, ControlCardCount)
+        assertEquals(1, ControlColumns)
+        assertEquals(1, moveGridIndex(0, ControlCardCount, ControlColumns, NavDirection.Down))
+        assertEquals(5, moveGridIndex(5, ControlCardCount, ControlColumns, NavDirection.Down))
         assertEquals(0, moveGridIndex(0, ControlCardCount, ControlColumns, NavDirection.Up))
-        assertEquals(5, moveGridIndex(0, ControlCardCount, ControlColumns, NavDirection.Down))
-        assertEquals(8, moveGridIndex(3, ControlCardCount, ControlColumns, NavDirection.Down))
-        assertEquals(3, moveGridIndex(8, ControlCardCount, ControlColumns, NavDirection.Up))
-        assertEquals(9, moveGridIndex(4, ControlCardCount, ControlColumns, NavDirection.Down))
-        assertEquals(9, moveGridIndex(8, ControlCardCount, ControlColumns, NavDirection.Left))
-        assertEquals(10, moveGridIndex(9, ControlCardCount, ControlColumns, NavDirection.Down))
-        assertEquals(5, moveGridIndex(10, ControlCardCount, ControlColumns, NavDirection.Up))
-        assertEquals(10, moveGridIndex(10, ControlCardCount, ControlColumns, NavDirection.Left))
-        assertEquals(10, moveGridIndex(10, ControlCardCount, ControlColumns, NavDirection.Right))
+        assertEquals(2, moveGridIndex(2, ControlCardCount, ControlColumns, NavDirection.Left))
     }
 
     @Test fun dPadDirectionsFollowPhysicalDirectionInRtlAndLtr() {

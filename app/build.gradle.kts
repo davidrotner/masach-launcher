@@ -85,8 +85,8 @@ abstract class GenerateBuildMetadataTask : DefaultTask() {
 // GitHub has no releases or tags and the local devices run code 1, but the
 // owner still has to confirm no higher code was distributed elsewhere before
 // publication.
-val appVersionName = "1.2.0"
-val appVersionCode = 3
+val appVersionName = "1.2.1"
+val appVersionCode = 4
 val releaseChannel = "stable"
 val debugChannel = "debug"
 

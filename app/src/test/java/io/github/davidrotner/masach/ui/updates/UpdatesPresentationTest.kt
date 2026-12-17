@@ -65,7 +65,7 @@ class UpdatesPresentationTest {
         assertEquals(UPDATES_CURRENT_TITLE, current.statusTitle)
         assertTrue(current.availability is UpdatesAvailability.Current)
         assertEquals("1.1.0 (קוד 2)", current.installedVersionText)
-        assertEquals("16/12/2026 12:34 UTC", current.lastSuccessfulCheckText)
+        assertEquals(formatLastSuccessfulCheck(1_797_424_496L), current.lastSuccessfulCheckText)
         assertTrue(current.banners.none { it.id == UpdatesBannerId.DOWNLOAD_FAILED })
         assertFalse(current.allDisplayText().contains(UPDATES_CHECK_FAILED_TITLE))
 
@@ -333,10 +333,14 @@ class UpdatesPresentationTest {
 
     @Test
     fun formattingUsesDeterministicUtcAndByteUnits() {
-        assertEquals("טרם בוצעה בדיקה מוצלחת", formatLastSuccessfulCheck(null))
+        assertEquals("טרם בוצעה בדיקה", formatLastSuccessfulCheck(null))
         assertEquals(
-            "16/12/2026 12:34 UTC",
-            formatLastSuccessfulCheck(1_797_424_496L),
+            "16/12/2026 12:34",
+            formatLastSuccessfulCheck(1_797_424_496L, java.time.ZoneOffset.UTC, java.time.LocalDate.of(2026, 1, 1)),
+        )
+        assertEquals(
+            "היום ב־12:34",
+            formatLastSuccessfulCheck(1_797_424_496L, java.time.ZoneOffset.UTC, java.time.LocalDate.of(2026, 12, 16)),
         )
         assertEquals("512 בתים", formatByteSize(512L))
         assertEquals("1.00 MB (1048576 בתים)", formatByteSize(1_048_576L))

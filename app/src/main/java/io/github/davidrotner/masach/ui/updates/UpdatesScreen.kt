@@ -28,6 +28,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -72,6 +74,8 @@ private val UpdatesInsetSurface = Color(0xCC231F28)
 private val UpdatesFocusedSurface = Color(0xFF4A3B34)
 private val UpdatesSelectedSurface = Color(0xCC2E2528)
 private val UpdatesPanelInk = Color(0xFA0C0A11)
+private val UpdatesBackdrop = Color(0xFF141217)
+private val UpdatesOkGreen = Color(0xFF9FD6A8)
 
 /**
  * Self-contained Android TV Updates screen (SPEC R2a / QA14).
@@ -273,10 +277,11 @@ internal fun UpdatesScreen(
             Column(
                 Modifier
                     .fillMaxSize()
-                    .padding(horizontal = d.px(84f), vertical = d.px(40f))
+                    .background(UpdatesBackdrop)
+                    .padding(horizontal = d.px(150f), vertical = d.px(110f))
             ) {
                 UpdatesHeader(ui)
-                Spacer(Modifier.height(d.px(12f)))
+                Spacer(Modifier.height(d.px(40f)))
                 UpdatesStatusPanel(
                     ui = ui,
                     notesScroll = notesScroll,
@@ -284,16 +289,10 @@ internal fun UpdatesScreen(
                         ui.notesText != null,
                     modifier = Modifier.fillMaxWidth().weight(1f),
                 )
-                Spacer(Modifier.height(d.px(12f)))
-                UpdatesModesPanel(
-                    ui = ui,
-                    modifier = Modifier.fillMaxWidth().height(d.px(124f)),
-                )
-                Spacer(Modifier.height(d.px(10f)))
-                UpdatesActionsPanel(
-                    ui = ui,
-                    modifier = Modifier.fillMaxWidth().height(d.px(112f)),
-                )
+                Spacer(Modifier.height(d.px(30f)))
+                UpdatesActionsPanel(ui = ui, modifier = Modifier.fillMaxWidth())
+                Spacer(Modifier.height(d.px(36f)))
+                UpdatesModesPanel(ui = ui, modifier = Modifier.fillMaxWidth())
             }
             val modal = ui.modal
             if (modal != null) {
@@ -316,32 +315,40 @@ private fun updatesKeyFor(key: Key): UpdatesKey? = when (key) {
 @Composable
 private fun UpdatesHeader(ui: UpdatesUi) {
     val d = LocalDesign.current
-    Row(
-        Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column(Modifier.weight(1f)) {
-            T(
-                text = UPDATES_TITLE,
-                color = Palette.Text,
-                style = TextStyle(
-                    fontFamily = HebrewFont,
-                    fontSize = d.sp(46f),
-                    fontWeight = FontWeight.Medium,
-                ),
-            )
-            T(
-                text = "עדכוני GitHub רשמיים · TV יציב בלבד · ללא שרת או טלפון",
-                color = Palette.HintText.copy(alpha = 0.78f),
-                style = TextStyle(fontFamily = HebrewFont, fontSize = d.sp(20f)),
-            )
-        }
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         T(
-            text = ui.hintText,
-            color = Palette.HintText.copy(alpha = 0.68f),
-            style = TextStyle(fontFamily = HebrewFont, fontSize = d.sp(18f)),
+            text = UPDATES_TITLE,
+            color = Palette.Text,
+            style = TextStyle(fontFamily = HebrewFont, fontSize = d.sp(56f), fontWeight = FontWeight.Light),
         )
+        Spacer(Modifier.weight(1f))
+        T(
+            text = "הגדרות",
+            color = Palette.HintText.copy(alpha = 0.6f),
+            style = TextStyle(fontFamily = HebrewFont, fontSize = d.sp(24f)),
+        )
+    }
+}
+
+/** Small round mark next to the status: check when current, arrow when an update waits. */
+@Composable
+private fun UpdatesStatusMark(newVersion: Boolean) {
+    val d = LocalDesign.current
+    val color = if (newVersion) Palette.Champagne else UpdatesOkGreen
+    androidx.compose.foundation.Canvas(Modifier.size(d.px(64f))) {
+        drawCircle(color.copy(alpha = 0.14f))
+        drawCircle(color.copy(alpha = 0.6f), style = Stroke(d.stroke(2f)))
+        val w = size.width
+        val stroke = Stroke(width = w * 0.06f, cap = androidx.compose.ui.graphics.StrokeCap.Round)
+        val path = androidx.compose.ui.graphics.Path()
+        if (newVersion) {
+            path.moveTo(w * .5f, w * .28f); path.lineTo(w * .5f, w * .64f)
+            path.moveTo(w * .36f, w * .5f); path.lineTo(w * .5f, w * .64f); path.lineTo(w * .64f, w * .5f)
+            path.moveTo(w * .33f, w * .74f); path.lineTo(w * .67f, w * .74f)
+        } else {
+            path.moveTo(w * .32f, w * .52f); path.lineTo(w * .45f, w * .65f); path.lineTo(w * .69f, w * .38f)
+        }
+        drawPath(path, color, style = stroke)
     }
 }
 
@@ -353,6 +360,8 @@ private fun UpdatesStatusPanel(
     modifier: Modifier = Modifier,
 ) {
     val d = LocalDesign.current
+    val current = ui.availability is UpdatesAvailability.Current
+    val available = ui.availability is UpdatesAvailability.UpdateAvailable
     val statusColor = when {
         ui.availability is UpdatesAvailability.Failed -> UpdatesErrorText
         ui.availability is UpdatesAvailability.RuntimeUnavailable ||
@@ -360,156 +369,91 @@ private fun UpdatesStatusPanel(
             ui.availability is UpdatesAvailability.UnsupportedDevice ||
             ui.availability is UpdatesAvailability.InstalledIdentityUnavailable ->
             UpdatesWarningText
-        ui.availability is UpdatesAvailability.UpdateAvailable -> Palette.Champagne
-        ui.availability is UpdatesAvailability.Current -> UpdatesSuccessText
         else -> Palette.Text
     }
-    Column(
-        modifier
-            .panelSurface(d, d.px(26f))
-            .padding(horizontal = d.px(26f), vertical = d.px(16f))
-    ) {
+    Column(modifier) {
         ui.message?.let { message ->
             UpdatesMessageBanner(message)
-            Spacer(Modifier.height(d.px(8f)))
+            Spacer(Modifier.height(d.px(16f)))
         }
-        Row(
-            Modifier.fillMaxWidth().weight(1f),
-            horizontalArrangement = Arrangement.spacedBy(d.px(18f)),
-        ) {
-            Column(Modifier.weight(0.95f).fillMaxHeight()) {
-                UpdatesInfoBlock(
-                    label = "גרסה מותקנת",
-                    value = ui.installedVersionText,
-                )
-                Spacer(Modifier.height(d.px(10f)))
-                UpdatesInfoBlock(
-                    label = "בדיקה מוצלחת אחרונה",
-                    value = ui.lastSuccessfulCheckText,
-                )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            if (current || available) {
+                UpdatesStatusMark(newVersion = available)
+                Spacer(Modifier.width(d.px(22f)))
             }
-            Column(
+            T(
+                text = ui.statusTitle,
+                color = statusColor,
+                modifier = Modifier.semantics { contentDescription = ui.statusTitle },
+                style = TextStyle(fontFamily = HebrewFont, fontSize = d.sp(70f), fontWeight = FontWeight.Medium),
+            )
+        }
+        Spacer(Modifier.height(d.px(12f)))
+        val line = buildString {
+            append("גרסה ")
+            append(ui.installedVersionText.substringBefore(" ("))
+            append(" · נבדק ")
+            append(ui.lastSuccessfulCheckText)
+            ui.updateVersionText?.let { append(" · "); append(it) }
+            ui.updateSizeText?.let { append(" · "); append(it) }
+        }
+        T(
+            text = line,
+            color = Palette.HeroBody.copy(alpha = 0.85f),
+            style = TextStyle(fontFamily = HebrewFont, fontSize = d.sp(31f)),
+        )
+        if (!current && !available && ui.statusBody.isNotBlank()) {
+            Spacer(Modifier.height(d.px(8f)))
+            T(
+                text = ui.statusBody,
+                color = Palette.HintText.copy(alpha = 0.8f),
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                style = TextStyle(fontFamily = HebrewFont, fontSize = d.sp(26f), lineHeight = d.sp(34f)),
+            )
+        }
+        ui.progress?.let { progress ->
+            Spacer(Modifier.height(d.px(22f)))
+            UpdatesProgressView(progress)
+        }
+        if (ui.banners.isNotEmpty()) {
+            Spacer(Modifier.height(d.px(18f)))
+            ui.banners.forEach { banner ->
+                UpdatesBannerView(banner)
+                Spacer(Modifier.height(d.px(8f)))
+            }
+        }
+        if (ui.notesText != null) {
+            Spacer(Modifier.height(d.px(18f)))
+            val notes = ui.notesText
+            val radius = d.px(20f)
+            Box(
                 Modifier
-                    .weight(1.15f)
-                    .fillMaxHeight()
-                    .verticalScroll(rememberScrollState())
-            ) {
-                T(
-                    text = ui.statusTitle,
-                    color = statusColor,
-                    modifier = Modifier.semantics { contentDescription = ui.statusTitle },
-                    style = TextStyle(
-                        fontFamily = HebrewFont,
-                        fontSize = d.sp(31f),
-                        lineHeight = d.sp(38f),
-                        fontWeight = FontWeight.Medium,
-                    ),
-                )
-                Spacer(Modifier.height(d.px(6f)))
-                T(
-                    text = ui.statusBody,
-                    color = Palette.HintText,
-                    style = TextStyle(
-                        fontFamily = HebrewFont,
-                        fontSize = d.sp(21f),
-                        lineHeight = d.sp(28f),
-                    ),
-                )
-                if (ui.banners.isNotEmpty()) {
-                    Spacer(Modifier.height(d.px(10f)))
-                    ui.banners.forEach { banner ->
-                        UpdatesBannerView(banner)
-                        Spacer(Modifier.height(d.px(6f)))
-                    }
-                }
-            }
-            val hasSide = ui.updateVersionText != null ||
-                ui.updateSizeText != null ||
-                ui.notesText != null ||
-                ui.progress != null
-            if (hasSide) {
-                Column(Modifier.weight(1.25f).fillMaxHeight()) {
-                    ui.updateVersionText?.let { line ->
-                        T(
-                            text = line,
-                            color = Palette.Champagne,
-                            style = TextStyle(
-                                fontFamily = HebrewFont,
-                                fontSize = d.sp(23f),
-                                fontWeight = FontWeight.Medium,
-                            ),
-                        )
-                    }
-                    ui.updateSizeText?.let { line ->
-                        T(
-                            text = line,
-                            color = Palette.HintText,
-                            style = TextStyle(fontFamily = HebrewFont, fontSize = d.sp(19f)),
-                        )
-                    }
-                    ui.progress?.let { progress ->
-                        Spacer(Modifier.height(d.px(10f)))
-                        UpdatesProgressView(progress)
-                    }
-                    if (ui.notesText != null) {
-                        Spacer(Modifier.height(d.px(8f)))
-                        T(
-                            text = ui.notesTitle ?: "שינויים",
-                            color = Palette.Champagne,
-                            style = TextStyle(
-                                fontFamily = HebrewFont,
-                                fontSize = d.sp(21f),
-                                fontWeight = FontWeight.Medium,
-                            ),
-                        )
-                        Spacer(Modifier.height(d.px(4f)))
-                        val notes = ui.notesText
-                        val radius = d.px(16f)
-                        Box(
-                            Modifier
-                                .fillMaxWidth()
-                                .weight(1f)
-                                .background(
-                                    color = if (notesFocused) {
-                                        UpdatesFocusedSurface.copy(alpha = 0.72f)
-                                    } else {
-                                        UpdatesInsetSurface
-                                    },
-                                    shape = RoundedCornerShape(radius),
-                                )
-                                .drawBehind {
-                                    if (notesFocused) {
-                                        drawRoundRect(
-                                            color = Palette.Focus,
-                                            cornerRadius = CornerRadius(radius.toPx()),
-                                            style = Stroke(d.stroke(4f)),
-                                        )
-                                    }
-                                }
-                                .verticalScroll(notesScroll)
-                                .padding(horizontal = d.px(16f), vertical = d.px(10f))
-                                .semantics {
-                                    contentDescription = "שינויים: $notes" +
-                                        if (notesFocused) {
-                                            ". בפוקוס. למעלה ולמטה לגלילה, שמאלה או ימינה לחזרה."
-                                        } else {
-                                            ""
-                                        }
-                                }
-                        ) {
-                            T(
-                                text = notes,
-                                color = Palette.HintText,
-                                modifier = Modifier.fillMaxWidth(),
-                                style = TextStyle(
-                                    fontFamily = HebrewFont,
-                                    fontSize = d.sp(19f),
-                                    lineHeight = d.sp(26f),
-                                ),
+                    .fillMaxWidth()
+                    .weight(1f)
+                    .background(
+                        color = if (notesFocused) UpdatesFocusedSurface.copy(alpha = 0.72f) else UpdatesInsetSurface,
+                        shape = RoundedCornerShape(radius),
+                    )
+                    .drawBehind {
+                        if (notesFocused) {
+                            drawRoundRect(
+                                color = Palette.Focus,
+                                cornerRadius = CornerRadius(radius.toPx()),
+                                style = Stroke(d.stroke(4f)),
                             )
                         }
                     }
-                }
+                    .verticalScroll(notesScroll)
+                    .padding(horizontal = d.px(24f), vertical = d.px(16f))
+                    .semantics { contentDescription = "שינויים: $notes" }
+            ) {
+                T(
+                    text = notes,
+                    color = Palette.HintText,
+                    modifier = Modifier.fillMaxWidth(),
+                    style = TextStyle(fontFamily = HebrewFont, fontSize = d.sp(24f), lineHeight = d.sp(32f)),
+                )
             }
         }
     }
@@ -660,116 +604,21 @@ private fun UpdatesModesPanel(
     val d = LocalDesign.current
     Column(modifier) {
         T(
-            text = "עדכונים אוטומטיים מ־GitHub · רק הפצות TV יציבות מהמאגר הרשמי",
-            color = Palette.HintText.copy(alpha = 0.7f),
-            style = TextStyle(fontFamily = HebrewFont, fontSize = d.sp(18f)),
+            text = "בדיקה אוטומטית",
+            color = Palette.Eyebrow.copy(alpha = 0.8f),
+            style = TextStyle(fontFamily = HebrewFont, fontSize = d.sp(24f)),
         )
-        Spacer(Modifier.height(d.px(5f)))
-        Row(
-            Modifier.fillMaxWidth().weight(1f),
-            horizontalArrangement = Arrangement.spacedBy(d.px(12f)),
-        ) {
+        Spacer(Modifier.height(d.px(14f)))
+        Row(horizontalArrangement = Arrangement.spacedBy(d.px(18f))) {
             ui.modes.forEach { item ->
-                UpdatesModeCard(
-                    item = item,
-                    modifier = Modifier.weight(1f).fillMaxHeight(),
+                UpdatesPill(
+                    label = item.label,
+                    focused = item.focused,
+                    selected = item.selected,
+                    enabled = true,
+                    description = "${item.label}. ${item.description}",
                 )
             }
-        }
-    }
-}
-
-@Composable
-private fun UpdatesModeCard(
-    item: UpdatesModeItem,
-    modifier: Modifier = Modifier,
-) {
-    val d = LocalDesign.current
-    val radius = d.px(18f)
-    val focused = item.focused
-    val isSelected = item.selected
-    Box(
-        modifier
-            .drawBehind {
-                val radiusPx = radius.toPx()
-                drawRoundRect(
-                    color = when {
-                        focused -> UpdatesFocusedSurface
-                        isSelected -> UpdatesSelectedSurface
-                        else -> UpdatesInsetSurface
-                    },
-                    cornerRadius = CornerRadius(radiusPx),
-                )
-                drawRoundRect(
-                    color = when {
-                        focused -> Palette.Focus
-                        isSelected -> Palette.Champagne.copy(alpha = 0.65f)
-                        else -> Color(0x33FFFFFF)
-                    },
-                    cornerRadius = CornerRadius(radiusPx),
-                    style = Stroke(
-                        when {
-                            focused -> d.stroke(4f)
-                            isSelected -> d.stroke(2f)
-                            else -> d.stroke(1f)
-                        }
-                    ),
-                )
-            }
-            .semantics {
-                role = Role.Button
-                selected = isSelected
-                contentDescription = "${item.label}. ${item.description}" +
-                    (if (isSelected) " נבחר." else "") +
-                    (if (focused) " בפוקוס." else "")
-            }
-            .padding(horizontal = d.px(16f), vertical = d.px(8f)),
-        contentAlignment = Alignment.CenterStart,
-    ) {
-        Column(Modifier.fillMaxWidth()) {
-            Row(
-                Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                T(
-                    text = item.label,
-                    color = if (focused || isSelected) Palette.Text else Palette.HintText,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    style = TextStyle(
-                        fontFamily = HebrewFont,
-                        fontSize = d.sp(22f),
-                        fontWeight = if (focused || isSelected) {
-                            FontWeight.Medium
-                        } else {
-                            FontWeight.Normal
-                        },
-                    ),
-                )
-                if (isSelected) {
-                    T(
-                        text = "נבחר",
-                        color = Palette.Champagne,
-                        style = TextStyle(
-                            fontFamily = HebrewFont,
-                            fontSize = d.sp(16f),
-                            fontWeight = FontWeight.Medium,
-                        ),
-                    )
-                }
-            }
-            T(
-                text = item.description,
-                color = Palette.HintText.copy(alpha = 0.76f),
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-                style = TextStyle(
-                    fontFamily = HebrewFont,
-                    fontSize = d.sp(16f),
-                    lineHeight = d.sp(20f),
-                ),
-            )
         }
     }
 }
@@ -781,118 +630,83 @@ private fun UpdatesActionsPanel(
 ) {
     val d = LocalDesign.current
     if (ui.actions.isEmpty()) return
-    Row(
-        modifier,
-        horizontalArrangement = Arrangement.spacedBy(d.px(12f)),
-    ) {
+    Row(modifier, horizontalArrangement = Arrangement.spacedBy(d.px(22f))) {
         ui.actions.forEach { action ->
-            val focused = ui.focusArea == UpdatesFocusArea.ACTIONS &&
-                ui.focusedActionId == action.id
-            UpdatesActionCard(
-                action = action,
+            val focused = ui.focusArea == UpdatesFocusArea.ACTIONS && ui.focusedActionId == action.id
+            UpdatesPill(
+                label = action.label,
                 focused = focused,
-                compact = ui.actions.size > 4,
-                modifier = Modifier.weight(1f).fillMaxHeight(),
+                selected = false,
+                enabled = action.enabled,
+                description = buildString {
+                    append(action.label); append(". "); append(action.description)
+                    if (!action.enabled) action.disabledReason?.let { append(" לא זמין: "); append(it) }
+                },
+                large = true,
             )
         }
     }
 }
 
+/** Pill button: champagne fill when focused, hairline when selected, quiet otherwise. */
 @Composable
-private fun UpdatesActionCard(
-    action: UpdatesAction,
+private fun UpdatesPill(
+    label: String,
     focused: Boolean,
-    compact: Boolean,
-    modifier: Modifier = Modifier,
+    selected: Boolean,
+    enabled: Boolean,
+    description: String,
+    large: Boolean = false,
 ) {
     val d = LocalDesign.current
-    val radius = d.px(20f)
-    val enabled = action.enabled
+    val shape = RoundedCornerShape(percent = 50)
     Box(
-        modifier
-            .drawBehind {
-                val radiusPx = radius.toPx()
-                drawRoundRect(
-                    color = when {
-                        focused && enabled -> UpdatesFocusedSurface
-                        !enabled -> Color(0x991B1822)
-                        action.emphasized -> UpdatesSelectedSurface
-                        else -> UpdatesInsetSurface
-                    },
-                    cornerRadius = CornerRadius(radiusPx),
-                )
-                drawRoundRect(
-                    color = when {
-                        focused && enabled -> Palette.Focus
-                        !enabled -> Color(0x22FFFFFF)
-                        action.emphasized -> Palette.Champagne.copy(alpha = 0.55f)
-                        else -> Color(0x33FFFFFF)
-                    },
-                    cornerRadius = CornerRadius(radiusPx),
-                    style = Stroke(
-                        if (focused && enabled) d.stroke(4f) else d.stroke(1f)
-                    ),
-                )
-            }
+        Modifier
+            .then(
+                when {
+                    focused && enabled -> Modifier
+                        .background(Palette.ApplyBg, shape)
+                        .drawBehind {
+                            drawRoundRect(
+                                color = Palette.Focus,
+                                cornerRadius = CornerRadius(size.height / 2f),
+                                style = Stroke(d.stroke(4f)),
+                            )
+                        }
+                    selected -> Modifier
+                        .background(Color(0x1FE8BD90), shape)
+                        .drawBehind {
+                            drawRoundRect(
+                                color = Palette.Champagne.copy(alpha = 0.7f),
+                                cornerRadius = CornerRadius(size.height / 2f),
+                                style = Stroke(d.stroke(2f)),
+                            )
+                        }
+                    else -> Modifier.background(Color(0x0FFFFFFF), shape)
+                }
+            )
             .semantics {
                 role = Role.Button
-                selected = focused && enabled
-                contentDescription = buildString {
-                    append(action.label)
-                    append(". ")
-                    append(action.description)
-                    if (!enabled) {
-                        append(" לא זמין")
-                        action.disabledReason?.let { append(": "); append(it) }
-                    }
-                    if (focused) append(" בפוקוס.")
-                }
+                this.selected = focused || selected
+                contentDescription = description
             }
-            .padding(horizontal = d.px(14f), vertical = d.px(8f)),
-        contentAlignment = Alignment.Center,
+            .padding(horizontal = d.px(if (large) 60f else 44f), vertical = d.px(if (large) 24f else 18f)),
     ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            T(
-                text = action.label,
-                color = when {
-                    !enabled -> Palette.HintText.copy(alpha = 0.42f)
-                    focused -> Palette.Focus
-                    action.emphasized -> Palette.Text
-                    else -> Palette.HintText
-                },
-                textAlign = TextAlign.Center,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-                style = TextStyle(
-                    fontFamily = HebrewFont,
-                    fontSize = d.sp(if (compact) 20f else 24f),
-                    lineHeight = d.sp(if (compact) 24f else 28f),
-                    fontWeight = if (focused || action.emphasized) {
-                        FontWeight.Medium
-                    } else {
-                        FontWeight.Normal
-                    },
-                ),
-            )
-            if (!compact) {
-                T(
-                    text = action.description,
-                    color = if (enabled) {
-                        Palette.HintText.copy(alpha = 0.68f)
-                    } else {
-                        Palette.HintText.copy(alpha = 0.32f)
-                    },
-                    textAlign = TextAlign.Center,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    style = TextStyle(
-                        fontFamily = HebrewFont,
-                        fontSize = d.sp(15f),
-                        lineHeight = d.sp(18f),
-                    ),
-                )
-            }
-        }
+        T(
+            text = label,
+            color = when {
+                !enabled -> Palette.HintText.copy(alpha = 0.4f)
+                focused -> Palette.ApplyFg
+                selected -> Palette.Champagne
+                else -> Palette.HintText
+            },
+            maxLines = 1,
+            style = TextStyle(
+                fontFamily = HebrewFont,
+                fontSize = d.sp(if (large) 31f else 27f),
+                fontWeight = if (focused || selected) FontWeight.Medium else FontWeight.Normal,
+            ),
+        )
     }
 }
 

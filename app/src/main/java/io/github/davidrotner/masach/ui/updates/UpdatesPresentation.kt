@@ -164,18 +164,49 @@ internal const val UPDATES_ACTION_CHECK_NOW = "בדוק עכשיו"
 internal const val UPDATES_ACTION_INSTALL_NOW = "התקן עכשיו"
 internal const val UPDATES_ACTION_DOWNLOAD = "הורד והתקן"
 
-private val LAST_CHECK_FORMATTER: DateTimeFormatter = DateTimeFormatter
-    .ofPattern("dd/MM/yyyy HH:mm 'UTC'", Locale.US)
-    .withZone(ZoneOffset.UTC)
+private val LAST_CHECK_TIME: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm", Locale.US)
+private val LAST_CHECK_DATE: DateTimeFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm", Locale.US)
 
-internal fun formatLastSuccessfulCheck(epochSeconds: Long?): String {
-    if (epochSeconds == null) return "טרם בוצעה בדיקה מוצלחת"
+/** Local wall-clock time; "today" when the check was today. */
+internal fun formatLastSuccessfulCheck(
+    epochSeconds: Long?,
+    zone: java.time.ZoneId = java.time.ZoneId.systemDefault(),
+    today: java.time.LocalDate = java.time.LocalDate.now(zone),
+): String {
+    if (epochSeconds == null) return "טרם בוצעה בדיקה"
     return try {
-        LAST_CHECK_FORMATTER.format(Instant.ofEpochSecond(epochSeconds))
+        val at = Instant.ofEpochSecond(epochSeconds).atZone(zone)
+        if (at.toLocalDate() == today) "היום ב־${LAST_CHECK_TIME.format(at)}"
+        else LAST_CHECK_DATE.format(at)
     } catch (_: DateTimeParseException) {
         "לא זמין"
     } catch (_: ArithmeticException) {
         "לא זמין"
+    } catch (_: java.time.DateTimeException) {
+        "לא זמין"
+    }
+}
+
+/** One-line state for the settings list and preview. */
+internal fun updatesBrief(snapshot: UpdatesSnapshot?): io.github.davidrotner.masach.ui.UpdatesBrief {
+    val neutral = io.github.davidrotner.masach.ui.UpdatesTone.Neutral
+    if (snapshot == null) return io.github.davidrotner.masach.ui.UpdatesBrief("לא זמין", "", neutral)
+    val checked = formatLastSuccessfulCheck(snapshot.lastSuccessfulCheckAtEpochSeconds)
+    return when (val a = mapAvailability(snapshot)) {
+        is UpdatesAvailability.Current -> io.github.davidrotner.masach.ui.UpdatesBrief(
+            UPDATES_CURRENT_TITLE, "גרסה ${a.versionName} · נבדק $checked · OK לבדיקה", io.github.davidrotner.masach.ui.UpdatesTone.Ok,
+        )
+        is UpdatesAvailability.UpdateAvailable -> io.github.davidrotner.masach.ui.UpdatesBrief(
+            "יש גרסה חדשה", "${a.update.versionName} · OK לעדכון", io.github.davidrotner.masach.ui.UpdatesTone.New,
+        )
+        is UpdatesAvailability.Checking -> io.github.davidrotner.masach.ui.UpdatesBrief("בודק…", "", neutral)
+        is UpdatesAvailability.Failed -> io.github.davidrotner.masach.ui.UpdatesBrief(UPDATES_CHECK_FAILED_TITLE, "OK לניסיון נוסף", neutral)
+        UpdatesAvailability.TrustUnavailable,
+        UpdatesAvailability.RuntimeUnavailable,
+        UpdatesAvailability.InstalledIdentityUnavailable,
+        is UpdatesAvailability.UnsupportedDevice,
+        -> io.github.davidrotner.masach.ui.UpdatesBrief("לא זמינים", "", neutral)
+        else -> io.github.davidrotner.masach.ui.UpdatesBrief("לא נבדק", "OK לבדיקה עכשיו", neutral)
     }
 }
 
@@ -283,7 +314,7 @@ internal fun updatesFailureDetail(failure: UpdatesFailure): String = when (failu
         UpdatesVerificationProblem.VersionMismatch ->
             "שם או קוד הגרסה אינם תואמים."
         UpdatesVerificationProblem.ArtifactMismatch ->
-            "גיבוב ההתקנה המותקנת אינו תואם."
+            "הגרסה המותקנת שונה מזו שפורסמה."
         UpdatesVerificationProblem.UnsupportedContract ->
             "מסמך העדכון אינו תואם את החוזה הנתמך."
         UpdatesVerificationProblem.Other ->
@@ -783,17 +814,17 @@ private fun modeItems(
     return listOf(
         item(
             mode = UpdatesMode.MANUAL,
-            label = "ידני בלבד",
+            label = "כבויה",
             description = "בדיקה רק בלחיצה על ״$UPDATES_ACTION_CHECK_NOW״; ללא תזמון וללא הודעה.",
         ),
         item(
             mode = UpdatesMode.CHECK_NOTIFY,
-            label = "בדיקה והודעה",
+            label = "בדיקה יומית",
             description = "בדיקה יומית ברשת; התראה בבית בלעדית כשיש עדכון. ללא הורדה אוטומטית.",
         ),
         item(
             mode = UpdatesMode.AUTO_DOWNLOAD,
-            label = "בדיקה והורדה אוטומטית",
+            label = "בדיקה והורדה",
             description = "בדיקה יומית; הורדה אוטומטית רק ברשת לא מחויבת ובמקום פנוי. " +
                 "התקנה תמיד באישור מקומי בשלט.",
         ),

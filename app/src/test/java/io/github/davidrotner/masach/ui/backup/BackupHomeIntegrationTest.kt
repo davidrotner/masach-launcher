@@ -106,55 +106,6 @@ class BackupHomeIntegrationTest {
     ) as ProfileExportResult.Success).value
 
     @Test
-    fun controlCentreAddsBackupCardWithoutMovingExistingCards() {
-        val snapshot = SystemMetrics.Snapshot(
-            usedMemMb = 1024,
-            totalMemMb = 4096,
-            freeStorageGb = 12.5f,
-            totalStorageGb = 32f,
-            temperatureC = 41f,
-        )
-        val cards = homeControlCards(snapshot, motionEnabled = false, appCount = 7, nickname = "דנה")
-
-        assertEquals(ControlCardCount, cards.size)
-        assertEquals(PAIRING_CARD_INDEX, cards.lastIndex)
-        assertEquals(
-            listOf(
-                "מסך הבית",
-                "זיכרון",
-                "אחסון",
-                "טמפרטורה",
-                "תנועת רקע",
-                "בדיקת שלט",
-                "רקע",
-                "כינוי לברכה",
-                "אודות",
-                "גיבוי ושחזור",
-                "צימוד וחיבור",
-            ),
-            cards.map { it.label },
-        )
-        assertEquals("פתח", cards[BACKUP_CARD_INDEX].action)
-        assertTrue(cards[BACKUP_CARD_INDEX].detail.contains("מוצפן"))
-        assertEquals(
-            BACKUP_CARD_INDEX,
-            moveGridIndex(4, ControlCardCount, ControlColumns, NavDirection.Down),
-        )
-        assertEquals(
-            4,
-            moveGridIndex(BACKUP_CARD_INDEX, ControlCardCount, ControlColumns, NavDirection.Up),
-        )
-        assertEquals(
-            BACKUP_CARD_INDEX,
-            moveGridIndex(8, ControlCardCount, ControlColumns, NavDirection.Left),
-        )
-        assertEquals(
-            8,
-            moveGridIndex(BACKUP_CARD_INDEX, ControlCardCount, ControlColumns, NavDirection.Right),
-        )
-    }
-
-    @Test
     fun backupHostBlocksParentKeysFocusAndBackTimersAndRestoresPreviousFocus() {
         assertFalse(homeShouldHandleInput(backupOpen = true))
         assertTrue(homeShouldHandleInput(backupOpen = false))

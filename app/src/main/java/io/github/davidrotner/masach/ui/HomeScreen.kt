@@ -155,12 +155,15 @@ internal enum class Zone { Rail, Dock }
 
 internal enum class Overlay { None, About, Credits, Profile, Updates, Pairing }
 
-private const val PROFILE_CARD_INDEX = 7
-private const val ABOUT_CARD_INDEX = 8
-internal const val BACKUP_CARD_INDEX = 9
-private const val BACKUP_CARD_ACTION_INDEX = BACKUP_CARD_INDEX - 1
-internal const val PAIRING_CARD_INDEX = 10
-private const val PAIRING_CARD_ACTION_INDEX = PAIRING_CARD_INDEX - 1
+// Settings list order (SettingsEntry): apps, wallpaper, greeting, phone, updates, about.
+private const val WALLPAPER_CARD_INDEX = 1
+private const val PROFILE_CARD_INDEX = 2
+internal const val PAIRING_CARD_INDEX = 3
+private const val UPDATES_CARD_INDEX = 4
+private const val ABOUT_CARD_INDEX = 5
+// Local file backup has no entry any more (owner decision 2026-12-17: TV boxes
+// have no document picker). Kept so the unreachable flow still compiles.
+internal const val BACKUP_CARD_INDEX = 0
 internal const val LONG_PRESS_MS = 500L
 
 internal enum class HomeInputMode { Home, Choosing, Switching, Overlay, Panel, RemoteTest, Backup, Updates }
@@ -580,7 +583,8 @@ private fun HomeContent() {
 
     var nickname by remember { mutableStateOf(settings.nickname) }
     var overlay by remember { mutableStateOf(Overlay.None) }
-    var aboutEntry by remember { mutableStateOf(AboutEntry.Credits) }
+    var aboutEntry by remember { mutableStateOf(AboutEntry.RemoteTest) }
+    var remoteTestFromAbout by remember { mutableStateOf(false) }
     var creditsTab by remember { mutableIntStateOf(0) }
     val creditsScroll = rememberScrollState()
     val density = LocalDensity.current
@@ -1020,7 +1024,6 @@ private fun HomeContent() {
         backJob = null
         backHeld = true
         panelOpen = false
-        aboutEntry = AboutEntry.Updates
         overlay = Overlay.Updates
     }
 
@@ -1030,12 +1033,12 @@ private fun HomeContent() {
         backJob?.cancel()
         backJob = null
         backHeld = true
-        overlay = Overlay.About
-        aboutEntry = AboutEntry.Updates
-        panelOpen = false
+        overlay = Overlay.None
+        panelOpen = true
+        panelIndex = UPDATES_CARD_INDEX
         scope.launch {
             withFrameNanos { }
-            if (overlay == Overlay.About) {
+            if (overlay == Overlay.None) {
                 runCatching { focusRequester.requestFocus() }
             }
         }
@@ -1285,45 +1288,28 @@ private fun HomeContent() {
 
     fun activateCard(index: Int) {
         when (index) {
-            -1 -> openPicker(fromPanel = true)
-            0 -> scope.launch {
-                if (android.os.Build.VERSION.SDK_INT >= 34) {
-                    panelOpen = false
-                    openSwitcher()
-                    return@launch
-                }
-                val (before, after) = withContext(Dispatchers.IO) { metrics.releaseBackground() }
-                snapshot = withContext(Dispatchers.IO) { metrics.snapshot() }
-                val freed = (after - before).coerceAtLeast(0)
-                showToast(if (freed > 0) "פינינו $freed MB" else "אין מה לפנות כרגע")
-            }
-            1 -> openStorageSettings()
-            3 -> {
-                motion = !motion
-                settings.motionEnabled = motion
-                showToast(if (motion) "תנועת רקע פעילה" else "מצב מהיר")
-            }
-            4 -> {
-                remoteTest = true
-                lastKey = ""
-                lastCode = -1
-                lastScan = -1
-            }
-            5 -> {
+            0 -> openPicker(fromPanel = true)
+            WALLPAPER_CARD_INDEX -> {
                 panelOpen = false
                 selected = saved
                 zone = Zone.Rail
             }
-            6 -> openProfile()
-            7 -> {
+            PROFILE_CARD_INDEX -> openProfile()
+            PAIRING_CARD_INDEX -> openPairing()
+            UPDATES_CARD_INDEX -> openUpdates()
+            ABOUT_CARD_INDEX -> {
                 panelOpen = false
-                aboutEntry = AboutEntry.Credits
+                aboutEntry = AboutEntry.RemoteTest
                 overlay = Overlay.About
             }
-            BACKUP_CARD_ACTION_INDEX -> openBackup()
-            PAIRING_CARD_ACTION_INDEX -> openPairing()
             else -> Unit
         }
+    }
+
+    fun toggleMotion() {
+        motion = !motion
+        settings.motionEnabled = motion
+        showToast(if (motion) "תנועת רקע פעילה" else "תנועת רקע כבויה")
     }
 
     val remoteHomeActions = object : RemoteHomeActions {
@@ -1721,6 +1707,31 @@ private fun HomeContent() {
     }
 
     val maxIndex = Wallpapers.all.lastIndex
+    val shortPairingStatus = when {
+        !runtimeStatus.paired -> "לא מחובר"
+        runtimeStatus.available -> runtimeStatus.roomName.ifBlank { pairingRoomName }
+            .let { if (it.isBlank()) "מחובר" else "$it · מחובר" }
+        else -> "אין חיבור כרגע"
+    }
+    val updatesPort = remember(context) {
+        runCatching {
+            io.github.davidrotner.masach.ui.updates.UpdatesProcessRegistry
+                .bind(context, context as? Activity).port
+        }.getOrNull()
+    }
+    var updatesBriefState by remember { mutableStateOf(io.github.davidrotner.masach.ui.updates.updatesBrief(null)) }
+    LaunchedEffect(panelOpen, overlay) {
+        if (panelOpen) {
+            updatesBriefState = io.github.davidrotner.masach.ui.updates.updatesBrief(
+                runCatching { updatesPort?.currentSnapshot() }.getOrNull()
+            )
+            if (thumbs.isEmpty()) {
+                thumbs = withContext(Dispatchers.IO) {
+                    Wallpapers.all.map { imageStore.thumb(it.thumb)?.asImageBitmap() }
+                }
+            }
+        }
+    }
     val installedCatalogPackages = remember(catalog) { launcherInstalledPackages(catalog) }
     val controlCards = remember(snapshot, motion, apps.size, nickname) {
         homeControlCards(snapshot, motion, apps.size, nickname)
@@ -2009,7 +2020,15 @@ private fun HomeContent() {
                                 Key.Enter, Key.NumPadEnter, Key.DirectionCenter -> if (first) {
                                     when (aboutEntry) {
                                         AboutEntry.Credits -> openCredits()
-                                        AboutEntry.Updates -> openUpdates()
+                                        AboutEntry.Motion -> toggleMotion()
+                                        AboutEntry.RemoteTest -> {
+                                            overlay = Overlay.None
+                                            remoteTestFromAbout = true
+                                            remoteTest = true
+                                            lastKey = ""
+                                            lastCode = -1
+                                            lastScan = -1
+                                        }
                                     }
                                 }
                                 Key.Back, Key.Escape -> if (first) {
@@ -2119,6 +2138,11 @@ private fun HomeContent() {
                 if (remoteTest) {
                     if (event.key == Key.Back || event.key == Key.Escape) {
                         remoteTest = false
+                        if (remoteTestFromAbout) {
+                            remoteTestFromAbout = false
+                            aboutEntry = AboutEntry.RemoteTest
+                            overlay = Overlay.About
+                        }
                     } else {
                         lastKey = android.view.KeyEvent.keyCodeToString(event.nativeKeyEvent.keyCode).removePrefix("KEYCODE_")
                         lastCode = event.nativeKeyEvent.keyCode
@@ -2144,7 +2168,7 @@ private fun HomeContent() {
                         )
                         Key.DirectionCenter, Key.Enter, Key.NumPadEnter ->
                             if (event.nativeKeyEvent.repeatCount == 0) {
-                                activateCard(panelIndex - 1)
+                                activateCard(panelIndex)
                             }
                         Key.Back, Key.Escape, Key.Menu ->
                             if (event.nativeKeyEvent.repeatCount == 0) panelOpen = false
@@ -2319,10 +2343,24 @@ private fun HomeContent() {
         if (switching) TaskScreen(tasks, running, switchIndex, taskAction)
         if (choosing) AppPicker(catalog, pickerState, pickerFocus)
 
-        ControlCenter(
+        SettingsPanel(
             visible = panelOpen && !remoteTest && !backupOpen && overlay == Overlay.None,
-            cards = controlCards,
             focusedIndex = panelIndex,
+            preview = SettingsPreview(
+                apps = apps,
+                hiddenCount = (catalog.size - apps.size).coerceAtLeast(0),
+                wallpaperIndex = saved,
+                thumbs = thumbs,
+                greeting = io.github.davidrotner.masach.util.HebrewDate.greeting(
+                    java.time.LocalTime.now().hour,
+                    nickname.ifBlank { null },
+                ),
+                nicknameSet = nickname.isNotBlank(),
+                phoneStatus = shortPairingStatus,
+                phoneConnected = runtimeStatus.paired && runtimeStatus.available,
+                updates = updatesBriefState,
+                versionName = BuildConfig.VERSION_NAME,
+            ),
         )
 
         RemoteTestOverlay(
@@ -2335,24 +2373,9 @@ private fun HomeContent() {
         when (overlay) {
             Overlay.About -> AboutOverlay(
                 focusedEntry = aboutEntry,
-                pairingStatus = if (runtimeStatus.paired) {
-                    val room = runtimeStatus.roomName.ifBlank { pairingRoomName }
-                    val connectivity = when {
-                        runtimeStatus.protocolMismatch != null ->
-                            runtimeStatus.protocolMismatch?.hebrewMessage ?: "גרסת הפרוטוקול אינה תואמת."
-                        runtimeStatus.lastError != null ->
-                            runtimeStatus.lastError?.hebrewMessage ?: "לא זמין"
-                        runtimeStatus.available -> "מחובר"
-                        else -> "לא זמין"
-                    }
-                    if (room.isBlank()) {
-                        "מצומד לשרת הבית · $connectivity"
-                    } else {
-                        "מצומד לחדר $room · $connectivity"
-                    }
-                } else {
-                    UNPAIRED_STATUS
-                },
+                snapshot = snapshot,
+                motionEnabled = motion,
+                pairingStatus = shortPairingStatus,
             )
             Overlay.Credits -> CreditsOverlay(creditsTab, creditsScroll)
             Overlay.Profile -> if (!screenshotApprovalAwaiting) {

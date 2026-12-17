@@ -51,7 +51,7 @@ internal const val NOTICES_ASSET = "licenses/NOTO-FONTS-NOTICES.txt"
 internal const val OFL_ASSET = "licenses/OFL-1.1.txt"
 internal const val OLD_BUILD_WARNING = "גרסה ישנה, נדרש אימות"
 internal const val UNIDENTIFIED_BUILD_MESSAGE = "הבנייה אינה מזוהה"
-internal const val UNPAIRED_STATUS = "לא מחובר — אין צימוד פעיל לשרת, לטלפון או לשלט בגרסה הזו"
+internal const val UNPAIRED_STATUS = "לא מחובר"
 private val GIT_REVISION_REGEX = Regex("""^[0-9a-f]{7,40}$""")
 
 internal data class AboutInfo(
@@ -111,11 +111,10 @@ internal fun Modifier.panelSurface(d: Design, radius: Dp): Modifier = drawBehind
 }
 
 internal enum class AboutEntry(val label: String) {
-    Credits("קרדיטים ורישיונות"),
-    Updates("עדכונים"),
+    RemoteTest("בדיקת שלט"),
+    Motion("תנועת רקע"),
+    Credits("רישיונות"),
 }
-
-internal const val ABOUT_UPDATES_SUBTITLE = "בדיקת GitHub · הורדה · התקנה מהשלט"
 
 internal fun moveAboutEntryFocus(current: AboutEntry, direction: NavDirection): AboutEntry {
     val next = moveGridIndex(
@@ -128,11 +127,18 @@ internal fun moveAboutEntryFocus(current: AboutEntry, direction: NavDirection): 
     return AboutEntry.entries[next.coerceIn(0, AboutEntry.entries.lastIndex)]
 }
 
+internal fun aboutEntryLabel(entry: AboutEntry, motionEnabled: Boolean): String = when (entry) {
+    AboutEntry.Motion -> if (motionEnabled) "תנועת רקע: פעילה" else "תנועת רקע: כבויה"
+    else -> entry.label
+}
+
 @Composable
 internal fun AboutOverlay(
     modifier: Modifier = Modifier,
-    focusedEntry: AboutEntry = AboutEntry.Credits,
+    focusedEntry: AboutEntry = AboutEntry.RemoteTest,
     pairingStatus: String = UNPAIRED_STATUS,
+    snapshot: io.github.davidrotner.masach.data.SystemMetrics.Snapshot? = null,
+    motionEnabled: Boolean = false,
 ) {
     val d = LocalDesign.current
     val info = remember(pairingStatus) {
@@ -144,150 +150,119 @@ internal fun AboutOverlay(
             pairingStatus = pairingStatus,
         )
     }
-    Box(modifier.fillMaxSize().background(Color(0xFA0C0A11))) {
+    Box(modifier.fillMaxSize().background(Color(0xFF141217)), contentAlignment = Alignment.Center) {
         Column(
             Modifier
-                .fillMaxSize()
-                .padding(horizontal = d.px(104f), vertical = d.px(58f))
+                .fillMaxWidth()
+                .padding(horizontal = d.px(150f))
+                .panelSurface(d, d.px(48f))
+                .padding(horizontal = d.px(72f), vertical = d.px(64f))
         ) {
-            Row(
-                Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 T(
                     text = "אודות",
                     color = Palette.Text,
-                    style = TextStyle(
-                        fontFamily = HebrewFont,
-                        fontSize = d.sp(48f),
-                        fontWeight = FontWeight.Medium,
-                    ),
+                    style = TextStyle(fontFamily = HebrewFont, fontSize = d.sp(56f), fontWeight = FontWeight.Light),
                 )
+                Spacer(Modifier.weight(1f))
                 T(
-                    text = "BACK חזרה · ← → בחירה · OK פתיחה",
-                    color = Palette.HintText.copy(alpha = 0.68f),
-                    style = TextStyle(fontFamily = HebrewFont, fontSize = d.sp(19f)),
+                    text = "הגדרות",
+                    color = Palette.HintText.copy(alpha = 0.6f),
+                    style = TextStyle(fontFamily = HebrewFont, fontSize = d.sp(24f)),
                 )
             }
-            Spacer(Modifier.height(d.px(20f)))
-
-            Column(
-                Modifier
-                    .fillMaxWidth()
-                    .weight(1f)
-                    .panelSurface(d, d.px(30f))
-                    .padding(horizontal = d.px(34f), vertical = d.px(22f))
-            ) {
-                InfoRow("שם גרסה", info.versionName)
-                InfoRow("קוד גרסה", info.versionCode.toString())
-                InfoRow("ערוץ", info.channel)
-                InfoRow("מזהה Git", info.gitRevision)
-                InfoRow("מצב קישור", info.pairingStatus)
-                info.warning?.let { warning ->
-                    Spacer(Modifier.height(d.px(8f)))
-                    T(
-                        text = warning,
-                        color = if (warning == OLD_BUILD_WARNING) Palette.Champagne else Palette.HintText,
-                        style = TextStyle(
-                            fontFamily = HebrewFont,
-                            fontSize = d.sp(26f),
-                            fontWeight = FontWeight.Medium,
-                        ),
-                        modifier = Modifier.semantics { contentDescription = warning },
-                    )
+            Spacer(Modifier.height(d.px(44f)))
+            val storage = snapshot?.let {
+                String.format(java.util.Locale.US, "%.1f GB", it.freeStorageGb)
+            } ?: "—"
+            val memory = snapshot?.let {
+                String.format(java.util.Locale.US, "%.1f GB", (it.totalMemMb - it.usedMemMb).coerceAtLeast(0) / 1024f)
+            } ?: "—"
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(d.px(40f))) {
+                AboutTile("גרסה", info.versionName, Modifier.weight(1f), ltr = true)
+                AboutTile("חיבור לשרת הבית", info.pairingStatus, Modifier.weight(1f))
+            }
+            Spacer(Modifier.height(d.px(22f)))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(d.px(40f))) {
+                AboutTile("אחסון פנוי", storage, Modifier.weight(1f), ltr = true)
+                AboutTile("זיכרון פנוי", memory, Modifier.weight(1f), ltr = true)
+            }
+            info.warning?.let { warning ->
+                Spacer(Modifier.height(d.px(18f)))
+                T(
+                    text = warning,
+                    color = Palette.HintText.copy(alpha = 0.7f),
+                    style = TextStyle(fontFamily = HebrewFont, fontSize = d.sp(24f)),
+                    modifier = Modifier.semantics { contentDescription = warning },
+                )
+            }
+            Spacer(Modifier.height(d.px(50f)))
+            Row(horizontalArrangement = Arrangement.spacedBy(d.px(24f))) {
+                AboutEntry.entries.forEach { entry ->
+                    AboutPill(aboutEntryLabel(entry, motionEnabled), entry == focusedEntry)
                 }
-            }
-            Spacer(Modifier.height(d.px(18f)))
-
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .height(d.px(96f)),
-                horizontalArrangement = Arrangement.spacedBy(d.px(14f)),
-            ) {
-                AboutEntryCard(
-                    entry = AboutEntry.Credits,
-                    title = "קרדיטים ורישיונות",
-                    subtitle = "הקרדיט, המאגר והרישיונות המצורפים — גם ללא רשת",
-                    focused = focusedEntry == AboutEntry.Credits,
-                    modifier = Modifier.weight(1f).fillMaxHeight(),
-                )
-                AboutEntryCard(
-                    entry = AboutEntry.Updates,
-                    title = "עדכונים",
-                    subtitle = ABOUT_UPDATES_SUBTITLE,
-                    focused = focusedEntry == AboutEntry.Updates,
-                    modifier = Modifier.weight(1f).fillMaxHeight(),
-                )
             }
         }
     }
 }
 
 @Composable
-private fun AboutEntryCard(
-    entry: AboutEntry,
-    title: String,
-    subtitle: String,
-    focused: Boolean,
-    modifier: Modifier = Modifier,
-) {
+private fun AboutTile(label: String, value: String, modifier: Modifier, ltr: Boolean = false) {
     val d = LocalDesign.current
-    val shape = RoundedCornerShape(d.px(26f))
-    Box(
+    Column(
         modifier
-            .panelSurface(d, d.px(26f))
+            .background(Color(0x0BFFFFFF), RoundedCornerShape(d.px(24f)))
+            .padding(horizontal = d.px(28f), vertical = d.px(22f))
+    ) {
+        T(text = label, color = Palette.Eyebrow.copy(alpha = 0.8f), style = TextStyle(fontFamily = HebrewFont, fontSize = d.sp(24f)))
+        Spacer(Modifier.height(d.px(6f)))
+        val text = if (ltr) "\u2066$value\u2069" else value
+        T(
+            text = text,
+            color = Palette.Text,
+            maxLines = 1,
+            style = TextStyle(fontFamily = HebrewFont, fontSize = d.sp(34f), fontWeight = FontWeight.Light),
+        )
+    }
+}
+
+@Composable
+private fun AboutPill(label: String, focused: Boolean) {
+    val d = LocalDesign.current
+    val shape = RoundedCornerShape(percent = 50)
+    Box(
+        Modifier
             .then(
                 if (focused) {
                     Modifier
-                        .background(Color(0x334A3B34), shape)
+                        .background(Palette.ApplyBg, shape)
                         .drawBehind {
                             drawRoundRect(
                                 color = Palette.Focus,
-                                cornerRadius = CornerRadius(d.px(26f).toPx()),
+                                cornerRadius = CornerRadius(size.height / 2f),
                                 style = Stroke(d.stroke(4f)),
                             )
                         }
                 } else {
-                    Modifier
+                    Modifier.background(Color(0x0FFFFFFF), shape)
                 }
             )
             .semantics {
-                contentDescription = "$title. $subtitle" +
-                    if (focused) ". בפוקוס. OK לפתיחה" else ". OK לפתיחה"
+                contentDescription = label
                 role = Role.Button
                 selected = focused
             }
-            .padding(horizontal = d.px(26f)),
-        contentAlignment = Alignment.CenterStart,
+            .padding(horizontal = d.px(50f), vertical = d.px(22f)),
     ) {
-        Column {
-            T(
-                text = title,
-                color = if (focused) Palette.Focus else Palette.Text,
-                style = TextStyle(
-                    fontFamily = HebrewFont,
-                    fontSize = d.sp(30f),
-                    fontWeight = FontWeight.Medium,
-                ),
-            )
-            T(
-                text = subtitle,
-                color = Palette.HintText.copy(alpha = if (focused) 0.82f else 0.66f),
-                maxLines = 1,
-                style = TextStyle(fontFamily = HebrewFont, fontSize = d.sp(17f)),
-            )
-            T(
-                text = if (focused) "OK לפתיחה" else entry.label,
-                color = if (focused) Palette.Champagne else Palette.HintText.copy(alpha = 0.55f),
-                style = TextStyle(
-                    fontFamily = HebrewFont,
-                    fontSize = d.sp(17f),
-                    fontWeight = if (focused) FontWeight.Medium else FontWeight.Normal,
-                ),
-            )
-        }
+        T(
+            text = label,
+            color = if (focused) Palette.ApplyFg else Palette.HintText,
+            style = TextStyle(
+                fontFamily = HebrewFont,
+                fontSize = d.sp(29f),
+                fontWeight = if (focused) FontWeight.Medium else FontWeight.Normal,
+            ),
+        )
     }
 }
 

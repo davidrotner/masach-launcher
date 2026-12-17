@@ -1,6 +1,5 @@
 package io.github.davidrotner.masach.ui.updates
 
-import io.github.davidrotner.masach.ui.ABOUT_UPDATES_SUBTITLE
 import io.github.davidrotner.masach.ui.AboutEntry
 import io.github.davidrotner.masach.ui.NavDirection
 import io.github.davidrotner.masach.ui.backupInstalledPackages
@@ -59,14 +58,13 @@ class UpdatesHostIntegrationTest {
     }
 
     @Test
-    fun aboutEntryOffersCreditsAndUpdatesWithRtlFocusAndUpdatesReturnTarget() {
-        // RTL row: Credits is right (index 0), Updates is left (index 1).
-        assertEquals(AboutEntry.Updates, moveAboutEntryFocus(AboutEntry.Credits, NavDirection.Left))
-        assertEquals(AboutEntry.Credits, moveAboutEntryFocus(AboutEntry.Credits, NavDirection.Right))
-        assertEquals(AboutEntry.Updates, moveAboutEntryFocus(AboutEntry.Updates, NavDirection.Left))
-        assertEquals(AboutEntry.Credits, moveAboutEntryFocus(AboutEntry.Updates, NavDirection.Right))
-        assertEquals(AboutEntry.Credits, moveAboutEntryFocus(AboutEntry.Credits, NavDirection.Up))
-        assertTrue(ABOUT_UPDATES_SUBTITLE.contains("GitHub"))
+    fun aboutEntriesMoveRtlAcrossRemoteTestMotionAndCredits() {
+        // RTL row: RemoteTest is right (index 0), Credits is left (index 2).
+        assertEquals(AboutEntry.Motion, moveAboutEntryFocus(AboutEntry.RemoteTest, NavDirection.Left))
+        assertEquals(AboutEntry.Credits, moveAboutEntryFocus(AboutEntry.Motion, NavDirection.Left))
+        assertEquals(AboutEntry.Credits, moveAboutEntryFocus(AboutEntry.Credits, NavDirection.Left))
+        assertEquals(AboutEntry.RemoteTest, moveAboutEntryFocus(AboutEntry.RemoteTest, NavDirection.Right))
+        assertEquals(AboutEntry.RemoteTest, moveAboutEntryFocus(AboutEntry.RemoteTest, NavDirection.Up))
     }
 
     @Test
@@ -77,10 +75,9 @@ class UpdatesHostIntegrationTest {
         assertTrue(home.contains("if (!homeShouldHandleInput(backupOpen)) return@onPreviewKeyEvent false"))
         assertTrue(home.contains("if (overlay == Overlay.Updates) return@onPreviewKeyEvent false"))
         assertTrue(home.contains("Overlay.Updates -> UpdatesProcessHostScreen(onClose = { closeUpdates() })"))
-        assertTrue(home.contains("aboutEntry = AboutEntry.Updates"))
+        assertTrue(home.contains("panelIndex = UPDATES_CARD_INDEX"))
         assertTrue(home.contains("if (overlay != Overlay.Updates)"))
         assertTrue(home.contains("BackupScreen("))
-        assertTrue(home.contains("BACKUP_CARD_INDEX = 9"))
         assertTrue(home.contains("backupInstalledPackages(loadState, installedCatalogPackages)"))
         val catalog = setOf("com.example.tv", "io.github.davidrotner.masach")
         assertEquals(catalog, backupInstalledPackages(AppsLoadState.Loaded, catalog))
@@ -97,11 +94,9 @@ class UpdatesHostIntegrationTest {
             "src/main/java/io/github/davidrotner/masach/ui/InfoScreens.kt",
         ).readText()
         assertTrue(about.contains("enum class AboutEntry"))
-        assertTrue(about.contains("Credits(\"קרדיטים ורישיונות\")"))
-        assertTrue(about.contains("Updates(\"עדכונים\")"))
+        assertTrue(about.contains("Credits(\"רישיונות\")"))
         assertTrue(about.contains("moveAboutEntryFocus"))
-        assertTrue(about.contains("AboutEntry.Credits"))
-        assertTrue(about.contains("AboutEntry.Updates"))
+        assertTrue(about.contains("AboutEntry.RemoteTest"))
         assertTrue(about.contains("CREDITS_TABS"))
         assertTrue(about.contains("CREDITS_TABS = listOf(\"מאגר GitHub\", \"הודעות גופנים\", \"SIL OFL 1.1\")"))
     }

@@ -37,8 +37,8 @@ import io.github.davidrotner.masach.data.SystemMetrics
 
 private val PanelEase = CubicBezierEasing(0.2f, 0.75f, 0.2f, 1f)
 
-internal const val ControlColumns = 5
-internal const val ControlCardCount = 11
+internal const val ControlColumns = 1
+internal const val ControlCardCount = 6
 
 data class ControlCard(
     val label: String,
