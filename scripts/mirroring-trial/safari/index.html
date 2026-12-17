@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src data:; media-src 'self' blob:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#26242A">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="מסך">
+  <meta name="application-name" content="מסך">
+  <title>מסך · שיתוף מקומי</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./main.mjs"></script>
+</head>
+<body>
+  <main class="app">
+    <header class="brand" aria-label="מסך · שיתוף מקומי">
+      <span class="brand__name">מסך</span>
+      <span class="brand__line" aria-hidden="true"></span>
+      <span class="brand__sub">שיתוף מקומי</span>
+    </header>
+
+    <section class="card" aria-labelledby="title">
+      <h1 id="title">שיתוף מסך מקומי</h1>
+      <p class="lede">תצוגה מקדימה של המסך בטלפון בלבד. בלי שליחה, הקלטה או שמירה.</p>
+      <p class="notice" id="secure-warning" role="alert" hidden></p>
+
+      <div class="preview-frame">
+        <video id="preview" playsinline muted autoplay hidden></video>
+        <div class="placeholder" id="preview-placeholder">
+          <p>התצוגה תופיע כאן.</p>
+        </div>
+      </div>
+
+      <label class="consent">
+        <input type="checkbox" id="consent">
+        <span>אני מאשר/ת שיתוף מסך מקומי, בלי הקלטה או שמירה.</span>
+      </label>
+
+      <div class="actions">
+        <button type="button" id="start-button" class="btn btn--primary" disabled>התחל שיתוף</button>
+        <button type="button" id="stop-button" class="btn btn--danger" hidden disabled>עצור שיתוף</button>
+        <button type="button" id="resume-preview" class="btn btn--primary" hidden>חדש תצוגה</button>
+      </div>
+
+      <p class="status" id="status" role="status" aria-live="polite" tabindex="-1">טרם הופעל שיתוף.</p>
+      <p class="hint">השיתוף פועל רק כשהדף פתוח. אפשר לעצור בכל רגע.</p>
+    </section>
+  </main>
+</body>
+</html>

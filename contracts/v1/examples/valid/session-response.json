@@ -1,0 +1,42 @@
+{
+  "protocolVersion": "1.0",
+  "session": {
+    "createdAt": "2026-12-16T10:00:00Z",
+    "lastActivityAt": "2026-12-16T10:00:00Z",
+    "idleExpiresAt": "2026-12-16T10:30:00Z",
+    "absoluteExpiresAt": "2026-12-16T22:00:00Z",
+    "renewalRequiresLocalApproval": true
+  },
+  "csrfToken": "c3ludGhldGljLWNzcmYtdG9rZW4tbm90LXJlYWwtMDAwMDAwMDAwMDAx",
+  "grants": [
+    {
+      "grantId": "grant_synthetic_owner_001",
+      "deviceId": "dev_synthetic_living",
+      "room": {
+        "id": "room_synthetic_living",
+        "name": "סלון לדוגמה"
+      },
+      "role": "room_owner",
+      "permissions": [
+        "device.read",
+        "remote.control",
+        "remote.open_app",
+        "link.share",
+        "profile.read",
+        "profile.write",
+        "grant.read",
+        "grant.revoke",
+        "update.read",
+        "update.request",
+        "transfer.create"
+      ],
+      "scope": {
+        "kind": "room"
+      },
+      "status": "active",
+      "createdAt": "2026-12-16T10:00:00Z",
+      "expiresAt": null,
+      "revokedAt": null
+    }
+  ]
+}

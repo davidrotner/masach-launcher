@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <meta name="referrer" content="strict-origin">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#17130F">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="מסך">
+  <meta name="application-name" content="מסך">
+  <title>מסך · חיבור</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="/assets/icons/icon-192.png">
+  <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="/assets/styles.css?v=4">
+</head>
+<body data-route="pair">
+  <div id="app" class="app"></div>
+  <dialog id="confirm-dialog" class="dialog" aria-labelledby="confirm-title" aria-describedby="confirm-body">
+    <form method="dialog" class="dialog__form">
+      <h2 id="confirm-title" class="dialog__title"></h2>
+      <p id="confirm-body" class="dialog__body"></p>
+      <div class="dialog__actions">
+        <button type="submit" value="cancel" class="btn btn--ghost" id="confirm-cancel">ביטול</button>
+        <button type="submit" value="confirm" class="btn btn--danger" id="confirm-ok">אישור</button>
+      </div>
+    </form>
+  </dialog>
+  <div id="announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+  <noscript>
+    <p lang="he" dir="rtl">נדרש JavaScript להפעלת השלט.</p>
+    <p lang="en" dir="ltr">JavaScript is required to use the remote.</p>
+  </noscript>
+  <script type="module" src="/assets/main.js?v=4"></script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+{
+  "error": {
+    "code": "rate_limited",
+    "message": "יותר מדי ניסיונות. יש להמתין ולנסות שוב.",
+    "supportCode": "SUP-RAT001",
+    "retryable": true
+  }
+}

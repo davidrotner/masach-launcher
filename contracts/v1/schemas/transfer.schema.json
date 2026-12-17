@@ -1,0 +1,200 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.masach.invalid/v1/schemas/transfer.schema.json",
+  "title": "Masach v1 media transfer contract — enabled in 2.2 for verified JPEG/PNG and MP4/H.264/AAC, NOT ENABLED IN 2.0",
+  "description": "2.2 accepts verified JPEG/PNG images (<=25 MiB, <=50 MP) and verified MP4 video with one H.264 stream plus optional AAC up to 1080p30 SDR (<=500 MiB), gated by explicit receiver capability (images/video). HEIC and other containers/codecs fail closed; no endpoint is enabled in 2.0.",
+  "$defs": {
+    "TransferCreateRequest": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["protocolVersion", "kind", "mediaType", "sizeBytes", "sha256"],
+          "properties": {
+            "protocolVersion": {"$ref": "common.schema.json#/$defs/ProtocolVersion"},
+            "kind": {"const": "image"},
+            "mediaType": {"type": "string", "enum": ["image/jpeg", "image/png"]},
+            "sizeBytes": {"type": "integer", "minimum": 1, "maximum": 26214400},
+            "sha256": {"$ref": "common.schema.json#/$defs/Sha256Hex"}
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": ["protocolVersion", "kind", "mediaType", "sizeBytes", "sha256"],
+          "properties": {
+            "protocolVersion": {"$ref": "common.schema.json#/$defs/ProtocolVersion"},
+            "kind": {"const": "video"},
+            "mediaType": {"const": "video/mp4"},
+            "sizeBytes": {"type": "integer", "minimum": 1, "maximum": 524288000},
+            "sha256": {"$ref": "common.schema.json#/$defs/Sha256Hex"}
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "TransferQuota": {
+      "type": "object",
+      "required": [
+        "temporaryQuotaBytes",
+        "reservedFreeDiskBytes",
+        "maxChunkBytes",
+        "maxConcurrentPerRoom",
+        "maxConcurrentPerHome",
+        "absoluteExpirySeconds",
+        "abandonedDeleteSeconds",
+        "unusedTempDeleteSeconds"
+      ],
+      "properties": {
+        "temporaryQuotaBytes": {"const": 2147483648},
+        "reservedFreeDiskBytes": {"const": 1073741824},
+        "maxChunkBytes": {"const": 4194304},
+        "maxConcurrentPerRoom": {"const": 1},
+        "maxConcurrentPerHome": {"const": 2},
+        "absoluteExpirySeconds": {"const": 7200},
+        "abandonedDeleteSeconds": {"const": 600},
+        "unusedTempDeleteSeconds": {"const": 900}
+      },
+      "additionalProperties": true
+    },
+    "TransferCreateResponse": {
+      "type": "object",
+      "required": ["protocolVersion", "transferId", "deviceId", "kind", "mediaType", "sizeBytes", "sha256", "state", "createdAt", "expiresAt", "quota"],
+      "properties": {
+        "protocolVersion": {"$ref": "common.schema.json#/$defs/ProtocolVersion"},
+        "transferId": {"$ref": "common.schema.json#/$defs/OpaqueId"},
+        "deviceId": {"$ref": "common.schema.json#/$defs/OpaqueId"},
+        "kind": {"type": "string", "enum": ["image", "video"]},
+        "mediaType": {"type": "string", "enum": ["image/jpeg", "image/png", "video/mp4"]},
+        "sizeBytes": {"type": "integer", "minimum": 1, "maximum": 524288000},
+        "sha256": {"$ref": "common.schema.json#/$defs/Sha256Hex"},
+        "state": {"const": "created"},
+        "createdAt": {"$ref": "common.schema.json#/$defs/Timestamp"},
+        "expiresAt": {"$ref": "common.schema.json#/$defs/Timestamp"},
+        "quota": {"$ref": "#/$defs/TransferQuota"}
+      },
+      "additionalProperties": true
+    },
+    "TransferChunkResponse": {
+      "type": "object",
+      "required": ["protocolVersion", "transferId", "state", "receivedBytes", "nextOffset", "maxChunkBytes", "updatedAt", "expiresAt"],
+      "properties": {
+        "protocolVersion": {"$ref": "common.schema.json#/$defs/ProtocolVersion"},
+        "transferId": {"$ref": "common.schema.json#/$defs/OpaqueId"},
+        "state": {"const": "uploading"},
+        "receivedBytes": {"type": "integer", "minimum": 0, "maximum": 524288000},
+        "nextOffset": {"type": "integer", "minimum": 0, "maximum": 524288000},
+        "maxChunkBytes": {"const": 4194304},
+        "updatedAt": {"$ref": "common.schema.json#/$defs/Timestamp"},
+        "expiresAt": {"$ref": "common.schema.json#/$defs/Timestamp"}
+      },
+      "additionalProperties": true
+    },
+    "TransferCancelResponse": {
+      "type": "object",
+      "required": ["protocolVersion", "transferId", "state", "cancelledAt"],
+      "properties": {
+        "protocolVersion": {"$ref": "common.schema.json#/$defs/ProtocolVersion"},
+        "transferId": {"$ref": "common.schema.json#/$defs/OpaqueId"},
+        "state": {"const": "cancelled"},
+        "cancelledAt": {"$ref": "common.schema.json#/$defs/Timestamp"}
+      },
+      "additionalProperties": true
+    },
+    "TransferCompleteRequest": {
+      "type": "object",
+      "required": ["protocolVersion", "sha256", "sizeBytes"],
+      "properties": {
+        "protocolVersion": {"$ref": "common.schema.json#/$defs/ProtocolVersion"},
+        "sha256": {"$ref": "common.schema.json#/$defs/Sha256Hex"},
+        "sizeBytes": {"type": "integer", "minimum": 1, "maximum": 524288000}
+      },
+      "additionalProperties": false
+    },
+    "TransferReceipt": {
+      "type": "object",
+      "required": ["receiptId", "transferId", "targetDeviceId", "mediaType", "sizeBytes", "sha256", "readyAt", "expiresAt"],
+      "properties": {
+        "receiptId": {"$ref": "common.schema.json#/$defs/OpaqueId"},
+        "transferId": {"$ref": "common.schema.json#/$defs/OpaqueId"},
+        "targetDeviceId": {"$ref": "common.schema.json#/$defs/OpaqueId"},
+        "mediaType": {"type": "string", "enum": ["image/jpeg", "image/png", "video/mp4"]},
+        "sizeBytes": {"type": "integer", "minimum": 1, "maximum": 524288000},
+        "sha256": {"$ref": "common.schema.json#/$defs/Sha256Hex"},
+        "readyAt": {"$ref": "common.schema.json#/$defs/Timestamp"},
+        "expiresAt": {"$ref": "common.schema.json#/$defs/Timestamp"}
+      },
+      "additionalProperties": true
+    },
+    "TransferCompleteResponse": {
+      "type": "object",
+      "required": ["protocolVersion", "transferId", "deviceId", "state", "receipt"],
+      "properties": {
+        "protocolVersion": {"$ref": "common.schema.json#/$defs/ProtocolVersion"},
+        "transferId": {"$ref": "common.schema.json#/$defs/OpaqueId"},
+        "deviceId": {"$ref": "common.schema.json#/$defs/OpaqueId"},
+        "state": {"type": "string", "enum": ["verifying", "ready_for_target", "rejected", "expired"]},
+        "receipt": {
+          "oneOf": [
+            {"$ref": "#/$defs/TransferReceipt"},
+            {"type": "null"}
+          ]
+        }
+      },
+      "additionalProperties": true
+    },
+    "TransferStatusResponse": {
+      "type": "object",
+      "required": ["protocolVersion", "transferId", "deviceId", "kind", "mediaType", "sizeBytes", "state", "receivedBytes", "nextOffset", "createdAt", "expiresAt", "receipt"],
+      "properties": {
+        "protocolVersion": {"$ref": "common.schema.json#/$defs/ProtocolVersion"},
+        "transferId": {"$ref": "common.schema.json#/$defs/OpaqueId"},
+        "deviceId": {"$ref": "common.schema.json#/$defs/OpaqueId"},
+        "kind": {"type": "string", "enum": ["image", "video"]},
+        "mediaType": {"type": "string", "enum": ["image/jpeg", "image/png", "video/mp4"]},
+        "sizeBytes": {"type": "integer", "minimum": 1, "maximum": 524288000},
+        "state": {
+          "type": "string",
+          "enum": ["created", "uploading", "verifying", "ready_for_target", "rejected", "expired", "cancelled"]
+        },
+        "receivedBytes": {"type": "integer", "minimum": 0, "maximum": 524288000},
+        "nextOffset": {"type": "integer", "minimum": 0, "maximum": 524288000},
+        "createdAt": {"$ref": "common.schema.json#/$defs/Timestamp"},
+        "expiresAt": {"$ref": "common.schema.json#/$defs/Timestamp"},
+        "receipt": {
+          "oneOf": [
+            {"$ref": "#/$defs/TransferReceipt"},
+            {"type": "null"}
+          ]
+        }
+      },
+      "additionalProperties": true
+    },
+    "TransferGuestApprovalDecisionRequest": {
+      "type": "object",
+      "required": [
+        "protocolVersion",
+        "decision",
+        "physicalRemoteConfirmed",
+        "approvalChannel"
+      ],
+      "properties": {
+        "protocolVersion": {"$ref": "common.schema.json#/$defs/ProtocolVersion"},
+        "decision": {"type": "string", "enum": ["approve", "reject"]},
+        "physicalRemoteConfirmed": {"const": true},
+        "approvalChannel": {"const": "physical_remote_local_modal"}
+      },
+      "additionalProperties": false
+    },
+    "TransferGuestApprovalDecisionResponse": {
+      "type": "object",
+      "required": ["protocolVersion", "requestId", "decision", "decidedAt"],
+      "properties": {
+        "protocolVersion": {"$ref": "common.schema.json#/$defs/ProtocolVersion"},
+        "requestId": {"$ref": "common.schema.json#/$defs/RequestId"},
+        "decision": {"type": "string", "enum": ["approve", "reject"]},
+        "decidedAt": {"$ref": "common.schema.json#/$defs/Timestamp"}
+      },
+      "additionalProperties": true
+    }
+  }
+}

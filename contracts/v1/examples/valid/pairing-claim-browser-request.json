@@ -1,0 +1,16 @@
+{
+  "protocolVersion": "1.0",
+  "kind": "browser",
+  "code": "48291357",
+  "challengeId": "challenge_synthetic_0002",
+  "clientPublicKey": {
+    "kty": "EC",
+    "crv": "P-256",
+    "x": "nK4j19asdSXuT0HwU8diWkHvIaTpj5NsQoSatbPiAMk",
+    "y": "e083Ucw6n2lRxp2flxgcQ41Rm9c1cDneEv0R5GD6ssU"
+  },
+  "proof": {
+    "alg": "ES256",
+    "signature": "GKtWxRWNDrF5jclBCvQ2q7GFq5cMTQixQr0pT9dnRoLAzYziaEFoT0sje3QIz-9R9hWl_cYDq5euMkqGeXfvdQ"
+  }
+}

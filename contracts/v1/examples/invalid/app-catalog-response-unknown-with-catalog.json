@@ -1,0 +1,10 @@
+{
+  "protocolVersion": "1.0",
+  "deviceId": "dev_synthetic_living",
+  "availability": "unknown",
+  "catalog": {
+    "revision": 1,
+    "reportedAt": "2026-12-16T10:00:00Z",
+    "visibleApps": []
+  }
+}

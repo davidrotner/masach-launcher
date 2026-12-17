@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "selectionMode": "all",
+  "order": [
+    "com.example.synthetic.settings",
+    "com.example.synthetic.player",
+    "com.example.synthetic.gallery",
+    "com.example.synthetic.hidden"
+  ],
+  "hidden": [
+    "com.example.synthetic.hidden"
+  ],
+  "wallpaperId": "wallpaper_synthetic_01",
+  "motionEnabled": false,
+  "nickname": "כינוי בדיקה",
+  "roomName": "סלון לדוגמה",
+  "revision": 17
+}

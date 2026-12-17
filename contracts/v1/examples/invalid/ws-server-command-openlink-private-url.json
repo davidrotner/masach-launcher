@@ -1,0 +1,18 @@
+{
+  "type": "command",
+  "protocolVersion": "1.0",
+  "connectionId": "conn_synthetic_0001",
+  "targetInstanceId": "instance_synthetic_0001",
+  "issuedAt": "2026-12-16T10:00:00Z",
+  "requestId": "req_synthetic_bad_0005",
+  "sequence": 1,
+  "expiresAt": "2026-12-16T10:00:10Z",
+  "role": "room_owner",
+  "grantId": "grant_synthetic_owner_001",
+  "action": "openLink",
+  "params": {
+    "url": "https://10.0.0.5/video.mp4",
+    "openMode": "auto",
+    "approvalMode": "none"
+  }
+}

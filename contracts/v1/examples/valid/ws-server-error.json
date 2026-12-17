@@ -1,0 +1,9 @@
+{
+  "type": "error",
+  "protocolVersion": "1.0",
+  "code": "unknown_action",
+  "message": "הפעולה אינה מותרת בפרוטוקול זה.",
+  "supportCode": "SUP-ACT001",
+  "fatal": false,
+  "retryAfterMs": null
+}

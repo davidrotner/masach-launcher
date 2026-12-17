@@ -1,0 +1,22 @@
+{
+  "protocolVersion": "1.0",
+  "transferId": "transfer_synthetic_0001",
+  "deviceId": "dev_synthetic_living",
+  "kind": "image",
+  "mediaType": "image/jpeg",
+  "sizeBytes": 1048576,
+  "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "state": "created",
+  "createdAt": "2026-12-16T10:00:00Z",
+  "expiresAt": "2026-12-16T12:00:00Z",
+  "quota": {
+    "temporaryQuotaBytes": 2147483648,
+    "reservedFreeDiskBytes": 1073741824,
+    "maxChunkBytes": 4194304,
+    "maxConcurrentPerRoom": 1,
+    "maxConcurrentPerHome": 2,
+    "absoluteExpirySeconds": 7200,
+    "abandonedDeleteSeconds": 600,
+    "unusedTempDeleteSeconds": 900
+  }
+}

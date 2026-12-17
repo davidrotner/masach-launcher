@@ -1,0 +1,16 @@
+{
+  "type": "update.result",
+  "protocolVersion": "1.0",
+  "deviceId": "dev_synthetic_living",
+  "instanceId": "instance_synthetic_0001",
+  "requestId": "req_synthetic_upd_0003",
+  "sequence": 8,
+  "action": "requestDownload",
+  "status": "rejected",
+  "completedAt": "2026-12-16T10:00:02Z",
+  "duplicate": false,
+  "rejection": {
+    "code": "update_busy",
+    "retryable": true
+  }
+}

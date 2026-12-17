@@ -1,0 +1,9 @@
+{
+  "type": "heartbeat",
+  "protocolVersion": "1.0",
+  "deviceId": "dev_synthetic_living",
+  "instanceId": "instance_synthetic_0001",
+  "sentAt": "2026-12-16T10:00:02Z",
+  "stateRevision": 17,
+  "lastAppliedSequence": 3
+}

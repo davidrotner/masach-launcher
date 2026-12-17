@@ -1,0 +1,9 @@
+{
+  "protocolVersion": "1.0",
+  "invitationId": "inv_synthetic_0001",
+  "roomName": "סלון לדוגמה",
+  "code": "48291357",
+  "expiresAt": "2026-12-16T10:00:10Z",
+  "maxAttempts": 5,
+  "status": "open"
+}

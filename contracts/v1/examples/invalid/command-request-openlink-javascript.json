@@ -1,0 +1,9 @@
+{
+  "protocolVersion": "1.0",
+  "requestId": "req_synthetic_link_0007",
+  "action": "openLink",
+  "params": {
+    "url": "javascript:alert(1)",
+    "openMode": "auto"
+  }
+}

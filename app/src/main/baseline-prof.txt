@@ -1,0 +1,4 @@
+Lio/github/davidrotner/masach/MainActivity;
+HSPLio/github/davidrotner/masach/MainActivity;->**(**)**
+Lio/github/davidrotner/masach/ui/**;
+HSPLio/github/davidrotner/masach/ui/**;->**(**)**

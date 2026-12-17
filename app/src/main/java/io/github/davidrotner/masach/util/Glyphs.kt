@@ -17,9 +17,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.core.graphics.PathParser
 
 /**
- * The eight category glyphs from the approved reference. They are drawn as
- * stroked paths, so they stay sharp at any size and cost one draw call each.
- * No third-party logos, by design.
+ * The category glyphs from the approved reference, with `screen` replaced by a
+ * neutral monitor fallback. They are drawn as stroked paths, so they stay sharp
+ * at any size and cost one draw call each. No third-party logos, by design.
  */
 object Glyphs {
 
@@ -34,8 +34,8 @@ object Glyphs {
             "m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5",
         ),
         "screen" to listOf(
-            "M5 5h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z",
-            "m10 9 5 3-5 3z",
+            "M5 4h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z",
+            "M12 16v4M8 20h8",
         ),
         "music" to listOf(
             "M9 18V6l10-2v12M9 9l10-2",

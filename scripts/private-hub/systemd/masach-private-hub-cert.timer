@@ -1,0 +1,11 @@
+[Unit]
+Description=Weekly Masach private hub certificate check
+
+[Timer]
+OnCalendar=weekly
+Persistent=true
+RandomizedDelaySec=1h
+Unit=masach-private-hub-cert.service
+
+[Install]
+WantedBy=timers.target

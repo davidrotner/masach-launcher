@@ -1,0 +1,431 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.masach.invalid/v1/schemas/ws-server.schema.json",
+  "title": "Masach v1 hub-to-TV WSS messages",
+  "oneOf": [
+    {"$ref": "#/$defs/HelloAckMessage"},
+    {"$ref": "#/$defs/HelloRejectMessage"},
+    {"$ref": "#/$defs/HeartbeatAckMessage"},
+    {"$ref": "#/$defs/CommandMessage"},
+    {"$ref": "#/$defs/CommandCancelMessage"},
+    {"$ref": "#/$defs/UpdateCommandMessage"},
+    {"$ref": "#/$defs/ProfileCommitMessage"},
+    {"$ref": "#/$defs/ScreenshotRequestMessage"},
+    {"$ref": "#/$defs/TransferReadyMessage"},
+    {"$ref": "#/$defs/TransferApprovalRequiredMessage"},
+    {"$ref": "#/$defs/PairingPendingMessage"},
+    {"$ref": "#/$defs/RevokedMessage"},
+    {"$ref": "#/$defs/ServerErrorMessage"}
+  ],
+  "$defs": {
+    "HubCapabilities": {
+      "type": "object",
+      "required": ["commandBroker", "openLinkRelay", "profileEtags", "updateCommands", "grantRevocation"],
+      "properties": {
+        "commandBroker": {"const": true},
+        "openLinkRelay": {"const": true},
+        "profileEtags": {"const": true},
+        "updateCommands": {"const": true},
+        "grantRevocation": {"const": true},
+        "appCatalog": {"const": true},
+        "profileAtomicCommit": {"const": true},
+        "localFieldTyping": {"const": true},
+        "homeScreenshot": {"const": true},
+        "transfers": {"const": true}
+      },
+      "additionalProperties": true
+    },
+    "HelloAckMessage": {
+      "type": "object",
+      "required": [
+        "type",
+        "protocolVersion",
+        "supportedProtocol",
+        "negotiatedProtocol",
+        "connectionId",
+        "deviceId",
+        "instanceId",
+        "serverTime",
+        "heartbeatIntervalMs",
+        "heartbeatTimeoutMs",
+        "commandExpiryMs",
+        "openLinkExpiryMs",
+        "updateCommandExpiryMs",
+        "dedupeWindowMs",
+        "hubCapabilities"
+      ],
+      "properties": {
+        "type": {"const": "hello.ack"},
+        "protocolVersion": {"$ref": "common.schema.json#/$defs/ProtocolVersion"},
+        "supportedProtocol": {"$ref": "common.schema.json#/$defs/ProtocolVersionRange"},
+        "negotiatedProtocol": {"const": "1.0"},
+        "connectionId": {"$ref": "common.schema.json#/$defs/OpaqueId"},
+        "deviceId": {"$ref": "common.schema.json#/$defs/OpaqueId"},
+        "instanceId": {"$ref": "common.schema.json#/$defs/OpaqueId"},
+        "serverTime": {"$ref": "common.schema.json#/$defs/Timestamp"},
+        "heartbeatIntervalMs": {"const": 15000},
+        "heartbeatTimeoutMs": {"const": 45000},
+        "commandExpiryMs": {"const": 2000},
+        "openLinkExpiryMs": {"const": 10000},
+        "updateCommandExpiryMs": {"const": 5000},
+        "dedupeWindowMs": {"const": 600000},
+        "hubCapabilities": {"$ref": "#/$defs/HubCapabilities"}
+      },
+      "additionalProperties": true
+    },
+    "HelloRejectMessage": {
+      "type": "object",
+      "required": ["type", "protocolVersion", "code", "supportedProtocol", "message", "supportCode"],
+      "properties": {
+        "type": {"const": "hello.reject"},
+        "protocolVersion": {"$ref": "common.schema.json#/$defs/ProtocolVersion"},
+        "code": {"const": "protocol_version_mismatch"},
+        "supportedProtocol": {"$ref": "common.schema.json#/$defs/ProtocolVersionRange"},
+        "message": {"type": "string", "minLength": 1, "maxLength": 240, "pattern": "[\\u0590-\\u05FF]"},
+        "supportCode": {"$ref": "common.schema.json#/$defs/SupportCode"}
+      },
+      "additionalProperties": true
+    },
+    "HeartbeatAckMessage": {
+      "type": "object",
+      "required": ["type", "protocolVersion", "deviceId", "serverTime", "acknowledgedStateRevision"],
+      "properties": {
+        "type": {"const": "heartbeat.ack"},
+        "protocolVersion": {"$ref": "common.schema.json#/$defs/ProtocolVersion"},
+        "deviceId": {"$ref": "common.schema.json#/$defs/OpaqueId"},
+        "serverTime": {"$ref": "common.schema.json#/$defs/Timestamp"},
+        "acknowledgedStateRevision": {"type": "integer", "minimum": 0}
+      },
+      "additionalProperties": true
+    },
+    "CommandMessage": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["type", "protocolVersion", "connectionId", "targetInstanceId", "requestId", "sequence", "issuedAt", "expiresAt", "role", "grantId", "action", "params"],
+          "properties": {
+            "type": {"const": "command"},
+            "protocolVersion": {"$ref": "common.schema.json#/$defs/ProtocolVersion"},
+            "connectionId": {"$ref": "common.schema.json#/$defs/OpaqueId"},
+            "targetInstanceId": {"$ref": "common.schema.json#/$defs/OpaqueId"},
+            "requestId": {"$ref": "common.schema.json#/$defs/RequestId"},
+            "sequence": {"type": "integer", "minimum": 1},
+            "issuedAt": {"$ref": "common.schema.json#/$defs/Timestamp"},
+            "expiresAt": {"$ref": "common.schema.json#/$defs/Timestamp"},
+            "role": {"$ref": "common.schema.json#/$defs/Role"},
+            "grantId": {"$ref": "common.schema.json#/$defs/OpaqueId"},
+            "action": {"type": "string", "enum": ["nav.left", "nav.right", "nav.up", "nav.down", "select", "back", "stopPlayback"]},
+            "params": {"$ref": "command.schema.json#/$defs/EmptyParams"}
+          },
+          "additionalProperties": true
+        },
+        {
+          "type": "object",
+          "required": ["type", "protocolVersion", "connectionId", "targetInstanceId", "requestId", "sequence", "issuedAt", "expiresAt", "role", "grantId", "action", "params"],
+          "properties": {
+            "type": {"const": "command"},
+            "protocolVersion": {"$ref": "common.schema.json#/$defs/ProtocolVersion"},
+            "connectionId": {"$ref": "common.schema.json#/$defs/OpaqueId"},
+            "targetInstanceId": {"$ref": "common.schema.json#/$defs/OpaqueId"},
+            "requestId": {"$ref": "common.schema.json#/$defs/RequestId"},
+            "sequence": {"type": "integer", "minimum": 1},
+            "issuedAt": {"$ref": "common.schema.json#/$defs/Timestamp"},
+            "expiresAt": {"$ref": "common.schema.json#/$defs/Timestamp"},
+            "role": {"$ref": "common.schema.json#/$defs/Role"},
+            "grantId": {"$ref": "common.schema.json#/$defs/OpaqueId"},
+            "action": {"const": "openApp"},
+            "params": {"$ref": "command.schema.json#/$defs/OpenAppParams"}
+          },
+          "additionalProperties": true
+        },
+        {
+          "type": "object",
+          "required": ["type", "protocolVersion", "connectionId", "targetInstanceId", "requestId", "sequence", "issuedAt", "expiresAt", "role", "grantId", "action", "params"],
+          "properties": {
+            "type": {"const": "command"},
+            "protocolVersion": {"$ref": "common.schema.json#/$defs/ProtocolVersion"},
+            "connectionId": {"$ref": "common.schema.json#/$defs/OpaqueId"},
+            "targetInstanceId": {"$ref": "common.schema.json#/$defs/OpaqueId"},
+            "requestId": {"$ref": "common.schema.json#/$defs/RequestId"},
+            "sequence": {"type": "integer", "minimum": 1},
+            "issuedAt": {"$ref": "common.schema.json#/$defs/Timestamp"},
+            "expiresAt": {"$ref": "common.schema.json#/$defs/Timestamp"},
+            "role": {"$ref": "common.schema.json#/$defs/Role"},
+            "grantId": {"$ref": "common.schema.json#/$defs/OpaqueId"},
+            "action": {"const": "openLink"},
+            "params": {"$ref": "link.schema.json#/$defs/OpenLinkCommandParams"}
+          },
+          "additionalProperties": true
+        },
+        {
+          "type": "object",
+          "required": ["type", "protocolVersion", "connectionId", "targetInstanceId", "requestId", "sequence", "issuedAt", "expiresAt", "role", "grantId", "action", "params"],
+          "properties": {
+            "type": {"const": "command"},
+            "protocolVersion": {"$ref": "common.schema.json#/$defs/ProtocolVersion"},
+            "connectionId": {"$ref": "common.schema.json#/$defs/OpaqueId"},
+            "targetInstanceId": {"$ref": "common.schema.json#/$defs/OpaqueId"},
+            "requestId": {"$ref": "common.schema.json#/$defs/RequestId"},
+            "sequence": {"type": "integer", "minimum": 1},
+            "issuedAt": {"$ref": "common.schema.json#/$defs/Timestamp"},
+            "expiresAt": {"$ref": "common.schema.json#/$defs/Timestamp"},
+            "role": {"$ref": "common.schema.json#/$defs/Role"},
+            "grantId": {"$ref": "common.schema.json#/$defs/OpaqueId"},
+            "action": {"const": "field.type"},
+            "params": {"$ref": "command.schema.json#/$defs/FieldTypeParams"}
+          },
+          "additionalProperties": true
+        }
+      ]
+    },
+    "CommandCancelMessage": {
+      "type": "object",
+      "required": ["type", "protocolVersion", "connectionId", "requestId", "sequence", "reason", "sentAt"],
+      "properties": {
+        "type": {"const": "command.cancel"},
+        "protocolVersion": {"$ref": "common.schema.json#/$defs/ProtocolVersion"},
+        "connectionId": {"$ref": "common.schema.json#/$defs/OpaqueId"},
+        "requestId": {"$ref": "common.schema.json#/$defs/RequestId"},
+        "sequence": {"type": "integer", "minimum": 1},
+        "reason": {"$ref": "command.schema.json#/$defs/CommandCancelReason"},
+        "sentAt": {"$ref": "common.schema.json#/$defs/Timestamp"}
+      },
+      "additionalProperties": true
+    },
+    "UpdateCommandMessage": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["type", "protocolVersion", "connectionId", "targetInstanceId", "requestId", "sequence", "issuedAt", "expiresAt", "role", "grantId", "action", "params"],
+          "properties": {
+            "type": {"const": "update.command"},
+            "protocolVersion": {"$ref": "common.schema.json#/$defs/ProtocolVersion"},
+            "connectionId": {"$ref": "common.schema.json#/$defs/OpaqueId"},
+            "targetInstanceId": {"$ref": "common.schema.json#/$defs/OpaqueId"},
+            "requestId": {"$ref": "common.schema.json#/$defs/RequestId"},
+            "sequence": {"type": "integer", "minimum": 1},
+            "issuedAt": {"$ref": "common.schema.json#/$defs/Timestamp"},
+            "expiresAt": {"$ref": "common.schema.json#/$defs/Timestamp"},
+            "role": {"$ref": "common.schema.json#/$defs/Role"},
+            "grantId": {"$ref": "common.schema.json#/$defs/OpaqueId"},
+            "action": {"type": "string", "enum": ["check", "requestDownload"]},
+            "params": {"$ref": "command.schema.json#/$defs/EmptyParams"}
+          },
+          "additionalProperties": true
+        },
+        {
+          "type": "object",
+          "required": ["type", "protocolVersion", "connectionId", "targetInstanceId", "requestId", "sequence", "issuedAt", "expiresAt", "role", "grantId", "action", "params"],
+          "properties": {
+            "type": {"const": "update.command"},
+            "protocolVersion": {"$ref": "common.schema.json#/$defs/ProtocolVersion"},
+            "connectionId": {"$ref": "common.schema.json#/$defs/OpaqueId"},
+            "targetInstanceId": {"$ref": "common.schema.json#/$defs/OpaqueId"},
+            "requestId": {"$ref": "common.schema.json#/$defs/RequestId"},
+            "sequence": {"type": "integer", "minimum": 1},
+            "issuedAt": {"$ref": "common.schema.json#/$defs/Timestamp"},
+            "expiresAt": {"$ref": "common.schema.json#/$defs/Timestamp"},
+            "role": {"$ref": "common.schema.json#/$defs/Role"},
+            "grantId": {"$ref": "common.schema.json#/$defs/OpaqueId"},
+            "action": {"const": "setMode"},
+            "params": {
+              "type": "object",
+              "required": ["mode"],
+              "properties": {
+                "mode": {"$ref": "common.schema.json#/$defs/UpdateMode"}
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": true
+        }
+      ]
+    },
+    "ProfileCommitMessage": {
+      "type": "object",
+      "required": [
+        "type",
+        "protocolVersion",
+        "connectionId",
+        "targetInstanceId",
+        "requestId",
+        "issuedAt",
+        "expiresAt",
+        "expectedRevision",
+        "expectedEtag",
+        "profile"
+      ],
+      "properties": {
+        "type": {"const": "profile.commit"},
+        "protocolVersion": {"$ref": "common.schema.json#/$defs/ProtocolVersion"},
+        "connectionId": {"$ref": "common.schema.json#/$defs/OpaqueId"},
+        "targetInstanceId": {"$ref": "common.schema.json#/$defs/OpaqueId"},
+        "requestId": {"$ref": "common.schema.json#/$defs/RequestId"},
+        "issuedAt": {"$ref": "common.schema.json#/$defs/Timestamp"},
+        "expiresAt": {"$ref": "common.schema.json#/$defs/Timestamp"},
+        "expectedRevision": {"type": "integer", "minimum": 0},
+        "expectedEtag": {"type": "string", "pattern": "^\"masach-profile-v1:[0-9]+:owner\"$"},
+        "profile": {"$ref": "profile.schema.json#/$defs/ProfileEditableFields"}
+      },
+      "additionalProperties": true
+    },
+    "ScreenshotRequestMessage": {
+      "type": "object",
+      "required": [
+        "type",
+        "protocolVersion",
+        "connectionId",
+        "targetInstanceId",
+        "requestId",
+        "issuedAt",
+        "expiresAt",
+        "role",
+        "grantId",
+        "approvalMode",
+        "captureScope",
+        "format",
+        "maxBytes"
+      ],
+      "properties": {
+        "type": {"const": "screenshot.request"},
+        "protocolVersion": {"$ref": "common.schema.json#/$defs/ProtocolVersion"},
+        "connectionId": {"$ref": "common.schema.json#/$defs/OpaqueId"},
+        "targetInstanceId": {"$ref": "common.schema.json#/$defs/OpaqueId"},
+        "requestId": {"$ref": "common.schema.json#/$defs/RequestId"},
+        "issuedAt": {"$ref": "common.schema.json#/$defs/Timestamp"},
+        "expiresAt": {"$ref": "common.schema.json#/$defs/Timestamp"},
+        "role": {"const": "room_owner"},
+        "grantId": {"$ref": "common.schema.json#/$defs/OpaqueId"},
+        "approvalMode": {"const": "physical_remote_per_capture"},
+        "captureScope": {"const": "masach_home_window"},
+        "format": {"const": "png"},
+        "maxBytes": {"type": "integer", "minimum": 1, "maximum": 4194304}
+      },
+      "additionalProperties": true
+    },
+    "TransferReadyMessage": {
+      "type": "object",
+      "required": [
+        "type",
+        "protocolVersion",
+        "connectionId",
+        "targetInstanceId",
+        "deviceId",
+        "roomId",
+        "requesterRole",
+        "receipt"
+      ],
+      "properties": {
+        "type": {"const": "transfer.ready"},
+        "protocolVersion": {"$ref": "common.schema.json#/$defs/ProtocolVersion"},
+        "connectionId": {"$ref": "common.schema.json#/$defs/OpaqueId"},
+        "targetInstanceId": {"$ref": "common.schema.json#/$defs/OpaqueId"},
+        "deviceId": {"$ref": "common.schema.json#/$defs/OpaqueId"},
+        "roomId": {"$ref": "common.schema.json#/$defs/OpaqueId"},
+        "requesterRole": {"$ref": "common.schema.json#/$defs/Role"},
+        "receipt": {"$ref": "transfer.schema.json#/$defs/TransferReceipt"}
+      },
+      "additionalProperties": true
+    },
+    "TransferApprovalRequiredMessage": {
+      "type": "object",
+      "required": [
+        "type",
+        "protocolVersion",
+        "connectionId",
+        "targetInstanceId",
+        "requestId",
+        "role",
+        "grantId",
+        "approvalMode",
+        "mediaType",
+        "sizeBytes",
+        "sha256"
+      ],
+      "properties": {
+        "type": {"const": "transfer.approval_required"},
+        "protocolVersion": {"$ref": "common.schema.json#/$defs/ProtocolVersion"},
+        "connectionId": {"$ref": "common.schema.json#/$defs/OpaqueId"},
+        "targetInstanceId": {"$ref": "common.schema.json#/$defs/OpaqueId"},
+        "requestId": {"$ref": "common.schema.json#/$defs/RequestId"},
+        "role": {"const": "guest_share"},
+        "grantId": {"$ref": "common.schema.json#/$defs/OpaqueId"},
+        "approvalMode": {"const": "tv_physical_per_item"},
+        "mediaType": {"type": "string", "enum": ["image/jpeg", "image/png", "video/mp4"]},
+        "sizeBytes": {"type": "integer", "minimum": 1, "maximum": 524288000},
+        "sha256": {"$ref": "common.schema.json#/$defs/Sha256Hex"}
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {"mediaType": {"enum": ["image/jpeg", "image/png"]}},
+            "required": ["mediaType"]
+          },
+          "then": {"properties": {"sizeBytes": {"maximum": 26214400}}}
+        },
+        {
+          "if": {
+            "properties": {"mediaType": {"const": "video/mp4"}},
+            "required": ["mediaType"]
+          },
+          "then": {"properties": {"sizeBytes": {"maximum": 524288000}}}
+        }
+      ],
+      "additionalProperties": true
+    },
+    "PairingPendingMessage": {
+      "type": "object",
+      "required": ["type", "protocolVersion", "pairingSessionId", "claim"],
+      "properties": {
+        "type": {"const": "pairing.pending"},
+        "protocolVersion": {"$ref": "common.schema.json#/$defs/ProtocolVersion"},
+        "pairingSessionId": {"$ref": "common.schema.json#/$defs/OpaqueId"},
+        "claim": {"$ref": "pairing.schema.json#/$defs/TvPairingPendingClaim"}
+      },
+      "additionalProperties": true
+    },
+    "RevokedMessage": {
+      "type": "object",
+      "required": ["type", "protocolVersion", "scope", "reason", "revokedAt"],
+      "properties": {
+        "type": {"const": "revoked"},
+        "protocolVersion": {"$ref": "common.schema.json#/$defs/ProtocolVersion"},
+        "scope": {"const": "device"},
+        "reason": {"type": "string", "enum": ["owner_revoked", "console_revoked", "server_reset"]},
+        "revokedAt": {"$ref": "common.schema.json#/$defs/Timestamp"}
+      },
+      "additionalProperties": true
+    },
+    "ServerErrorMessage": {
+      "type": "object",
+      "required": ["type", "protocolVersion", "code", "message", "supportCode", "fatal", "retryAfterMs"],
+      "properties": {
+        "type": {"const": "error"},
+        "protocolVersion": {"$ref": "common.schema.json#/$defs/ProtocolVersion"},
+        "code": {
+          "type": "string",
+          "enum": [
+            "invalid_message",
+            "unknown_type",
+            "unknown_action",
+            "stale_instance",
+            "out_of_order",
+            "sequence_conflict",
+            "rate_limited",
+            "internal_error"
+          ]
+        },
+        "message": {"type": "string", "minLength": 1, "maxLength": 240, "pattern": "[\\u0590-\\u05FF]"},
+        "supportCode": {"$ref": "common.schema.json#/$defs/SupportCode"},
+        "fatal": {"type": "boolean"},
+        "retryAfterMs": {
+          "oneOf": [
+            {"type": "integer", "minimum": 0, "maximum": 60000},
+            {"type": "null"}
+          ]
+        }
+      },
+      "additionalProperties": true
+    }
+  }
+}

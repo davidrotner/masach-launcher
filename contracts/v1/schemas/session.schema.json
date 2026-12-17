@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.masach.invalid/v1/schemas/session.schema.json",
+  "title": "Masach v1 browser session, cookie and CSRF contract",
+  "$defs": {
+    "SessionResponse": {
+      "type": "object",
+      "required": ["protocolVersion", "session", "csrfToken", "grants"],
+      "properties": {
+        "protocolVersion": {"$ref": "common.schema.json#/$defs/ProtocolVersion"},
+        "session": {
+          "type": "object",
+          "required": ["createdAt", "lastActivityAt", "idleExpiresAt", "absoluteExpiresAt", "renewalRequiresLocalApproval"],
+          "properties": {
+            "createdAt": {"$ref": "common.schema.json#/$defs/Timestamp"},
+            "lastActivityAt": {"$ref": "common.schema.json#/$defs/Timestamp"},
+            "idleExpiresAt": {"$ref": "common.schema.json#/$defs/Timestamp"},
+            "absoluteExpiresAt": {"$ref": "common.schema.json#/$defs/Timestamp"},
+            "renewalRequiresLocalApproval": {"const": true}
+          },
+          "additionalProperties": true
+        },
+        "csrfToken": {"$ref": "common.schema.json#/$defs/Base64Url"},
+        "grants": {
+          "type": "array",
+          "items": {"$ref": "grant.schema.json#/$defs/GrantSummary"},
+          "minItems": 1,
+          "maxItems": 64
+        }
+      },
+      "additionalProperties": true
+    },
+    "SessionLogoutResponse": {
+      "type": "object",
+      "required": ["protocolVersion", "status"],
+      "properties": {
+        "protocolVersion": {"$ref": "common.schema.json#/$defs/ProtocolVersion"},
+        "status": {"const": "logged_out"}
+      },
+      "additionalProperties": true
+    }
+  }
+}

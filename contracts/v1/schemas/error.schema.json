@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.masach.invalid/v1/schemas/error.schema.json",
+  "title": "Masach v1 API error",
+  "$defs": {
+    "ErrorCode": {
+      "type": "string",
+      "enum": [
+        "invalid_request",
+        "unauthenticated",
+        "session_expired",
+        "pairing_failed",
+        "pairing_conflict",
+        "forbidden",
+        "host_not_allowed",
+        "origin_not_allowed",
+        "csrf_invalid",
+        "not_found",
+        "method_not_allowed",
+        "conflict",
+        "control_paused",
+        "approval_modal_active",
+        "update_busy",
+        "request_id_reused",
+        "profile_conflict",
+        "profile_locked",
+        "precondition_required",
+        "payload_too_large",
+        "unsupported_media_type",
+        "rate_limited",
+        "device_unavailable",
+        "no_live_connection",
+        "protocol_version_mismatch",
+        "not_supported",
+        "field_not_active",
+        "internal_error"
+      ]
+    },
+    "ErrorResponse": {
+      "type": "object",
+      "required": ["error"],
+      "properties": {
+        "error": {
+          "type": "object",
+          "required": ["code", "message", "supportCode", "retryable"],
+          "properties": {
+            "code": {"$ref": "#/$defs/ErrorCode"},
+            "message": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240,
+              "pattern": "[\\u0590-\\u05FF]"
+            },
+            "supportCode": {"$ref": "common.schema.json#/$defs/SupportCode"},
+            "retryable": {"type": "boolean"},
+            "details": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "ProfileConflictErrorResponse": {
+      "type": "object",
+      "required": ["error"],
+      "properties": {
+        "error": {
+          "type": "object",
+          "required": ["code", "message", "supportCode", "retryable", "details"],
+          "properties": {
+            "code": {"const": "profile_conflict"},
+            "message": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240,
+              "pattern": "[\\u0590-\\u05FF]"
+            },
+            "supportCode": {"$ref": "common.schema.json#/$defs/SupportCode"},
+            "retryable": {"const": true},
+            "details": {
+              "type": "object",
+              "required": ["expectedEtag", "currentEtag", "currentRevision", "conflictPaths"],
+              "properties": {
+                "expectedEtag": {
+                  "type": "string",
+                  "pattern": "^\"masach-profile-v1:[0-9]+:(owner|family)\"$"
+                },
+                "currentEtag": {
+                  "type": "string",
+                  "pattern": "^\"masach-profile-v1:[0-9]+:(owner)\"$"
+                },
+                "currentRevision": {"type": "integer", "minimum": 1},
+                "conflictSide": {"type": "string", "enum": ["source", "target"]},
+                "conflictPaths": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": ["selectionMode", "order", "hidden", "wallpaperId", "motionEnabled", "nickname", "roomName"]
+                  },
+                  "minItems": 1,
+                  "uniqueItems": true
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

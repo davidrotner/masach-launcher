@@ -1,0 +1,9 @@
+{
+  "protocolVersion": "1.0",
+  "requestId": "req_synthetic_link_0004",
+  "action": "openLink",
+  "params": {
+    "url": "https://user:pass@media.example.com/video.mp4",
+    "openMode": "auto"
+  }
+}

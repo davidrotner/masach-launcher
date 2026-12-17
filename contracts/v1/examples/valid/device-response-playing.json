@@ -1,0 +1,110 @@
+{
+  "protocolVersion": "1.0",
+  "device": {
+    "id": "dev_synthetic_living",
+    "roomId": "room_synthetic_living",
+    "name": "סלון לדוגמה",
+    "versions": {
+      "versionName": "2.0.0",
+      "versionCode": 3,
+      "channel": "stable",
+      "gitRevision": "abcdef0"
+    },
+    "lastSeen": "2026-12-16T10:00:00Z",
+    "availability": "online",
+    "state": {
+      "stateRevision": 19,
+      "reportedAt": "2026-12-16T10:00:10Z",
+      "foreground": "builtin_player",
+      "remote": {
+        "status": "paused",
+        "acceptingCommands": false,
+        "reason": "home_not_foreground"
+      },
+      "playback": {
+        "status": "playing",
+        "route": "built_in_player",
+        "requestId": "req_synthetic_link_0001",
+        "errorCode": null,
+        "firstFrameAt": "2026-12-16T10:00:02Z",
+        "updatedAt": "2026-12-16T10:00:10Z"
+      },
+      "localApproval": {
+        "active": false,
+        "kind": null
+      },
+      "profileRevision": 19,
+      "capabilities": {
+        "supportedActions": [
+          "nav.left",
+          "nav.right",
+          "nav.up",
+          "nav.down",
+          "select",
+          "back",
+          "openApp",
+          "openLink",
+          "stopPlayback"
+        ],
+        "link": {
+          "serviceAppRouting": true,
+          "builtInPlayer": true,
+          "externalBrowser": true,
+          "headPreflight": true,
+          "rangePreflight": true
+        },
+        "updates": {
+          "supported": true,
+          "modes": [
+            "manual",
+            "check_notify",
+            "check_auto_download"
+          ],
+          "tvOnlyInstallApproval": true
+        },
+        "profile": {
+          "etag": true,
+          "revision": true
+        }
+      }
+    },
+    "capabilities": {
+      "supportedActions": [
+        "nav.left",
+        "nav.right",
+        "nav.up",
+        "nav.down",
+        "select",
+        "back",
+        "openApp",
+        "openLink",
+        "stopPlayback"
+      ],
+      "link": {
+        "serviceAppRouting": true,
+        "builtInPlayer": true,
+        "externalBrowser": true,
+        "headPreflight": true,
+        "rangePreflight": true
+      },
+      "updates": {
+        "supported": true,
+        "modes": [
+          "manual",
+          "check_notify",
+          "check_auto_download"
+        ],
+        "tvOnlyInstallApproval": true
+      },
+      "profile": {
+        "etag": true,
+        "revision": true
+      }
+    },
+    "revision": 19,
+    "access": {
+      "grantId": "grant_synthetic_owner_001",
+      "role": "room_owner"
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "type": "command.result",
+  "protocolVersion": "1.0",
+  "deviceId": "dev_synthetic_living",
+  "instanceId": "instance_synthetic_0001",
+  "requestId": "req_synthetic_field_0001",
+  "sequence": 7,
+  "status": "applied",
+  "completedAt": "2026-12-16T10:00:00.250Z",
+  "duplicate": false,
+  "result": {
+    "outcome": "field_typed",
+    "disposition": null,
+    "handedOff": false
+  },
+  "rejection": null
+}

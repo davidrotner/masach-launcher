@@ -1,0 +1,7 @@
+{
+  "type": "revoked",
+  "protocolVersion": "1.0",
+  "scope": "device",
+  "reason": "owner_revoked",
+  "revokedAt": "2026-12-16T10:00:02Z"
+}

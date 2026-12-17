@@ -1,0 +1,12 @@
+[Unit]
+Description=Renew Masach private hub Tailscale TLS certificate
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=/usr/bin/python3 @REPO@/scripts/private-hub/private_hub.py renew-cert --state-dir %h/.local/share/masach/private-hub --restart-service
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes

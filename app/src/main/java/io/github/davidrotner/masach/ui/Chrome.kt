@@ -53,10 +53,10 @@ fun stringRes(@StringRes id: Int): String = LocalContext.current.getString(id)
  */
 @Composable
 fun rememberNow(): Pair<String, String> {
-    var value by remember { mutableStateOf(HebrewDate.time() to HebrewDate.date()) }
+    var value by remember { mutableStateOf(HebrewDate.now()) }
     LaunchedEffect(Unit) {
         while (isActive) {
-            val next = HebrewDate.time() to HebrewDate.date()
+            val next = HebrewDate.now()
             if (next != value) value = next
             delay(10_000)
         }
@@ -74,36 +74,37 @@ fun Scrim() {
         Modifier
             .fillMaxSize()
             .drawWithCache {
-                val bottom = Brush.verticalGradient(
-                    0f to Color(0xFF141219),
-                    0.13f to Color(0xF0171419),
-                    0.30f to Color(0xB819171C),
-                    0.63f to Color(0x00191719),
-                    1f to Color(0x00191719),
-                    startY = size.height,
-                    endY = 0f,
-                )
-                val side = Brush.horizontalGradient(
-                    0f to Color(0xCF13131A),
-                    0.27f to Color(0x5C141318),
-                    0.55f to Color(0x00141318),
-                    1f to Color(0x00141318),
-                    startX = size.width,
-                    endX = 0f,
-                )
-                val corner = Brush.linearGradient(
-                    0f to Color(0x94141319),
-                    0.35f to Color(0x00141319),
-                    start = Offset.Zero,
-                    end = Offset(size.width, size.height),
-                )
-                onDrawBehind {
-                    drawRect(bottom)
-                    drawRect(side)
-                    drawRect(corner)
-                }
+                val layers = scrimBrushes(size.width, size.height)
+                onDrawBehind { layers.forEach { drawRect(it) } }
             }
     )
+}
+
+internal fun scrimBrushes(width: Float, height: Float): List<Brush> {
+    val bottom = Brush.verticalGradient(
+        0f to Color(0xFF141219),
+        0.13f to Color(0xF0171419),
+        0.30f to Color(0xB819171C),
+        0.63f to Color(0x00191719),
+        1f to Color(0x00191719),
+        startY = height,
+        endY = 0f,
+    )
+    val side = Brush.horizontalGradient(
+        0f to Color(0xCF13131A),
+        0.27f to Color(0x5C141318),
+        0.55f to Color(0x00141318),
+        1f to Color(0x00141318),
+        startX = width,
+        endX = 0f,
+    )
+    val corner = Brush.linearGradient(
+        0f to Color(0x94141319),
+        0.35f to Color(0x00141319),
+        start = Offset.Zero,
+        end = Offset(width, height),
+    )
+    return listOf(bottom, side, corner)
 }
 
 @Composable
@@ -150,11 +151,11 @@ fun ClockBlock(modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun Brand(modifier: Modifier = Modifier) {
+fun Brand(nickname: String, modifier: Modifier = Modifier) {
     val d = LocalDesign.current
     Column(modifier) {
         T(
-            text = "מסך",
+            text = HebrewDate.greeting(rememberNow().first.take(2).toInt(), nickname),
             color = Palette.Text,
             style = TextStyle(
                 fontFamily = HebrewFont,
@@ -263,10 +264,12 @@ private fun ApplyPill(label: String) {
 fun HintBar(modifier: Modifier = Modifier) {
     val d = LocalDesign.current
     val items = listOf(
-        "◀ ▶" to stringRes(R.string.hint_nav),
+        "↕  ↔" to stringRes(R.string.hint_nav),
         "OK" to stringRes(R.string.hint_ok),
         "↩" to stringRes(R.string.hint_back),
-        "OK ארוך" to stringRes(R.string.hint_control),
+        "OK ארוך" to "סידור",
+        "חזרה ארוכה" to "מעבר בין אפליקציות",
+        "↑" to "שליטה",
     )
     Row(
         modifier = modifier,
@@ -307,10 +310,10 @@ fun HintBar(modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun StatusLabel(modifier: Modifier = Modifier) {
+fun StatusLabel(label: String, modifier: Modifier = Modifier) {
     val d = LocalDesign.current
     T(
-        text = stringRes(R.string.status_home),
+        text = label,
         color = Palette.HintText.copy(alpha = 0.8f),
         modifier = modifier,
         style = TextStyle(

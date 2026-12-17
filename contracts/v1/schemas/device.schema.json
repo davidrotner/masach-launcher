@@ -1,0 +1,176 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.masach.invalid/v1/schemas/device.schema.json",
+  "title": "Masach v1 device state and room listing",
+  "$defs": {
+    "RemoteControlState": {
+      "type": "object",
+      "required": ["status", "acceptingCommands", "reason"],
+      "properties": {
+        "status": {"type": "string", "enum": ["active", "paused", "approval_modal", "ended"]},
+        "acceptingCommands": {"type": "boolean"},
+        "reason": {
+          "oneOf": [
+            {"type": "string", "enum": ["home_not_foreground", "approval_modal_active", "control_ended"]},
+            {"type": "null"}
+          ]
+        }
+      },
+      "additionalProperties": true
+    },
+    "PlaybackState": {
+      "type": "object",
+      "required": ["status", "route", "requestId", "errorCode", "firstFrameAt", "updatedAt"],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": ["idle", "opening_link", "playing", "handed_off_to_app", "failed", "ended"]
+        },
+        "route": {
+          "oneOf": [
+            {"$ref": "common.schema.json#/$defs/LinkHandler"},
+            {"type": "null"}
+          ]
+        },
+        "requestId": {
+          "oneOf": [
+            {"$ref": "common.schema.json#/$defs/RequestId"},
+            {"type": "null"}
+          ]
+        },
+        "errorCode": {
+          "oneOf": [
+            {"$ref": "common.schema.json#/$defs/LinkFailureCode"},
+            {"type": "null"}
+          ]
+        },
+        "firstFrameAt": {
+          "oneOf": [
+            {"$ref": "common.schema.json#/$defs/Timestamp"},
+            {"type": "null"}
+          ]
+        },
+        "updatedAt": {"$ref": "common.schema.json#/$defs/Timestamp"}
+      },
+      "additionalProperties": true
+    },
+    "LocalApprovalState": {
+      "type": "object",
+      "required": ["active", "kind"],
+      "properties": {
+        "active": {"type": "boolean"},
+        "kind": {
+          "oneOf": [
+            {"type": "string", "enum": ["pairing", "guest_link", "update_install", "screenshot", "restore", "transfer_guest"]},
+            {"type": "null"}
+          ]
+        }
+      },
+      "additionalProperties": true
+    },
+    "DeviceState": {
+      "type": "object",
+      "required": [
+        "stateRevision",
+        "reportedAt",
+        "foreground",
+        "remote",
+        "playback",
+        "localApproval",
+        "profileRevision",
+        "capabilities"
+      ],
+      "properties": {
+        "stateRevision": {"type": "integer", "minimum": 0},
+        "reportedAt": {"$ref": "common.schema.json#/$defs/Timestamp"},
+        "foreground": {"$ref": "common.schema.json#/$defs/ForegroundState"},
+        "remote": {"$ref": "#/$defs/RemoteControlState"},
+        "playback": {"$ref": "#/$defs/PlaybackState"},
+        "localApproval": {"$ref": "#/$defs/LocalApprovalState"},
+        "profileRevision": {"type": "integer", "minimum": 0},
+        "capabilities": {"$ref": "common.schema.json#/$defs/DeviceCapabilities"},
+        "localField": {
+          "oneOf": [
+            {"$ref": "common.schema.json#/$defs/LocalFieldFocus"},
+            {"type": "null"}
+          ]
+        }
+      },
+      "additionalProperties": true
+    },
+    "DeviceAccess": {
+      "type": "object",
+      "required": ["grantId", "role"],
+      "properties": {
+        "grantId": {"$ref": "common.schema.json#/$defs/OpaqueId"},
+        "role": {"$ref": "common.schema.json#/$defs/Role"}
+      },
+      "additionalProperties": true
+    },
+    "DeviceSummary": {
+      "type": "object",
+      "required": [
+        "id",
+        "roomId",
+        "name",
+        "versions",
+        "lastSeen",
+        "availability",
+        "state",
+        "capabilities",
+        "revision",
+        "access"
+      ],
+      "properties": {
+        "id": {"$ref": "common.schema.json#/$defs/OpaqueId"},
+        "roomId": {"$ref": "common.schema.json#/$defs/OpaqueId"},
+        "name": {"type": "string", "minLength": 1, "maxLength": 64},
+        "versions": {
+          "oneOf": [
+            {"$ref": "common.schema.json#/$defs/DeviceVersionInfo"},
+            {"type": "null"}
+          ]
+        },
+        "lastSeen": {
+          "oneOf": [
+            {"$ref": "common.schema.json#/$defs/Timestamp"},
+            {"type": "null"}
+          ]
+        },
+        "availability": {"type": "string", "enum": ["online", "unavailable"]},
+        "state": {
+          "oneOf": [
+            {"$ref": "#/$defs/DeviceState"},
+            {"type": "null"}
+          ]
+        },
+        "capabilities": {"$ref": "common.schema.json#/$defs/DeviceCapabilities"},
+        "revision": {"type": "integer", "minimum": 0},
+        "access": {"$ref": "#/$defs/DeviceAccess"}
+      },
+      "additionalProperties": true
+    },
+    "DeviceListResponse": {
+      "type": "object",
+      "required": ["protocolVersion", "devices"],
+      "properties": {
+        "protocolVersion": {"$ref": "common.schema.json#/$defs/ProtocolVersion"},
+        "devices": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/DeviceSummary"},
+          "maxItems": 64
+        }
+      },
+      "additionalProperties": true
+    },
+    "DeviceResponse": {
+      "type": "object",
+      "required": ["protocolVersion", "device"],
+      "properties": {
+        "protocolVersion": {"$ref": "common.schema.json#/$defs/ProtocolVersion"},
+        "device": {"$ref": "#/$defs/DeviceSummary"}
+      },
+      "additionalProperties": true
+    }
+  }
+}

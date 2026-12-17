@@ -1,0 +1,8 @@
+{
+  "protocolVersion": "1.0",
+  "claimId": "claim_synthetic_browser_0001",
+  "kind": "browser",
+  "status": "pending_physical_approval",
+  "verificationNumber": "307914",
+  "expiresAt": "2026-12-16T10:00:10Z"
+}

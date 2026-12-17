@@ -1,0 +1,288 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.masach.invalid/v1/schemas/screenshot.schema.json",
+  "title": "Masach v1 approved Home-only still screenshot request (2.1)",
+  "$defs": {
+    "ScreenshotRequest": {
+      "type": "object",
+      "required": ["protocolVersion", "requestId"],
+      "properties": {
+        "protocolVersion": {"$ref": "common.schema.json#/$defs/ProtocolVersion"},
+        "requestId": {"$ref": "common.schema.json#/$defs/RequestId"}
+      },
+      "additionalProperties": false
+    },
+    "ScreenshotReceiptResponse": {
+      "type": "object",
+      "required": [
+        "protocolVersion",
+        "deviceId",
+        "requestId",
+        "status",
+        "duplicate",
+        "acceptedAt",
+        "expiresAt"
+      ],
+      "properties": {
+        "protocolVersion": {"$ref": "common.schema.json#/$defs/ProtocolVersion"},
+        "deviceId": {"$ref": "common.schema.json#/$defs/OpaqueId"},
+        "requestId": {"$ref": "common.schema.json#/$defs/RequestId"},
+        "status": {"const": "pending_approval"},
+        "duplicate": {"type": "boolean"},
+        "acceptedAt": {"$ref": "common.schema.json#/$defs/Timestamp"},
+        "expiresAt": {"$ref": "common.schema.json#/$defs/Timestamp"}
+      },
+      "additionalProperties": true
+    },
+    "ScreenshotRejection": {
+      "type": "object",
+      "required": ["code", "retryable"],
+      "properties": {
+        "code": {
+          "type": "string",
+          "enum": [
+            "approval_rejected",
+            "approval_expired",
+            "delivery_expired",
+            "protected_content",
+            "not_foreground",
+            "external_app",
+            "capture_failed",
+            "unsupported",
+            "invalid_request",
+            "expired",
+            "cancelled",
+            "stale_instance",
+            "out_of_order"
+          ]
+        },
+        "retryable": {"type": "boolean"}
+      },
+      "additionalProperties": false
+    },
+    "ScreenshotImageMeta": {
+      "type": "object",
+      "required": ["mimeType", "bytes", "width", "height", "sha256", "capturedAt"],
+      "properties": {
+        "mimeType": {"const": "image/png"},
+        "bytes": {"type": "integer", "minimum": 1, "maximum": 4194304},
+        "width": {"type": "integer", "minimum": 1, "maximum": 4096},
+        "height": {"type": "integer", "minimum": 1, "maximum": 4096},
+        "sha256": {"$ref": "common.schema.json#/$defs/Sha256Hex"},
+        "capturedAt": {"$ref": "common.schema.json#/$defs/Timestamp"}
+      },
+      "additionalProperties": false
+    },
+    "ScreenshotStatusResponse": {
+      "type": "object",
+      "required": [
+        "protocolVersion",
+        "deviceId",
+        "requestId",
+        "status",
+        "acceptedAt",
+        "expiresAt",
+        "completedAt",
+        "image",
+        "rejection"
+      ],
+      "properties": {
+        "protocolVersion": {"$ref": "common.schema.json#/$defs/ProtocolVersion"},
+        "deviceId": {"$ref": "common.schema.json#/$defs/OpaqueId"},
+        "requestId": {"$ref": "common.schema.json#/$defs/RequestId"},
+        "status": {
+          "type": "string",
+          "enum": ["pending_approval", "ready", "delivered", "rejected", "expired", "cancelled", "failed"]
+        },
+        "acceptedAt": {"$ref": "common.schema.json#/$defs/Timestamp"},
+        "expiresAt": {"$ref": "common.schema.json#/$defs/Timestamp"},
+        "completedAt": {
+          "oneOf": [
+            {"$ref": "common.schema.json#/$defs/Timestamp"},
+            {"type": "null"}
+          ]
+        },
+        "image": {
+          "oneOf": [
+            {"$ref": "#/$defs/ScreenshotImageMeta"},
+            {"type": "null"}
+          ]
+        },
+        "rejection": {
+          "oneOf": [
+            {"$ref": "#/$defs/ScreenshotRejection"},
+            {"type": "null"}
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"status": {"const": "pending_approval"}}, "required": ["status"]},
+          "then": {
+            "properties": {
+              "completedAt": {"type": "null"},
+              "image": {"type": "null"},
+              "rejection": {"type": "null"}
+            }
+          }
+        },
+        {
+          "if": {"properties": {"status": {"const": "ready"}}, "required": ["status"]},
+          "then": {
+            "properties": {
+              "completedAt": {"$ref": "common.schema.json#/$defs/Timestamp"},
+              "image": {"$ref": "#/$defs/ScreenshotImageMeta"},
+              "rejection": {"type": "null"}
+            }
+          }
+        },
+        {
+          "if": {"properties": {"status": {"const": "delivered"}}, "required": ["status"]},
+          "then": {
+            "properties": {
+              "completedAt": {"$ref": "common.schema.json#/$defs/Timestamp"},
+              "image": {"type": "null"},
+              "rejection": {"type": "null"}
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {"status": {"enum": ["rejected", "expired", "cancelled", "failed"]}},
+            "required": ["status"]
+          },
+          "then": {
+            "properties": {
+              "completedAt": {"$ref": "common.schema.json#/$defs/Timestamp"},
+              "image": {"type": "null"},
+              "rejection": {"$ref": "#/$defs/ScreenshotRejection"}
+            }
+          }
+        }
+      ],
+      "additionalProperties": true
+    },
+    "ScreenshotContentResponse": {
+      "type": "object",
+      "required": [
+        "protocolVersion",
+        "deviceId",
+        "requestId",
+        "mimeType",
+        "bytes",
+        "width",
+        "height",
+        "sha256",
+        "capturedAt",
+        "imageBase64"
+      ],
+      "properties": {
+        "protocolVersion": {"$ref": "common.schema.json#/$defs/ProtocolVersion"},
+        "deviceId": {"$ref": "common.schema.json#/$defs/OpaqueId"},
+        "requestId": {"$ref": "common.schema.json#/$defs/RequestId"},
+        "mimeType": {"const": "image/png"},
+        "bytes": {"type": "integer", "minimum": 1, "maximum": 4194304},
+        "width": {"type": "integer", "minimum": 1, "maximum": 4096},
+        "height": {"type": "integer", "minimum": 1, "maximum": 4096},
+        "sha256": {"$ref": "common.schema.json#/$defs/Sha256Hex"},
+        "capturedAt": {"$ref": "common.schema.json#/$defs/Timestamp"},
+        "imageBase64": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9+/]+={0,2}$",
+          "minLength": 8,
+          "maxLength": 5592408
+        }
+      },
+      "additionalProperties": false
+    },
+    "ScreenshotUploadRequest": {
+      "type": "object",
+      "required": [
+        "protocolVersion",
+        "requestId",
+        "deviceId",
+        "instanceId",
+        "capturedAt",
+        "format",
+        "width",
+        "height",
+        "bytes",
+        "sha256",
+        "imageBase64",
+        "physicalRemoteConfirmed",
+        "approvalChannel",
+        "foreground",
+        "captureScope",
+        "protectedContentExcluded",
+        "externalAppExcluded"
+      ],
+      "properties": {
+        "protocolVersion": {"$ref": "common.schema.json#/$defs/ProtocolVersion"},
+        "requestId": {"$ref": "common.schema.json#/$defs/RequestId"},
+        "deviceId": {"$ref": "common.schema.json#/$defs/OpaqueId"},
+        "instanceId": {"$ref": "common.schema.json#/$defs/OpaqueId"},
+        "capturedAt": {"$ref": "common.schema.json#/$defs/Timestamp"},
+        "format": {"const": "png"},
+        "width": {"type": "integer", "minimum": 1, "maximum": 4096},
+        "height": {"type": "integer", "minimum": 1, "maximum": 4096},
+        "bytes": {"type": "integer", "minimum": 1, "maximum": 4194304},
+        "sha256": {"$ref": "common.schema.json#/$defs/Sha256Hex"},
+        "imageBase64": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9+/]+={0,2}$",
+          "minLength": 8,
+          "maxLength": 5592408
+        },
+        "physicalRemoteConfirmed": {"const": true},
+        "approvalChannel": {"const": "physical_remote_local_modal"},
+        "foreground": {"const": "home"},
+        "captureScope": {"const": "masach_home_window"},
+        "protectedContentExcluded": {"const": true},
+        "externalAppExcluded": {"const": true}
+      },
+      "additionalProperties": false
+    },
+    "ScreenshotUploadResponse": {
+      "type": "object",
+      "required": ["protocolVersion", "deviceId", "requestId", "status"],
+      "properties": {
+        "protocolVersion": {"$ref": "common.schema.json#/$defs/ProtocolVersion"},
+        "deviceId": {"$ref": "common.schema.json#/$defs/OpaqueId"},
+        "requestId": {"$ref": "common.schema.json#/$defs/RequestId"},
+        "status": {"const": "ready"}
+      },
+      "additionalProperties": true
+    },
+    "ScreenshotResultMessage": {
+      "type": "object",
+      "required": [
+        "type",
+        "protocolVersion",
+        "deviceId",
+        "instanceId",
+        "requestId",
+        "status",
+        "completedAt",
+        "duplicate",
+        "rejection"
+      ],
+      "properties": {
+        "type": {"const": "screenshot.result"},
+        "protocolVersion": {"$ref": "common.schema.json#/$defs/ProtocolVersion"},
+        "deviceId": {"$ref": "common.schema.json#/$defs/OpaqueId"},
+        "instanceId": {"$ref": "common.schema.json#/$defs/OpaqueId"},
+        "requestId": {"$ref": "common.schema.json#/$defs/RequestId"},
+        "status": {"type": "string", "enum": ["rejected", "cancelled", "failed"]},
+        "completedAt": {"$ref": "common.schema.json#/$defs/Timestamp"},
+        "duplicate": {"type": "boolean"},
+        "rejection": {
+          "oneOf": [
+            {"$ref": "#/$defs/ScreenshotRejection"},
+            {"type": "null"}
+          ]
+        }
+      },
+      "additionalProperties": true
+    }
+  }
+}

@@ -1,0 +1,83 @@
+{
+  "type": "state",
+  "protocolVersion": "1.0",
+  "deviceId": "dev_synthetic_living",
+  "instanceId": "instance_synthetic_0001",
+  "state": {
+    "stateRevision": 17,
+    "reportedAt": "2026-12-16T10:00:00Z",
+    "foreground": "home",
+    "remote": {
+      "status": "active",
+      "acceptingCommands": true,
+      "reason": null
+    },
+    "playback": {
+      "status": "idle",
+      "route": null,
+      "requestId": null,
+      "errorCode": null,
+      "firstFrameAt": null,
+      "updatedAt": "2026-12-16T10:00:00Z"
+    },
+    "localApproval": {
+      "active": false,
+      "kind": null
+    },
+    "profileRevision": 17,
+    "capabilities": {
+      "supportedActions": [
+        "nav.left",
+        "nav.right",
+        "nav.up",
+        "nav.down",
+        "select",
+        "back",
+        "openApp",
+        "openLink",
+        "stopPlayback",
+        "field.type"
+      ],
+      "link": {
+        "serviceAppRouting": true,
+        "builtInPlayer": true,
+        "externalBrowser": true,
+        "headPreflight": true,
+        "rangePreflight": true
+      },
+      "updates": {
+        "supported": true,
+        "modes": [
+          "manual",
+          "check_notify",
+          "check_auto_download"
+        ],
+        "tvOnlyInstallApproval": true
+      },
+      "profile": {
+        "etag": true,
+        "revision": true
+      },
+      "localFieldTyping": {
+        "supported": true,
+        "fieldTokens": [
+          "nickname"
+        ],
+        "maxTextLength": 32
+      },
+      "homeScreenshot": {
+        "supported": true,
+        "format": "png",
+        "maxBytes": 4194304,
+        "maxWidth": 4096,
+        "maxHeight": 4096,
+        "requiresPhysicalApprovalPerCapture": true,
+        "homeWindowOnly": true
+      }
+    },
+    "localField": {
+      "token": "nickname",
+      "focusId": "fld_synthetic_0001"
+    }
+  }
+}

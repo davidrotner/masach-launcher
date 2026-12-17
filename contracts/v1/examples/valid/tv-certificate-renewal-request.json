@@ -1,0 +1,14 @@
+{
+  "protocolVersion": "1.0",
+  "challengeId": "challenge_synthetic_0003",
+  "clientPublicKey": {
+    "kty": "EC",
+    "crv": "P-256",
+    "x": "BLJSwG3GJivcPvVTu_PsjVAk-odqgqe0zr4kYkKf7Dc",
+    "y": "D7bXPSKG4JV2y8WdYukpkGxmCx94YxWs6UG2Rrv1KlY"
+  },
+  "proof": {
+    "alg": "ES256",
+    "signature": "FXoUYlYVAyvDMGdhj7R-u4m-nCH2V_K-kBpBegwo_9mqwe8tCt3dBhL8mkQU9Ks_tyDztGZVZMslOUEbhrGm4Q"
+  }
+}

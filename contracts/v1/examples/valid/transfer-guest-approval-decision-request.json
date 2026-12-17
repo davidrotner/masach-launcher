@@ -1,0 +1,6 @@
+{
+  "protocolVersion": "1.0",
+  "decision": "approve",
+  "physicalRemoteConfirmed": true,
+  "approvalChannel": "physical_remote_local_modal"
+}

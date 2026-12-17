@@ -1,0 +1,16 @@
+{
+  "error": {
+    "code": "profile_conflict",
+    "message": "הרשימה השתנתה בטלוויזיה. יש לרענן ולאשר מחדש.",
+    "supportCode": "SUP-A1B2C3",
+    "retryable": true,
+    "details": {
+      "expectedEtag": "\"masach-profile-v1:17:owner\"",
+      "currentEtag": "\"masach-profile-v1:18:owner\"",
+      "currentRevision": 18,
+      "conflictPaths": [
+        "hidden"
+      ]
+    }
+  }
+}

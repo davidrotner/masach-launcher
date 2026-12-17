@@ -1,0 +1,8 @@
+{
+  "protocolVersion": "1.0",
+  "sourceDeviceId": "dev_synthetic_living",
+  "fields": [
+    "order",
+    "hidden"
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "type": "hello",
+  "protocolVersion": "1.0",
+  "supportedProtocol": {
+    "min": "1.0",
+    "max": "1.0"
+  },
+  "instanceId": "instance_synthetic_0001",
+  "deviceId": "dev_synthetic_living",
+  "app": {
+    "versionName": "2.1.0",
+    "versionCode": 4,
+    "channel": "stable",
+    "gitRevision": "abcdef0"
+  },
+  "capabilities": {
+    "supportedActions": [
+      "nav.left",
+      "nav.right",
+      "nav.up",
+      "nav.down",
+      "select",
+      "back",
+      "openApp",
+      "openLink",
+      "stopPlayback",
+      "field.type"
+    ],
+    "link": {
+      "serviceAppRouting": true,
+      "builtInPlayer": true,
+      "externalBrowser": true,
+      "headPreflight": true,
+      "rangePreflight": true
+    },
+    "updates": {
+      "supported": true,
+      "modes": [
+        "manual",
+        "check_notify",
+        "check_auto_download"
+      ],
+      "tvOnlyInstallApproval": true
+    },
+    "profile": {
+      "etag": true,
+      "revision": true
+    },
+    "localFieldTyping": {
+      "supported": true,
+      "fieldTokens": [
+        "nickname"
+      ],
+      "maxTextLength": 32
+    },
+    "homeScreenshot": {
+      "supported": true,
+      "format": "png",
+      "maxBytes": 4194304,
+      "maxWidth": 4096,
+      "maxHeight": 4096,
+      "requiresPhysicalApprovalPerCapture": true,
+      "homeWindowOnly": true
+    }
+  },
+  "stateRevision": 17,
+  "sentAt": "2026-12-16T10:00:00Z"
+}

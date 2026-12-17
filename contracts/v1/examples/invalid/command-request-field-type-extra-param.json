@@ -1,0 +1,11 @@
+{
+  "protocolVersion": "1.0",
+  "requestId": "req_synthetic_field_0004",
+  "action": "field.type",
+  "params": {
+    "fieldToken": "nickname",
+    "focusId": "fld_synthetic_0001",
+    "text": "ok",
+    "keyCode": 66
+  }
+}

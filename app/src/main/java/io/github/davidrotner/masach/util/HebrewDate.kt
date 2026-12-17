@@ -1,35 +1,32 @@
 package io.github.davidrotner.masach.util
 
-import java.text.SimpleDateFormat
-import java.util.Date
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-/**
- * Clock and Hebrew-calendar date.
- *
- * The reference renders "יום שלישי, כ״ו בטבת תשפ״ה", i.e. the Hebrew calendar
- * with Hebrew letter numerals. android.icu (API 24+) can do that; if a firmware
- * lacks the data we fall back to the Gregorian date in Hebrew, never to English.
- */
 object HebrewDate {
+    private const val MAX_NICKNAME_CHARS = 32
+    private val calendar = DateTimeFormatter.ofPattern("EEEE, dd/MM/yyyy", Locale("he", "IL"))
+    private val clock = DateTimeFormatter.ofPattern("HH:mm", Locale.US)
 
-    private const val PATTERN = "EEEE, d בMMMM y"
+    fun now(time: LocalDateTime = LocalDateTime.now()) = clock.format(time) to calendar.format(time)
 
-    private val hebrewLocale = runCatching {
-        android.icu.util.ULocale.forLanguageTag("he-IL-u-ca-hebrew-nu-hebr")
-    }.getOrNull()
-
-    fun time(date: Date = Date()): String =
-        SimpleDateFormat("HH:mm", Locale.US).format(date)
-
-    fun date(date: Date = Date()): String {
-        hebrewLocale?.let { locale ->
-            runCatching {
-                android.icu.text.SimpleDateFormat(PATTERN, locale).format(date)
-            }.getOrNull()?.takeIf { it.isNotBlank() }?.let { return it }
+    fun greeting(hour: Int, nickname: String? = null): String {
+        val salutation = when (hour) {
+            in 5..11 -> "בוקר טוב"
+            in 12..16 -> "צהריים טובים"
+            in 17..21 -> "ערב טוב"
+            else -> "לילה טוב"
         }
-        return runCatching {
-            SimpleDateFormat(PATTERN, Locale("he", "IL")).format(date)
-        }.getOrDefault("")
+        val name = cleanNickname(nickname)
+        return if (name.isEmpty()) salutation else "$salutation $name"
+    }
+
+    /** Trims, drops control characters, and keeps up to 32 code points without splitting surrogate pairs. */
+    internal fun cleanNickname(nickname: String?): String {
+        val trimmed = nickname.orEmpty().filterNot { it.isISOControl() }.trim()
+        if (trimmed.codePointCount(0, trimmed.length) <= MAX_NICKNAME_CHARS) return trimmed
+        val end = trimmed.offsetByCodePoints(0, MAX_NICKNAME_CHARS)
+        return trimmed.substring(0, end).trimEnd()
     }
 }

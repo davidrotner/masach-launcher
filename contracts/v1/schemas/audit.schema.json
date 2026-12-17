@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.masach.invalid/v1/schemas/audit.schema.json",
+  "title": "Masach v1 local audit record (redacted, 7-day retention)",
+  "$defs": {
+    "AuditRecord": {
+      "type": "object",
+      "required": ["occurredAt", "actionId", "actionType", "result"],
+      "properties": {
+        "occurredAt": {"$ref": "common.schema.json#/$defs/Timestamp"},
+        "actionId": {"$ref": "common.schema.json#/$defs/OpaqueId"},
+        "actionType": {
+          "type": "string",
+          "enum": [
+            "pairing.challenge",
+            "pairing.claim",
+            "pairing.console_decision",
+            "pairing.tv_decision",
+            "pairing.certificate_renew",
+            "session.create",
+            "session.logout",
+            "session.reject",
+            "command.receive",
+            "command.result",
+            "command.cancel",
+            "profile.read",
+            "profile.write",
+            "profile.copy_preview",
+            "profile.copy",
+            "grant.list",
+            "grant.revoke",
+            "device.revoke",
+            "update.command",
+            "update.report",
+            "open_link.result",
+            "screenshot.request",
+            "screenshot.result",
+            "transfer.create",
+            "transfer.complete",
+            "transfer.cancel",
+            "transfer.content",
+            "transfer.guest_approval",
+            "rate_limit"
+          ]
+        },
+        "result": {
+          "type": "string",
+          "enum": ["ok", "rejected", "denied", "expired", "failed"]
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

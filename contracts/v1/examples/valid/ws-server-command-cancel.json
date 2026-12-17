@@ -1,0 +1,9 @@
+{
+  "type": "command.cancel",
+  "protocolVersion": "1.0",
+  "connectionId": "conn_synthetic_0001",
+  "requestId": "req_synthetic_cmd_0003",
+  "sequence": 6,
+  "reason": "local_approval_modal",
+  "sentAt": "2026-12-16T10:00:02Z"
+}

@@ -1,0 +1,10 @@
+{
+  "protocolVersion": "1.0",
+  "deviceId": "dev_synthetic_living",
+  "requestId": "req_synthetic_upd_0001",
+  "action": "check",
+  "status": "accepted",
+  "duplicate": false,
+  "acceptedAt": "2026-12-16T10:00:00Z",
+  "expiresAt": "2026-12-16T10:00:05Z"
+}

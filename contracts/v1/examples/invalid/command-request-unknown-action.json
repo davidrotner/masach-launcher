@@ -1,0 +1,6 @@
+{
+  "protocolVersion": "1.0",
+  "requestId": "req_synthetic_cmd_0004",
+  "action": "shell.exec",
+  "params": {}
+}

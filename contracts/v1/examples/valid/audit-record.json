@@ -1,0 +1,6 @@
+{
+  "occurredAt": "2026-12-16T10:00:00Z",
+  "actionId": "act_synthetic_0001",
+  "actionType": "command.receive",
+  "result": "ok"
+}

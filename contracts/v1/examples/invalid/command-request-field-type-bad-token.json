@@ -1,0 +1,10 @@
+{
+  "protocolVersion": "1.0",
+  "requestId": "req_synthetic_field_0002",
+  "action": "field.type",
+  "params": {
+    "fieldToken": "password",
+    "focusId": "fld_synthetic_0001",
+    "text": "secret"
+  }
+}

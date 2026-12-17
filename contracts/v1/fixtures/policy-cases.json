@@ -1,0 +1,156 @@
+{
+  "cookie": {
+    "valid": [
+      "__Host-masach_session=synthetic-opaque-session-value-0001; Secure; HttpOnly; SameSite=Strict; Path=/"
+    ],
+    "invalid": [
+      "__Host-masach_session=synthetic-opaque-session-value-0001; HttpOnly; SameSite=Strict; Path=/",
+      "__Host-masach_session=synthetic-opaque-session-value-0001; Secure; SameSite=Strict; Path=/",
+      "__Host-masach_session=synthetic-opaque-session-value-0001; Secure; HttpOnly; SameSite=Lax; Path=/",
+      "__Host-masach_session=synthetic-opaque-session-value-0001; Secure; HttpOnly; SameSite=Strict; Path=/; Domain=hub.example.com",
+      "__Host-masach_session=synthetic-opaque-session-value-0001; Secure; HttpOnly; SameSite=Strict; Path=/; Max-Age=3600",
+      "__Host-masach_session=synthetic-opaque-session-value-0001; Secure; HttpOnly; SameSite=Strict; Path=/; Expires=Wed, 16 Dec 2026 11:00:00 GMT",
+      "__Host-masach_session=synthetic-opaque-session-value-0001; Secure; HttpOnly; SameSite=Strict; Path=/app",
+      "masach_session=synthetic-opaque-session-value-0001; Secure; HttpOnly; SameSite=Strict; Path=/"
+    ],
+    "clearValid": [
+      "__Host-masach_session=; Secure; HttpOnly; SameSite=Strict; Path=/; Max-Age=0"
+    ],
+    "clearInvalid": [
+      "__Host-masach_session=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0",
+      "__Host-masach_session=; Secure; SameSite=Strict; Path=/; Max-Age=0",
+      "__Host-masach_session=; Secure; HttpOnly; SameSite=Lax; Path=/; Max-Age=0",
+      "__Host-masach_session=; Secure; HttpOnly; SameSite=Strict; Path=/; Max-Age=1",
+      "__Host-masach_session=; Secure; HttpOnly; SameSite=Strict; Path=/; Max-Age=-1",
+      "__Host-masach_session=; Secure; HttpOnly; SameSite=Strict; Path=/",
+      "__Host-masach_session=synthetic-opaque-session-value-0001; Secure; HttpOnly; SameSite=Strict; Path=/; Max-Age=0",
+      "__Host-masach_session=; Secure; HttpOnly; SameSite=Strict; Path=/; Max-Age=0; Domain=hub.example.com",
+      "__Host-masach_session=; Secure; HttpOnly; SameSite=Strict; Path=/; Max-Age=0; Expires=Wed, 16 Dec 2026 11:00:00 GMT",
+      "__Host-masach_session=; Secure; HttpOnly; SameSite=Strict; Path=/; Max-Age=0; Path=/",
+      "masach_session=; Secure; HttpOnly; SameSite=Strict; Path=/; Max-Age=0",
+      "__Host-masach_session=; Secure; HttpOnly; SameSite=Strict; Path=/; Max-Age=00"
+    ]
+  },
+  "profileEtag": {
+    "valid": [
+      "\"masach-profile-v1:17:owner\"",
+      "\"masach-profile-v1:18:family\""
+    ],
+    "invalid": [
+      "W/\"masach-profile-v1:17:owner\"",
+      "\"masach-profile-v1:17:guest\"",
+      "\"masach-profile-v1:-1:owner\"",
+      "masach-profile-v1:17:owner",
+      "*",
+      "\"masach-profile-v1:17:owner\", \"masach-profile-v1:18:owner\""
+    ]
+  },
+  "linkUrls": {
+    "valid": [
+      "https://media.example.com/videos/synthetic.mp4",
+      "https://www.example.org/watch?v=synthetic123",
+      "https://example.com/stream.m3u8",
+      "https://example.com:443/path/to/video.mp4",
+      "https://example.com/path%20with%20space",
+      "https://sub.example.com/a/b/c?x=1&y=2#frag"
+    ],
+    "invalid": [
+      "http://example.com/",
+      "HTTPS://example.com/",
+      "https://example.com:8443/",
+      "https://example.com:0443/",
+      "https://user@example.com/",
+      "https://user:pass@example.com/",
+      "https://example.com:443@127.0.0.1/",
+      "https://localhost/",
+      "https://app.localhost/",
+      "https://printer.local/",
+      "https://metadata.google.internal/",
+      "https://machine.localdomain/",
+      "https://router.lan/",
+      "https://127.0.0.1/",
+      "https://127.1.2.3/",
+      "https://0.0.0.0/",
+      "https://10.0.0.1/",
+      "https://172.16.0.1/",
+      "https://192.168.1.10/",
+      "https://169.254.169.254/latest/meta-data/",
+      "https://100.64.0.1/",
+      "https://224.0.0.1/",
+      "https://255.255.255.255/",
+      "https://[::1]/",
+      "https://[::]/",
+      "https://[fe80::1]/",
+      "https://[fc00::1]/",
+      "https://[ff02::1]/",
+      "https://[::ffff:127.0.0.1]/",
+      "https://2130706433/",
+      "https://0x7f000001/",
+      "https://example.com\\@127.0.0.1/",
+      "https://example.com/\nnext",
+      "https://example.com/\u0000",
+      "https://example.com/%0d%0aSet-Cookie:x",
+      "https://example.com/space here",
+      "https://example..com/",
+      "https://example.com./",
+      "https://-bad.example.com/",
+      "https://example.com:443:443/",
+      "https:///no-host",
+      "javascript:alert(1)",
+      "file:///etc/passwd",
+      "data:text/html,hello",
+      "intent://scan/#Intent;scheme=zxing;end",
+      "https://example.com/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    ]
+  },
+  "sessionTiming": {
+    "idleSeconds": 1800,
+    "absoluteSeconds": 43200,
+    "invalidIdleSeconds": [
+      1799,
+      1801
+    ],
+    "invalidAbsoluteSeconds": [
+      43199,
+      43201
+    ]
+  },
+  "pairingTiming": {
+    "codeTtlSeconds": 120,
+    "maxAttempts": 5,
+    "codeDigits": 8,
+    "verificationDigits": 6,
+    "renewalChallengeTtlSeconds": 120,
+    "rotationRecoveryGraceSeconds": 300,
+    "invalidCodeTtlSeconds": [
+      119,
+      121
+    ]
+  },
+  "commandTimingMs": {
+    "clickMax": 2000,
+    "openLinkMax": 10000,
+    "updateMax": 5000,
+    "dedupeWindowMs": 600000,
+    "heartbeatIntervalMs": 15000,
+    "heartbeatTimeoutMs": 45000,
+    "reconnectMaxMs": 60000
+  },
+  "limits": {
+    "maxLinkLengthChars": 4096,
+    "maxRedirects": 3,
+    "preflightTotalTimeoutMs": 2000,
+    "preflightMaxGetBytes": 65536,
+    "imageMaxBytes": 26214400,
+    "imageMaxPixels": 50000000,
+    "videoMaxBytes": 524288000,
+    "maxChunkBytes": 4194304,
+    "temporaryQuotaBytes": 2147483648,
+    "reservedFreeDiskBytes": 1073741824,
+    "abandonedUploadDeleteSeconds": 600,
+    "unusedTempDeleteSeconds": 900,
+    "absoluteExpirySeconds": 7200,
+    "cleanupSweepSeconds": 300,
+    "auditRetentionDays": 7
+  }
+}

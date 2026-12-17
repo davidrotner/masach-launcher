@@ -1,0 +1,1671 @@
+{
+  "version": "1.0",
+  "description": "Deterministic synthetic protocol fixtures for enrollment and TV certificate renewal. Public keys and fixed signatures only; no private keys, real keys, identifiers or network.",
+  "keys": {
+    "tvEnrollmentKey": {
+      "kty": "EC",
+      "crv": "P-256",
+      "x": "SLPgCWKltqn1JkeFFFGr_C2jqwtT-ZchG7RDAihrX5A",
+      "y": "kwsXSoKuWauXJevp2Rx770lPYSH79Ddh_jlwqxHRMrQ"
+    },
+    "browserEnrollmentKey": {
+      "kty": "EC",
+      "crv": "P-256",
+      "x": "nK4j19asdSXuT0HwU8diWkHvIaTpj5NsQoSatbPiAMk",
+      "y": "e083Ucw6n2lRxp2flxgcQ41Rm9c1cDneEv0R5GD6ssU"
+    },
+    "renewalNewKey": {
+      "kty": "EC",
+      "crv": "P-256",
+      "x": "BLJSwG3GJivcPvVTu_PsjVAk-odqgqe0zr4kYkKf7Dc",
+      "y": "D7bXPSKG4JV2y8WdYukpkGxmCx94YxWs6UG2Rrv1KlY"
+    },
+    "unrelatedKey": {
+      "kty": "EC",
+      "crv": "P-256",
+      "x": "s64tyJa7o7Tp9y8vdiqXoEvgAWs0CU_KM_E1tOTGVYg",
+      "y": "CYX254rQuMMj11inIQeXbbgpy998uJfub8ptoxWTiLw"
+    }
+  },
+  "keyThumbprintsSha256": {
+    "tvEnrollmentKey": "de7fe9baf512beb4c535e8a5e5e695f009f6fbe67c20917b6c7d1c39bc17016d",
+    "browserEnrollmentKey": "45d7e382628e4b0ee792f18f84729450420e8b62a68b606605e0b57d5a887834",
+    "renewalNewKey": "b4c5d69982dd010d71f7b01dcb61af5702c22e064a15d56eb6cc0c121ed19824",
+    "unrelatedKey": "0d9a4455f511114235ca5f146d7ee69f5df0310f6931a1c04e895b492a3156f5"
+  },
+  "enrollment": {
+    "domainPrefix": "masach-pairing-claim-v1",
+    "fieldsInOrder": [
+      "challengeId",
+      "nonce",
+      "purpose",
+      "code"
+    ],
+    "lineSeparator": "\n",
+    "trailingNewline": false,
+    "encoding": "UTF-8",
+    "positive": [
+      {
+        "id": "enrollment-tv-claim-valid",
+        "description": "Canonical TV enrollment proof over masach-pairing-claim-v1.",
+        "fields": {
+          "challengeId": "challenge_synthetic_0001",
+          "nonce": "c3ludGhldGljLW5vbmNlLW5vdC1yZWFsLTAwMDAwMDE",
+          "purpose": "tv_claim",
+          "code": "48291357"
+        },
+        "clientPublicKey": "tvEnrollmentKey",
+        "proof": {
+          "alg": "ES256",
+          "signature": "98L5tybGdds1vHgVR-B9LtEogpH-Ch2r8ZkV-sy34wGqSvXpBn4cIycm7LDMG9exNfuiBkQpGiHq0qIwxCJVdQ"
+        },
+        "state": {
+          "kind": "tv",
+          "challenge": {
+            "purpose": "tv_claim",
+            "nonce": "c3ludGhldGljLW5vbmNlLW5vdC1yZWFsLTAwMDAwMDE",
+            "expiresAt": "2026-12-16T10:02:00Z",
+            "used": false,
+            "usedAt": null
+          },
+          "evaluatedAt": "2026-12-16T10:00:05Z"
+        },
+        "expect": {
+          "accepted": true,
+          "httpStatus": 202
+        },
+        "transcriptUtf8": "masach-pairing-claim-v1\nchallenge_synthetic_0001\nc3ludGhldGljLW5vbmNlLW5vdC1yZWFsLTAwMDAwMDE\ntv_claim\n48291357",
+        "transcriptBytesHex": "6d61736163682d70616972696e672d636c61696d2d76310a6368616c6c656e67655f73796e7468657469635f303030310a63336c756447686c64476c6a4c573576626d4e6c4c573576644331795a5746734c5441774d4441774d44450a74765f636c61696d0a3438323931333537",
+        "transcriptSha256": "801299cdaa93402f8232dfd23928c9645c7c3f09c217e3d1a00b85123aeb0b89"
+      },
+      {
+        "id": "enrollment-browser-claim-valid",
+        "description": "Same enrollment domain for browser claim, with browser_claim purpose.",
+        "fields": {
+          "challengeId": "challenge_synthetic_0002",
+          "nonce": "_rG5rnp_Sh48VwDEDSMyyBPRIsRT6RHVRw_tv92OtCg",
+          "purpose": "browser_claim",
+          "code": "48291357"
+        },
+        "clientPublicKey": "browserEnrollmentKey",
+        "proof": {
+          "alg": "ES256",
+          "signature": "GKtWxRWNDrF5jclBCvQ2q7GFq5cMTQixQr0pT9dnRoLAzYziaEFoT0sje3QIz-9R9hWl_cYDq5euMkqGeXfvdQ"
+        },
+        "state": {
+          "kind": "browser",
+          "challenge": {
+            "purpose": "browser_claim",
+            "nonce": "_rG5rnp_Sh48VwDEDSMyyBPRIsRT6RHVRw_tv92OtCg",
+            "expiresAt": "2026-12-16T10:02:00Z",
+            "used": false,
+            "usedAt": null
+          },
+          "evaluatedAt": "2026-12-16T10:00:05Z"
+        },
+        "expect": {
+          "accepted": true,
+          "httpStatus": 202
+        },
+        "transcriptUtf8": "masach-pairing-claim-v1\nchallenge_synthetic_0002\n_rG5rnp_Sh48VwDEDSMyyBPRIsRT6RHVRw_tv92OtCg\nbrowser_claim\n48291357",
+        "transcriptBytesHex": "6d61736163682d70616972696e672d636c61696d2d76310a6368616c6c656e67655f73796e7468657469635f303030320a5f724735726e705f536834385677444544534d7979425052497352543652485652775f747639324f7443670a62726f777365725f636c61696d0a3438323931333537",
+        "transcriptSha256": "d0ef5f3bf7db787182bb205091c78b762bd86b2aa70efc77e635fe16c2076d1b"
+      }
+    ],
+    "negative": [
+      {
+        "id": "enrollment-wrong-purpose-renewal",
+        "description": "Renewal purpose is domain-separated from enrollment and rejected here.",
+        "fields": {
+          "challengeId": "challenge_synthetic_0001",
+          "nonce": "c3ludGhldGljLW5vbmNlLW5vdC1yZWFsLTAwMDAwMDE",
+          "purpose": "tv_renewal",
+          "code": "48291357"
+        },
+        "clientPublicKey": "tvEnrollmentKey",
+        "proof": {
+          "alg": "ES256",
+          "signature": "AoA5Nj-5s-HntY2apAVG43w-KLTM3DAIn0zAUu3Tqgj8CDOmGwSc302149bWkUQIt0Wu2_ShJWXZLoR5dBSzFw"
+        },
+        "state": {
+          "kind": "tv",
+          "challenge": {
+            "purpose": "tv_claim",
+            "nonce": "c3ludGhldGljLW5vbmNlLW5vdC1yZWFsLTAwMDAwMDE",
+            "expiresAt": "2026-12-16T10:02:00Z",
+            "used": false,
+            "usedAt": null
+          },
+          "evaluatedAt": "2026-12-16T10:00:05Z"
+        },
+        "expect": {
+          "accepted": false,
+          "rejection": "wrong_purpose",
+          "httpStatus": 401,
+          "errorCode": "pairing_failed"
+        },
+        "transcriptUtf8": "masach-pairing-claim-v1\nchallenge_synthetic_0001\nc3ludGhldGljLW5vbmNlLW5vdC1yZWFsLTAwMDAwMDE\ntv_renewal\n48291357",
+        "transcriptBytesHex": "6d61736163682d70616972696e672d636c61696d2d76310a6368616c6c656e67655f73796e7468657469635f303030310a63336c756447686c64476c6a4c573576626d4e6c4c573576644331795a5746734c5441774d4441774d44450a74765f72656e6577616c0a3438323931333537",
+        "transcriptSha256": "3e4aa1d52e1374ee24bac50e2d02c5f53e8b5716d4937d81c42c1a1127151ee2"
+      },
+      {
+        "id": "enrollment-empty-code",
+        "description": "Enrollment requires an 8-digit code; an empty code line is rejected.",
+        "fields": {
+          "challengeId": "challenge_synthetic_0001",
+          "nonce": "c3ludGhldGljLW5vbmNlLW5vdC1yZWFsLTAwMDAwMDE",
+          "purpose": "tv_claim",
+          "code": ""
+        },
+        "clientPublicKey": "tvEnrollmentKey",
+        "proof": {
+          "alg": "ES256",
+          "signature": "4iea_6yP0q5qpDEwe33bt_X1H9-lzdWTFQymwsV8sBhGoYQ9SSxQZr3O7WoYO4Bm_9NFYwRpF1i10jWOI953eg"
+        },
+        "state": {
+          "kind": "tv",
+          "challenge": {
+            "purpose": "tv_claim",
+            "nonce": "c3ludGhldGljLW5vbmNlLW5vdC1yZWFsLTAwMDAwMDE",
+            "expiresAt": "2026-12-16T10:02:00Z",
+            "used": false,
+            "usedAt": null
+          },
+          "evaluatedAt": "2026-12-16T10:00:05Z"
+        },
+        "expect": {
+          "accepted": false,
+          "rejection": "empty_code",
+          "httpStatus": 401,
+          "errorCode": "pairing_failed"
+        },
+        "transcriptUtf8": "masach-pairing-claim-v1\nchallenge_synthetic_0001\nc3ludGhldGljLW5vbmNlLW5vdC1yZWFsLTAwMDAwMDE\ntv_claim\n",
+        "transcriptBytesHex": "6d61736163682d70616972696e672d636c61696d2d76310a6368616c6c656e67655f73796e7468657469635f303030310a63336c756447686c64476c6a4c573576626d4e6c4c573576644331795a5746734c5441774d4441774d44450a74765f636c61696d0a",
+        "transcriptSha256": "9cd7850e28c5f9c417112fa70ffc345092f773ff7d58ee69c3d8fb8a84dd5a5d"
+      },
+      {
+        "id": "enrollment-bad-code-length",
+        "description": "Enrollment code must be exactly 8 digits.",
+        "fields": {
+          "challengeId": "challenge_synthetic_0001",
+          "nonce": "c3ludGhldGljLW5vbmNlLW5vdC1yZWFsLTAwMDAwMDE",
+          "purpose": "tv_claim",
+          "code": "4829135"
+        },
+        "clientPublicKey": "tvEnrollmentKey",
+        "proof": {
+          "alg": "ES256",
+          "signature": "h7wP6zOpv1I2qGxGDlnxbuyzodpRqyKsVL_Yn3G08EgDXNH8kVT9xajWW1ph2DQwuxtolHGzp3LDxnqiAKG9wg"
+        },
+        "state": {
+          "kind": "tv",
+          "challenge": {
+            "purpose": "tv_claim",
+            "nonce": "c3ludGhldGljLW5vbmNlLW5vdC1yZWFsLTAwMDAwMDE",
+            "expiresAt": "2026-12-16T10:02:00Z",
+            "used": false,
+            "usedAt": null
+          },
+          "evaluatedAt": "2026-12-16T10:00:05Z"
+        },
+        "expect": {
+          "accepted": false,
+          "rejection": "invalid_code",
+          "httpStatus": 400,
+          "errorCode": "invalid_request"
+        },
+        "transcriptUtf8": "masach-pairing-claim-v1\nchallenge_synthetic_0001\nc3ludGhldGljLW5vbmNlLW5vdC1yZWFsLTAwMDAwMDE\ntv_claim\n4829135",
+        "transcriptBytesHex": "6d61736163682d70616972696e672d636c61696d2d76310a6368616c6c656e67655f73796e7468657469635f303030310a63336c756447686c64476c6a4c573576626d4e6c4c573576644331795a5746734c5441774d4441774d44450a74765f636c61696d0a34383239313335",
+        "transcriptSha256": "aae9da44b2714c54adba45eeb86509ae253228597ca92e1e30d866523dddc709"
+      },
+      {
+        "id": "enrollment-wrong-domain-prefix",
+        "description": "Proof signed with the renewal domain prefix is rejected for enrollment.",
+        "fields": {
+          "challengeId": "challenge_synthetic_0001",
+          "nonce": "c3ludGhldGljLW5vbmNlLW5vdC1yZWFsLTAwMDAwMDE",
+          "purpose": "tv_claim",
+          "code": "48291357"
+        },
+        "clientPublicKey": "tvEnrollmentKey",
+        "proof": {
+          "alg": "ES256",
+          "signature": "ZhWsrUJ11VRDAo8aIlC3d0kDAywUOYF-JqVT7ils2jzUoRYo7oEk2A88c8DHW6onyboVSd-S0bUjqVy72KeTQg"
+        },
+        "state": {
+          "kind": "tv",
+          "challenge": {
+            "purpose": "tv_claim",
+            "nonce": "c3ludGhldGljLW5vbmNlLW5vdC1yZWFsLTAwMDAwMDE",
+            "expiresAt": "2026-12-16T10:02:00Z",
+            "used": false,
+            "usedAt": null
+          },
+          "evaluatedAt": "2026-12-16T10:00:05Z"
+        },
+        "expect": {
+          "accepted": false,
+          "rejection": "wrong_domain_prefix",
+          "httpStatus": 401,
+          "errorCode": "pairing_failed"
+        },
+        "transcriptUtf8": "masach-pairing-claim-v1\nchallenge_synthetic_0001\nc3ludGhldGljLW5vbmNlLW5vdC1yZWFsLTAwMDAwMDE\ntv_claim\n48291357",
+        "transcriptBytesHex": "6d61736163682d70616972696e672d636c61696d2d76310a6368616c6c656e67655f73796e7468657469635f303030310a63336c756447686c64476c6a4c573576626d4e6c4c573576644331795a5746734c5441774d4441774d44450a74765f636c61696d0a3438323931333537",
+        "transcriptSha256": "801299cdaa93402f8232dfd23928c9645c7c3f09c217e3d1a00b85123aeb0b89",
+        "proofTranscriptUtf8": "masach-tv-certificate-renewal-v1\nchallenge_synthetic_0001\nc3ludGhldGljLW5vbmNlLW5vdC1yZWFsLTAwMDAwMDE\ntv_claim\n48291357",
+        "proofTranscriptBytesHex": "6d61736163682d74762d63657274696669636174652d72656e6577616c2d76310a6368616c6c656e67655f73796e7468657469635f303030310a63336c756447686c64476c6a4c573576626d4e6c4c573576644331795a5746734c5441774d4441774d44450a74765f636c61696d0a3438323931333537"
+      },
+      {
+        "id": "enrollment-trailing-newline",
+        "description": "Canonical transcripts have no trailing newline.",
+        "fields": {
+          "challengeId": "challenge_synthetic_0001",
+          "nonce": "c3ludGhldGljLW5vbmNlLW5vdC1yZWFsLTAwMDAwMDE",
+          "purpose": "tv_claim",
+          "code": "48291357"
+        },
+        "clientPublicKey": "tvEnrollmentKey",
+        "proof": {
+          "alg": "ES256",
+          "signature": "bhYeTsb7zrDA9gUCNPPPeLbxqIc5w7z62ks1dU5bYJhT-3Vhjr4E35oDBnyz0SKyBZhdvvhY1veZR_FORLkohw"
+        },
+        "state": {
+          "kind": "tv",
+          "challenge": {
+            "purpose": "tv_claim",
+            "nonce": "c3ludGhldGljLW5vbmNlLW5vdC1yZWFsLTAwMDAwMDE",
+            "expiresAt": "2026-12-16T10:02:00Z",
+            "used": false,
+            "usedAt": null
+          },
+          "evaluatedAt": "2026-12-16T10:00:05Z"
+        },
+        "expect": {
+          "accepted": false,
+          "rejection": "non_canonical_transcript",
+          "httpStatus": 401,
+          "errorCode": "pairing_failed"
+        },
+        "transcriptUtf8": "masach-pairing-claim-v1\nchallenge_synthetic_0001\nc3ludGhldGljLW5vbmNlLW5vdC1yZWFsLTAwMDAwMDE\ntv_claim\n48291357",
+        "transcriptBytesHex": "6d61736163682d70616972696e672d636c61696d2d76310a6368616c6c656e67655f73796e7468657469635f303030310a63336c756447686c64476c6a4c573576626d4e6c4c573576644331795a5746734c5441774d4441774d44450a74765f636c61696d0a3438323931333537",
+        "transcriptSha256": "801299cdaa93402f8232dfd23928c9645c7c3f09c217e3d1a00b85123aeb0b89",
+        "proofTranscriptUtf8": "masach-pairing-claim-v1\nchallenge_synthetic_0001\nc3ludGhldGljLW5vbmNlLW5vdC1yZWFsLTAwMDAwMDE\ntv_claim\n48291357\n",
+        "proofTranscriptBytesHex": "6d61736163682d70616972696e672d636c61696d2d76310a6368616c6c656e67655f73796e7468657469635f303030310a63336c756447686c64476c6a4c573576626d4e6c4c573576644331795a5746734c5441774d4441774d44450a74765f636c61696d0a34383239313335370a"
+      },
+      {
+        "id": "enrollment-wrong-signing-key",
+        "description": "Proof must verify with the clientPublicKey bound in the request.",
+        "fields": {
+          "challengeId": "challenge_synthetic_0001",
+          "nonce": "c3ludGhldGljLW5vbmNlLW5vdC1yZWFsLTAwMDAwMDE",
+          "purpose": "tv_claim",
+          "code": "48291357"
+        },
+        "clientPublicKey": "tvEnrollmentKey",
+        "proof": {
+          "alg": "ES256",
+          "signature": "cPni72PuimnUAx3x6JmJs8CYVHXl9AtPZYxEAQrfqlQVGGqYJN-uPFSMzbRKe_IVnBJbHrkqHoVGRgdPotTSLg"
+        },
+        "state": {
+          "kind": "tv",
+          "challenge": {
+            "purpose": "tv_claim",
+            "nonce": "c3ludGhldGljLW5vbmNlLW5vdC1yZWFsLTAwMDAwMDE",
+            "expiresAt": "2026-12-16T10:02:00Z",
+            "used": false,
+            "usedAt": null
+          },
+          "evaluatedAt": "2026-12-16T10:00:05Z"
+        },
+        "expect": {
+          "accepted": false,
+          "rejection": "invalid_signature",
+          "httpStatus": 401,
+          "errorCode": "pairing_failed"
+        },
+        "transcriptUtf8": "masach-pairing-claim-v1\nchallenge_synthetic_0001\nc3ludGhldGljLW5vbmNlLW5vdC1yZWFsLTAwMDAwMDE\ntv_claim\n48291357",
+        "transcriptBytesHex": "6d61736163682d70616972696e672d636c61696d2d76310a6368616c6c656e67655f73796e7468657469635f303030310a63336c756447686c64476c6a4c573576626d4e6c4c573576644331795a5746734c5441774d4441774d44450a74765f636c61696d0a3438323931333537",
+        "transcriptSha256": "801299cdaa93402f8232dfd23928c9645c7c3f09c217e3d1a00b85123aeb0b89"
+      },
+      {
+        "id": "enrollment-private-jwk-field",
+        "description": "Private JWK member d is forbidden.",
+        "fields": {
+          "challengeId": "challenge_synthetic_0001",
+          "nonce": "c3ludGhldGljLW5vbmNlLW5vdC1yZWFsLTAwMDAwMDE",
+          "purpose": "tv_claim",
+          "code": "48291357"
+        },
+        "clientPublicKey": {
+          "kty": "EC",
+          "crv": "P-256",
+          "x": "SLPgCWKltqn1JkeFFFGr_C2jqwtT-ZchG7RDAihrX5A",
+          "y": "kwsXSoKuWauXJevp2Rx770lPYSH79Ddh_jlwqxHRMrQ",
+          "d": "synthetic-private-field-forbidden-not-a-key"
+        },
+        "proof": {
+          "alg": "ES256",
+          "signature": "98L5tybGdds1vHgVR-B9LtEogpH-Ch2r8ZkV-sy34wGqSvXpBn4cIycm7LDMG9exNfuiBkQpGiHq0qIwxCJVdQ"
+        },
+        "state": {
+          "kind": "tv",
+          "challenge": {
+            "purpose": "tv_claim",
+            "nonce": "c3ludGhldGljLW5vbmNlLW5vdC1yZWFsLTAwMDAwMDE",
+            "expiresAt": "2026-12-16T10:02:00Z",
+            "used": false,
+            "usedAt": null
+          },
+          "evaluatedAt": "2026-12-16T10:00:05Z"
+        },
+        "expect": {
+          "accepted": false,
+          "rejection": "private_jwk_field",
+          "httpStatus": 400,
+          "errorCode": "invalid_request"
+        },
+        "transcriptUtf8": "masach-pairing-claim-v1\nchallenge_synthetic_0001\nc3ludGhldGljLW5vbmNlLW5vdC1yZWFsLTAwMDAwMDE\ntv_claim\n48291357",
+        "transcriptBytesHex": "6d61736163682d70616972696e672d636c61696d2d76310a6368616c6c656e67655f73796e7468657469635f303030310a63336c756447686c64476c6a4c573576626d4e6c4c573576644331795a5746734c5441774d4441774d44450a74765f636c61696d0a3438323931333537",
+        "transcriptSha256": "801299cdaa93402f8232dfd23928c9645c7c3f09c217e3d1a00b85123aeb0b89"
+      },
+      {
+        "id": "enrollment-replayed-challenge",
+        "description": "A consumed challenge is rejected on replay even with a valid proof.",
+        "fields": {
+          "challengeId": "challenge_synthetic_0001",
+          "nonce": "c3ludGhldGljLW5vbmNlLW5vdC1yZWFsLTAwMDAwMDE",
+          "purpose": "tv_claim",
+          "code": "48291357"
+        },
+        "clientPublicKey": "tvEnrollmentKey",
+        "proof": {
+          "alg": "ES256",
+          "signature": "98L5tybGdds1vHgVR-B9LtEogpH-Ch2r8ZkV-sy34wGqSvXpBn4cIycm7LDMG9exNfuiBkQpGiHq0qIwxCJVdQ"
+        },
+        "state": {
+          "kind": "tv",
+          "challenge": {
+            "purpose": "tv_claim",
+            "nonce": "c3ludGhldGljLW5vbmNlLW5vdC1yZWFsLTAwMDAwMDE",
+            "expiresAt": "2026-12-16T10:02:00Z",
+            "used": true,
+            "usedAt": "2026-12-16T10:00:04Z"
+          },
+          "evaluatedAt": "2026-12-16T10:00:05Z"
+        },
+        "expect": {
+          "accepted": false,
+          "rejection": "replay_challenge_used",
+          "httpStatus": 401,
+          "errorCode": "pairing_failed"
+        },
+        "transcriptUtf8": "masach-pairing-claim-v1\nchallenge_synthetic_0001\nc3ludGhldGljLW5vbmNlLW5vdC1yZWFsLTAwMDAwMDE\ntv_claim\n48291357",
+        "transcriptBytesHex": "6d61736163682d70616972696e672d636c61696d2d76310a6368616c6c656e67655f73796e7468657469635f303030310a63336c756447686c64476c6a4c573576626d4e6c4c573576644331795a5746734c5441774d4441774d44450a74765f636c61696d0a3438323931333537",
+        "transcriptSha256": "801299cdaa93402f8232dfd23928c9645c7c3f09c217e3d1a00b85123aeb0b89"
+      },
+      {
+        "id": "enrollment-expired-challenge",
+        "description": "An expired challenge is rejected even with a valid proof.",
+        "fields": {
+          "challengeId": "challenge_synthetic_0001",
+          "nonce": "c3ludGhldGljLW5vbmNlLW5vdC1yZWFsLTAwMDAwMDE",
+          "purpose": "tv_claim",
+          "code": "48291357"
+        },
+        "clientPublicKey": "tvEnrollmentKey",
+        "proof": {
+          "alg": "ES256",
+          "signature": "98L5tybGdds1vHgVR-B9LtEogpH-Ch2r8ZkV-sy34wGqSvXpBn4cIycm7LDMG9exNfuiBkQpGiHq0qIwxCJVdQ"
+        },
+        "state": {
+          "kind": "tv",
+          "challenge": {
+            "purpose": "tv_claim",
+            "nonce": "c3ludGhldGljLW5vbmNlLW5vdC1yZWFsLTAwMDAwMDE",
+            "expiresAt": "2026-12-16T10:02:00Z",
+            "used": false,
+            "usedAt": null
+          },
+          "evaluatedAt": "2026-12-16T10:02:00Z"
+        },
+        "expect": {
+          "accepted": false,
+          "rejection": "expired_challenge",
+          "httpStatus": 401,
+          "errorCode": "pairing_failed"
+        },
+        "transcriptUtf8": "masach-pairing-claim-v1\nchallenge_synthetic_0001\nc3ludGhldGljLW5vbmNlLW5vdC1yZWFsLTAwMDAwMDE\ntv_claim\n48291357",
+        "transcriptBytesHex": "6d61736163682d70616972696e672d636c61696d2d76310a6368616c6c656e67655f73796e7468657469635f303030310a63336c756447686c64476c6a4c573576626d4e6c4c573576644331795a5746734c5441774d4441774d44450a74765f636c61696d0a3438323931333537",
+        "transcriptSha256": "801299cdaa93402f8232dfd23928c9645c7c3f09c217e3d1a00b85123aeb0b89"
+      },
+      {
+        "id": "enrollment-nonce-mismatch",
+        "description": "Proof nonce must match the stored single-use challenge nonce.",
+        "fields": {
+          "challengeId": "challenge_synthetic_0001",
+          "nonce": "c3ludGhldGljLW5vbmNlLW5vdC1yZWFsLTAwMDAwMDE",
+          "purpose": "tv_claim",
+          "code": "48291357"
+        },
+        "clientPublicKey": "tvEnrollmentKey",
+        "proof": {
+          "alg": "ES256",
+          "signature": "98L5tybGdds1vHgVR-B9LtEogpH-Ch2r8ZkV-sy34wGqSvXpBn4cIycm7LDMG9exNfuiBkQpGiHq0qIwxCJVdQ"
+        },
+        "state": {
+          "kind": "tv",
+          "challenge": {
+            "purpose": "tv_claim",
+            "nonce": "_rG5rnp_Sh48VwDEDSMyyBPRIsRT6RHVRw_tv92OtCg",
+            "expiresAt": "2026-12-16T10:02:00Z",
+            "used": false,
+            "usedAt": null
+          },
+          "evaluatedAt": "2026-12-16T10:00:05Z"
+        },
+        "expect": {
+          "accepted": false,
+          "rejection": "nonce_mismatch",
+          "httpStatus": 401,
+          "errorCode": "pairing_failed"
+        },
+        "transcriptUtf8": "masach-pairing-claim-v1\nchallenge_synthetic_0001\nc3ludGhldGljLW5vbmNlLW5vdC1yZWFsLTAwMDAwMDE\ntv_claim\n48291357",
+        "transcriptBytesHex": "6d61736163682d70616972696e672d636c61696d2d76310a6368616c6c656e67655f73796e7468657469635f303030310a63336c756447686c64476c6a4c573576626d4e6c4c573576644331795a5746734c5441774d4441774d44450a74765f636c61696d0a3438323931333537",
+        "transcriptSha256": "801299cdaa93402f8232dfd23928c9645c7c3f09c217e3d1a00b85123aeb0b89"
+      }
+    ]
+  },
+  "renewal": {
+    "domainPrefix": "masach-tv-certificate-renewal-v1",
+    "challengePurpose": "tv_renewal",
+    "fieldsInOrder": [
+      "challengeId",
+      "nonce",
+      "purpose",
+      "deviceId",
+      "roomId",
+      "authCertificateFingerprintSha256",
+      "newPublicKeyThumbprintSha256"
+    ],
+    "lineSeparator": "\n",
+    "trailingNewline": false,
+    "encoding": "UTF-8",
+    "challengeTtlSeconds": 120,
+    "recoveryGraceSeconds": 300,
+    "recoveryAllowedEndpoints": [
+      "/v1/tv/certificates/renewal-challenges",
+      "/v1/tv/certificates/renew"
+    ],
+    "positive": [
+      {
+        "id": "renewal-valid-active-cert",
+        "description": "Authenticated active mTLS device requests renewal for a distinct new Keystore key.",
+        "fields": {
+          "challengeId": "challenge_synthetic_0003",
+          "nonce": "DABuTNscILvSWEMP-NvL0JHn0H3DaNoevLTNBPTcsy4",
+          "purpose": "tv_renewal",
+          "deviceId": "dev_synthetic_living",
+          "roomId": "room_synthetic_living",
+          "authCertificateFingerprintSha256": "8121a5aa7ec2b9450d7762aed169bf5d05354f0e938f036bcd5dff45e1f3db36",
+          "newPublicKeyThumbprintSha256": "b4c5d69982dd010d71f7b01dcb61af5702c22e064a15d56eb6cc0c121ed19824"
+        },
+        "clientPublicKey": "renewalNewKey",
+        "proof": {
+          "alg": "ES256",
+          "signature": "FXoUYlYVAyvDMGdhj7R-u4m-nCH2V_K-kBpBegwo_9mqwe8tCt3dBhL8mkQU9Ks_tyDztGZVZMslOUEbhrGm4Q"
+        },
+        "request": {
+          "endpoint": "/v1/tv/certificates/renew",
+          "authenticatedAt": "2026-12-16T10:00:02Z"
+        },
+        "mtls": {
+          "deviceId": "dev_synthetic_living",
+          "roomId": "room_synthetic_living",
+          "certificateFingerprintSha256": "8121a5aa7ec2b9450d7762aed169bf5d05354f0e938f036bcd5dff45e1f3db36",
+          "certStatus": "active",
+          "recoveryUntil": null,
+          "deviceRevoked": false
+        },
+        "challenge": {
+          "challengeId": "challenge_synthetic_0003",
+          "purpose": "tv_renewal",
+          "nonce": "DABuTNscILvSWEMP-NvL0JHn0H3DaNoevLTNBPTcsy4",
+          "deviceId": "dev_synthetic_living",
+          "roomId": "room_synthetic_living",
+          "authCertificateFingerprintSha256": "8121a5aa7ec2b9450d7762aed169bf5d05354f0e938f036bcd5dff45e1f3db36",
+          "expiresAt": "2026-12-16T10:02:00Z",
+          "used": false,
+          "usedAt": null
+        },
+        "expect": {
+          "accepted": true,
+          "httpStatus": 200,
+          "atomicRotation": true
+        },
+        "transcriptUtf8": "masach-tv-certificate-renewal-v1\nchallenge_synthetic_0003\nDABuTNscILvSWEMP-NvL0JHn0H3DaNoevLTNBPTcsy4\ntv_renewal\ndev_synthetic_living\nroom_synthetic_living\n8121a5aa7ec2b9450d7762aed169bf5d05354f0e938f036bcd5dff45e1f3db36\nb4c5d69982dd010d71f7b01dcb61af5702c22e064a15d56eb6cc0c121ed19824",
+        "transcriptBytesHex": "6d61736163682d74762d63657274696669636174652d72656e6577616c2d76310a6368616c6c656e67655f73796e7468657469635f303030330a44414275544e7363494c765357454d502d4e764c304a486e30483344614e6f65764c544e425054637379340a74765f72656e6577616c0a6465765f73796e7468657469635f6c6976696e670a726f6f6d5f73796e7468657469635f6c6976696e670a383132316135616137656332623934353064373736326165643136396266356430353335346630653933386630333662636435646666343565316633646233360a62346335643639393832646430313064373166376230316463623631616635373032633232653036346131356435366562366363306331323165643139383234",
+        "transcriptSha256": "8de60800f4b68723c398834e4c79b6b61b53e1f48d5308d86fc25c4e8b96039f"
+      },
+      {
+        "id": "renewal-valid-recovery-cert-during-grace",
+        "description": "Old certificate in bounded recovery grace may use renewal endpoints only to recover a lost response or failed local save.",
+        "fields": {
+          "challengeId": "challenge_synthetic_0003",
+          "nonce": "DABuTNscILvSWEMP-NvL0JHn0H3DaNoevLTNBPTcsy4",
+          "purpose": "tv_renewal",
+          "deviceId": "dev_synthetic_living",
+          "roomId": "room_synthetic_living",
+          "authCertificateFingerprintSha256": "8682f9c86bed75bce13410f4e079af026d453ae691dbb9db905ef688fc8aeb90",
+          "newPublicKeyThumbprintSha256": "b4c5d69982dd010d71f7b01dcb61af5702c22e064a15d56eb6cc0c121ed19824"
+        },
+        "clientPublicKey": "renewalNewKey",
+        "proof": {
+          "alg": "ES256",
+          "signature": "zYRaRctYtcT3ADYcIfqYLU8HhDhXgDfJOCmfAsFf_CuwqXLtpRE_lHSidzrU8wb0ScarwJKHMStpIk794RJBJQ"
+        },
+        "request": {
+          "endpoint": "/v1/tv/certificates/renew",
+          "authenticatedAt": "2026-12-16T10:00:02Z"
+        },
+        "mtls": {
+          "deviceId": "dev_synthetic_living",
+          "roomId": "room_synthetic_living",
+          "certificateFingerprintSha256": "8682f9c86bed75bce13410f4e079af026d453ae691dbb9db905ef688fc8aeb90",
+          "certStatus": "recovery",
+          "recoveryUntil": "2026-12-16T10:05:02Z",
+          "deviceRevoked": false
+        },
+        "challenge": {
+          "challengeId": "challenge_synthetic_0003",
+          "purpose": "tv_renewal",
+          "nonce": "DABuTNscILvSWEMP-NvL0JHn0H3DaNoevLTNBPTcsy4",
+          "deviceId": "dev_synthetic_living",
+          "roomId": "room_synthetic_living",
+          "authCertificateFingerprintSha256": "8682f9c86bed75bce13410f4e079af026d453ae691dbb9db905ef688fc8aeb90",
+          "expiresAt": "2026-12-16T10:02:00Z",
+          "used": false,
+          "usedAt": null
+        },
+        "expect": {
+          "accepted": true,
+          "httpStatus": 200,
+          "atomicRotation": true
+        },
+        "transcriptUtf8": "masach-tv-certificate-renewal-v1\nchallenge_synthetic_0003\nDABuTNscILvSWEMP-NvL0JHn0H3DaNoevLTNBPTcsy4\ntv_renewal\ndev_synthetic_living\nroom_synthetic_living\n8682f9c86bed75bce13410f4e079af026d453ae691dbb9db905ef688fc8aeb90\nb4c5d69982dd010d71f7b01dcb61af5702c22e064a15d56eb6cc0c121ed19824",
+        "transcriptBytesHex": "6d61736163682d74762d63657274696669636174652d72656e6577616c2d76310a6368616c6c656e67655f73796e7468657469635f303030330a44414275544e7363494c765357454d502d4e764c304a486e30483344614e6f65764c544e425054637379340a74765f72656e6577616c0a6465765f73796e7468657469635f6c6976696e670a726f6f6d5f73796e7468657469635f6c6976696e670a383638326639633836626564373562636531333431306634653037396166303236643435336165363931646262396462393035656636383866633861656239300a62346335643639393832646430313064373166376230316463623631616635373032633232653036346131356435366562366363306331323165643139383234",
+        "transcriptSha256": "d012b1dd2a396a598e9fbe14b5069de61e377b019407b921a5643553d3dd17fe"
+      }
+    ],
+    "negative": [
+      {
+        "id": "renewal-wrong-purpose-tv-claim",
+        "description": "tv_claim is not a renewal purpose; renewal must never sign with tv_claim.",
+        "fields": {
+          "challengeId": "challenge_synthetic_0003",
+          "nonce": "DABuTNscILvSWEMP-NvL0JHn0H3DaNoevLTNBPTcsy4",
+          "purpose": "tv_claim",
+          "deviceId": "dev_synthetic_living",
+          "roomId": "room_synthetic_living",
+          "authCertificateFingerprintSha256": "8121a5aa7ec2b9450d7762aed169bf5d05354f0e938f036bcd5dff45e1f3db36",
+          "newPublicKeyThumbprintSha256": "b4c5d69982dd010d71f7b01dcb61af5702c22e064a15d56eb6cc0c121ed19824"
+        },
+        "clientPublicKey": "renewalNewKey",
+        "proof": {
+          "alg": "ES256",
+          "signature": "c8S1htHb6X0fIP80mElh2s6zlGHSxi-SczyrVYYT7IKDucyptEfBtp-sNZtY3WcVtuZvYd7yBPsg3OJq2Lnx8w"
+        },
+        "request": {
+          "endpoint": "/v1/tv/certificates/renew",
+          "authenticatedAt": "2026-12-16T10:00:02Z"
+        },
+        "mtls": {
+          "deviceId": "dev_synthetic_living",
+          "roomId": "room_synthetic_living",
+          "certificateFingerprintSha256": "8121a5aa7ec2b9450d7762aed169bf5d05354f0e938f036bcd5dff45e1f3db36",
+          "certStatus": "active",
+          "recoveryUntil": null,
+          "deviceRevoked": false
+        },
+        "challenge": {
+          "challengeId": "challenge_synthetic_0003",
+          "purpose": "tv_renewal",
+          "nonce": "DABuTNscILvSWEMP-NvL0JHn0H3DaNoevLTNBPTcsy4",
+          "deviceId": "dev_synthetic_living",
+          "roomId": "room_synthetic_living",
+          "authCertificateFingerprintSha256": "8121a5aa7ec2b9450d7762aed169bf5d05354f0e938f036bcd5dff45e1f3db36",
+          "expiresAt": "2026-12-16T10:02:00Z",
+          "used": false,
+          "usedAt": null
+        },
+        "expect": {
+          "accepted": false,
+          "rejection": "wrong_purpose",
+          "httpStatus": 401,
+          "errorCode": "pairing_failed"
+        },
+        "transcriptUtf8": "masach-tv-certificate-renewal-v1\nchallenge_synthetic_0003\nDABuTNscILvSWEMP-NvL0JHn0H3DaNoevLTNBPTcsy4\ntv_claim\ndev_synthetic_living\nroom_synthetic_living\n8121a5aa7ec2b9450d7762aed169bf5d05354f0e938f036bcd5dff45e1f3db36\nb4c5d69982dd010d71f7b01dcb61af5702c22e064a15d56eb6cc0c121ed19824",
+        "transcriptBytesHex": "6d61736163682d74762d63657274696669636174652d72656e6577616c2d76310a6368616c6c656e67655f73796e7468657469635f303030330a44414275544e7363494c765357454d502d4e764c304a486e30483344614e6f65764c544e425054637379340a74765f636c61696d0a6465765f73796e7468657469635f6c6976696e670a726f6f6d5f73796e7468657469635f6c6976696e670a383132316135616137656332623934353064373736326165643136396266356430353335346630653933386630333662636435646666343565316633646233360a62346335643639393832646430313064373166376230316463623631616635373032633232653036346131356435366562366363306331323165643139383234",
+        "transcriptSha256": "f77252ebbcb715dab472b0f081ae18df5cf8b1d5f36eb5162cfceba00941e1a9"
+      },
+      {
+        "id": "renewal-legacy-tv-claim-empty-code",
+        "description": "Old ambiguous renewal transcript with tv_claim and an empty code line is forbidden.",
+        "legacyTranscriptUtf8": "masach-pairing-claim-v1\nchallenge_synthetic_0003\nDABuTNscILvSWEMP-NvL0JHn0H3DaNoevLTNBPTcsy4\ntv_claim\n",
+        "legacyTranscriptBytesHex": "6d61736163682d70616972696e672d636c61696d2d76310a6368616c6c656e67655f73796e7468657469635f303030330a44414275544e7363494c765357454d502d4e764c304a486e30483344614e6f65764c544e425054637379340a74765f636c61696d0a",
+        "legacyTranscriptSha256": "1fab0d36a088574ebef6ed68842251e30c0a8abb6eed2e42d0e95cdb08b437a6",
+        "fields": {
+          "challengeId": "challenge_synthetic_0003",
+          "nonce": "DABuTNscILvSWEMP-NvL0JHn0H3DaNoevLTNBPTcsy4",
+          "purpose": "tv_claim",
+          "code": ""
+        },
+        "clientPublicKey": "renewalNewKey",
+        "proof": {
+          "alg": "ES256",
+          "signature": "OaEFyI9mrxB_KX16CGvds1x6Hw2UC-9YzhTNBiMrgR6oE-G0h_UXjspy3aUyI-l5RPX3tGUoW_Qpy87qDw3icA"
+        },
+        "request": {
+          "endpoint": "/v1/tv/certificates/renew",
+          "authenticatedAt": "2026-12-16T10:00:02Z"
+        },
+        "mtls": {
+          "deviceId": "dev_synthetic_living",
+          "roomId": "room_synthetic_living",
+          "certificateFingerprintSha256": "8121a5aa7ec2b9450d7762aed169bf5d05354f0e938f036bcd5dff45e1f3db36",
+          "certStatus": "active",
+          "recoveryUntil": null,
+          "deviceRevoked": false
+        },
+        "challenge": {
+          "challengeId": "challenge_synthetic_0003",
+          "purpose": "tv_claim",
+          "nonce": "DABuTNscILvSWEMP-NvL0JHn0H3DaNoevLTNBPTcsy4",
+          "deviceId": "dev_synthetic_living",
+          "roomId": "room_synthetic_living",
+          "authCertificateFingerprintSha256": "8121a5aa7ec2b9450d7762aed169bf5d05354f0e938f036bcd5dff45e1f3db36",
+          "expiresAt": "2026-12-16T10:02:00Z",
+          "used": false,
+          "usedAt": null
+        },
+        "expect": {
+          "accepted": false,
+          "rejection": "legacy_tv_claim_empty_code_forbidden",
+          "httpStatus": 401,
+          "errorCode": "pairing_failed"
+        }
+      },
+      {
+        "id": "renewal-wrong-domain-prefix-enrollment",
+        "description": "Proof signed with enrollment prefix is rejected for renewal.",
+        "fields": {
+          "challengeId": "challenge_synthetic_0003",
+          "nonce": "DABuTNscILvSWEMP-NvL0JHn0H3DaNoevLTNBPTcsy4",
+          "purpose": "tv_renewal",
+          "deviceId": "dev_synthetic_living",
+          "roomId": "room_synthetic_living",
+          "authCertificateFingerprintSha256": "8121a5aa7ec2b9450d7762aed169bf5d05354f0e938f036bcd5dff45e1f3db36",
+          "newPublicKeyThumbprintSha256": "b4c5d69982dd010d71f7b01dcb61af5702c22e064a15d56eb6cc0c121ed19824"
+        },
+        "clientPublicKey": "renewalNewKey",
+        "proof": {
+          "alg": "ES256",
+          "signature": "PYhd-TAJ2grfggxF4icZEn3YvXtdRbJmMfnQWef92kXKSpSbKRSZGK8g4x_KLKKGGhD_0OzwMMd-mv-rq1XjSg"
+        },
+        "request": {
+          "endpoint": "/v1/tv/certificates/renew",
+          "authenticatedAt": "2026-12-16T10:00:02Z"
+        },
+        "mtls": {
+          "deviceId": "dev_synthetic_living",
+          "roomId": "room_synthetic_living",
+          "certificateFingerprintSha256": "8121a5aa7ec2b9450d7762aed169bf5d05354f0e938f036bcd5dff45e1f3db36",
+          "certStatus": "active",
+          "recoveryUntil": null,
+          "deviceRevoked": false
+        },
+        "challenge": {
+          "challengeId": "challenge_synthetic_0003",
+          "purpose": "tv_renewal",
+          "nonce": "DABuTNscILvSWEMP-NvL0JHn0H3DaNoevLTNBPTcsy4",
+          "deviceId": "dev_synthetic_living",
+          "roomId": "room_synthetic_living",
+          "authCertificateFingerprintSha256": "8121a5aa7ec2b9450d7762aed169bf5d05354f0e938f036bcd5dff45e1f3db36",
+          "expiresAt": "2026-12-16T10:02:00Z",
+          "used": false,
+          "usedAt": null
+        },
+        "expect": {
+          "accepted": false,
+          "rejection": "wrong_domain_prefix",
+          "httpStatus": 401,
+          "errorCode": "pairing_failed"
+        },
+        "transcriptUtf8": "masach-tv-certificate-renewal-v1\nchallenge_synthetic_0003\nDABuTNscILvSWEMP-NvL0JHn0H3DaNoevLTNBPTcsy4\ntv_renewal\ndev_synthetic_living\nroom_synthetic_living\n8121a5aa7ec2b9450d7762aed169bf5d05354f0e938f036bcd5dff45e1f3db36\nb4c5d69982dd010d71f7b01dcb61af5702c22e064a15d56eb6cc0c121ed19824",
+        "transcriptBytesHex": "6d61736163682d74762d63657274696669636174652d72656e6577616c2d76310a6368616c6c656e67655f73796e7468657469635f303030330a44414275544e7363494c765357454d502d4e764c304a486e30483344614e6f65764c544e425054637379340a74765f72656e6577616c0a6465765f73796e7468657469635f6c6976696e670a726f6f6d5f73796e7468657469635f6c6976696e670a383132316135616137656332623934353064373736326165643136396266356430353335346630653933386630333662636435646666343565316633646233360a62346335643639393832646430313064373166376230316463623631616635373032633232653036346131356435366562366363306331323165643139383234",
+        "transcriptSha256": "8de60800f4b68723c398834e4c79b6b61b53e1f48d5308d86fc25c4e8b96039f",
+        "proofTranscriptUtf8": "masach-pairing-claim-v1\nchallenge_synthetic_0003\nDABuTNscILvSWEMP-NvL0JHn0H3DaNoevLTNBPTcsy4\ntv_renewal\ndev_synthetic_living\nroom_synthetic_living\n8121a5aa7ec2b9450d7762aed169bf5d05354f0e938f036bcd5dff45e1f3db36\nb4c5d69982dd010d71f7b01dcb61af5702c22e064a15d56eb6cc0c121ed19824",
+        "proofTranscriptBytesHex": "6d61736163682d70616972696e672d636c61696d2d76310a6368616c6c656e67655f73796e7468657469635f303030330a44414275544e7363494c765357454d502d4e764c304a486e30483344614e6f65764c544e425054637379340a74765f72656e6577616c0a6465765f73796e7468657469635f6c6976696e670a726f6f6d5f73796e7468657469635f6c6976696e670a383132316135616137656332623934353064373736326165643136396266356430353335346630653933386630333662636435646666343565316633646233360a62346335643639393832646430313064373166376230316463623631616635373032633232653036346131356435366562366363306331323165643139383234"
+      },
+      {
+        "id": "renewal-wrong-device-binding",
+        "description": "Transcript deviceId must equal the mTLS-authenticated challenge device.",
+        "fields": {
+          "challengeId": "challenge_synthetic_0003",
+          "nonce": "DABuTNscILvSWEMP-NvL0JHn0H3DaNoevLTNBPTcsy4",
+          "purpose": "tv_renewal",
+          "deviceId": "dev_synthetic_other",
+          "roomId": "room_synthetic_living",
+          "authCertificateFingerprintSha256": "8121a5aa7ec2b9450d7762aed169bf5d05354f0e938f036bcd5dff45e1f3db36",
+          "newPublicKeyThumbprintSha256": "b4c5d69982dd010d71f7b01dcb61af5702c22e064a15d56eb6cc0c121ed19824"
+        },
+        "clientPublicKey": "renewalNewKey",
+        "proof": {
+          "alg": "ES256",
+          "signature": "UcJts_cmTpZe0UXzIX8K1fxeNwJRNcxoe1AVGJbtehdb46jRX32mWLO8E35SHOU4ilpFAN8O_wh67V-s5bSkyQ"
+        },
+        "request": {
+          "endpoint": "/v1/tv/certificates/renew",
+          "authenticatedAt": "2026-12-16T10:00:02Z"
+        },
+        "mtls": {
+          "deviceId": "dev_synthetic_living",
+          "roomId": "room_synthetic_living",
+          "certificateFingerprintSha256": "8121a5aa7ec2b9450d7762aed169bf5d05354f0e938f036bcd5dff45e1f3db36",
+          "certStatus": "active",
+          "recoveryUntil": null,
+          "deviceRevoked": false
+        },
+        "challenge": {
+          "challengeId": "challenge_synthetic_0003",
+          "purpose": "tv_renewal",
+          "nonce": "DABuTNscILvSWEMP-NvL0JHn0H3DaNoevLTNBPTcsy4",
+          "deviceId": "dev_synthetic_living",
+          "roomId": "room_synthetic_living",
+          "authCertificateFingerprintSha256": "8121a5aa7ec2b9450d7762aed169bf5d05354f0e938f036bcd5dff45e1f3db36",
+          "expiresAt": "2026-12-16T10:02:00Z",
+          "used": false,
+          "usedAt": null
+        },
+        "expect": {
+          "accepted": false,
+          "rejection": "device_id_binding_mismatch",
+          "httpStatus": 401,
+          "errorCode": "pairing_failed"
+        },
+        "transcriptUtf8": "masach-tv-certificate-renewal-v1\nchallenge_synthetic_0003\nDABuTNscILvSWEMP-NvL0JHn0H3DaNoevLTNBPTcsy4\ntv_renewal\ndev_synthetic_other\nroom_synthetic_living\n8121a5aa7ec2b9450d7762aed169bf5d05354f0e938f036bcd5dff45e1f3db36\nb4c5d69982dd010d71f7b01dcb61af5702c22e064a15d56eb6cc0c121ed19824",
+        "transcriptBytesHex": "6d61736163682d74762d63657274696669636174652d72656e6577616c2d76310a6368616c6c656e67655f73796e7468657469635f303030330a44414275544e7363494c765357454d502d4e764c304a486e30483344614e6f65764c544e425054637379340a74765f72656e6577616c0a6465765f73796e7468657469635f6f746865720a726f6f6d5f73796e7468657469635f6c6976696e670a383132316135616137656332623934353064373736326165643136396266356430353335346630653933386630333662636435646666343565316633646233360a62346335643639393832646430313064373166376230316463623631616635373032633232653036346131356435366562366363306331323165643139383234",
+        "transcriptSha256": "1f23171976604729e2e43f653409be17f8dcddf8e1e50284637b608a1a4a020b"
+      },
+      {
+        "id": "renewal-wrong-room-binding",
+        "description": "Transcript roomId must equal the device room recorded at challenge issue.",
+        "fields": {
+          "challengeId": "challenge_synthetic_0003",
+          "nonce": "DABuTNscILvSWEMP-NvL0JHn0H3DaNoevLTNBPTcsy4",
+          "purpose": "tv_renewal",
+          "deviceId": "dev_synthetic_living",
+          "roomId": "room_synthetic_other",
+          "authCertificateFingerprintSha256": "8121a5aa7ec2b9450d7762aed169bf5d05354f0e938f036bcd5dff45e1f3db36",
+          "newPublicKeyThumbprintSha256": "b4c5d69982dd010d71f7b01dcb61af5702c22e064a15d56eb6cc0c121ed19824"
+        },
+        "clientPublicKey": "renewalNewKey",
+        "proof": {
+          "alg": "ES256",
+          "signature": "5V1_UaS1a2iF1a81oFrPmHD9x1tY7oY79ZkzKaTBfQoGFgZ3nFlgMf4dPo7IPU6VpaXV7KGOm-sxPd9cHwNiXA"
+        },
+        "request": {
+          "endpoint": "/v1/tv/certificates/renew",
+          "authenticatedAt": "2026-12-16T10:00:02Z"
+        },
+        "mtls": {
+          "deviceId": "dev_synthetic_living",
+          "roomId": "room_synthetic_living",
+          "certificateFingerprintSha256": "8121a5aa7ec2b9450d7762aed169bf5d05354f0e938f036bcd5dff45e1f3db36",
+          "certStatus": "active",
+          "recoveryUntil": null,
+          "deviceRevoked": false
+        },
+        "challenge": {
+          "challengeId": "challenge_synthetic_0003",
+          "purpose": "tv_renewal",
+          "nonce": "DABuTNscILvSWEMP-NvL0JHn0H3DaNoevLTNBPTcsy4",
+          "deviceId": "dev_synthetic_living",
+          "roomId": "room_synthetic_living",
+          "authCertificateFingerprintSha256": "8121a5aa7ec2b9450d7762aed169bf5d05354f0e938f036bcd5dff45e1f3db36",
+          "expiresAt": "2026-12-16T10:02:00Z",
+          "used": false,
+          "usedAt": null
+        },
+        "expect": {
+          "accepted": false,
+          "rejection": "room_id_binding_mismatch",
+          "httpStatus": 401,
+          "errorCode": "pairing_failed"
+        },
+        "transcriptUtf8": "masach-tv-certificate-renewal-v1\nchallenge_synthetic_0003\nDABuTNscILvSWEMP-NvL0JHn0H3DaNoevLTNBPTcsy4\ntv_renewal\ndev_synthetic_living\nroom_synthetic_other\n8121a5aa7ec2b9450d7762aed169bf5d05354f0e938f036bcd5dff45e1f3db36\nb4c5d69982dd010d71f7b01dcb61af5702c22e064a15d56eb6cc0c121ed19824",
+        "transcriptBytesHex": "6d61736163682d74762d63657274696669636174652d72656e6577616c2d76310a6368616c6c656e67655f73796e7468657469635f303030330a44414275544e7363494c765357454d502d4e764c304a486e30483344614e6f65764c544e425054637379340a74765f72656e6577616c0a6465765f73796e7468657469635f6c6976696e670a726f6f6d5f73796e7468657469635f6f746865720a383132316135616137656332623934353064373736326165643136396266356430353335346630653933386630333662636435646666343565316633646233360a62346335643639393832646430313064373166376230316463623631616635373032633232653036346131356435366562366363306331323165643139383234",
+        "transcriptSha256": "8fc51f1a13fbb02cbafe27f80e598593831ad6089e5728416aeff76ba278d130"
+      },
+      {
+        "id": "renewal-wrong-auth-cert-binding",
+        "description": "Transcript must bind the certificate fingerprint authenticated by mTLS.",
+        "fields": {
+          "challengeId": "challenge_synthetic_0003",
+          "nonce": "DABuTNscILvSWEMP-NvL0JHn0H3DaNoevLTNBPTcsy4",
+          "purpose": "tv_renewal",
+          "deviceId": "dev_synthetic_living",
+          "roomId": "room_synthetic_living",
+          "authCertificateFingerprintSha256": "8682f9c86bed75bce13410f4e079af026d453ae691dbb9db905ef688fc8aeb90",
+          "newPublicKeyThumbprintSha256": "b4c5d69982dd010d71f7b01dcb61af5702c22e064a15d56eb6cc0c121ed19824"
+        },
+        "clientPublicKey": "renewalNewKey",
+        "proof": {
+          "alg": "ES256",
+          "signature": "zYRaRctYtcT3ADYcIfqYLU8HhDhXgDfJOCmfAsFf_CuwqXLtpRE_lHSidzrU8wb0ScarwJKHMStpIk794RJBJQ"
+        },
+        "request": {
+          "endpoint": "/v1/tv/certificates/renew",
+          "authenticatedAt": "2026-12-16T10:00:02Z"
+        },
+        "mtls": {
+          "deviceId": "dev_synthetic_living",
+          "roomId": "room_synthetic_living",
+          "certificateFingerprintSha256": "8121a5aa7ec2b9450d7762aed169bf5d05354f0e938f036bcd5dff45e1f3db36",
+          "certStatus": "active",
+          "recoveryUntil": null,
+          "deviceRevoked": false
+        },
+        "challenge": {
+          "challengeId": "challenge_synthetic_0003",
+          "purpose": "tv_renewal",
+          "nonce": "DABuTNscILvSWEMP-NvL0JHn0H3DaNoevLTNBPTcsy4",
+          "deviceId": "dev_synthetic_living",
+          "roomId": "room_synthetic_living",
+          "authCertificateFingerprintSha256": "8121a5aa7ec2b9450d7762aed169bf5d05354f0e938f036bcd5dff45e1f3db36",
+          "expiresAt": "2026-12-16T10:02:00Z",
+          "used": false,
+          "usedAt": null
+        },
+        "expect": {
+          "accepted": false,
+          "rejection": "auth_certificate_binding_mismatch",
+          "httpStatus": 401,
+          "errorCode": "pairing_failed"
+        },
+        "transcriptUtf8": "masach-tv-certificate-renewal-v1\nchallenge_synthetic_0003\nDABuTNscILvSWEMP-NvL0JHn0H3DaNoevLTNBPTcsy4\ntv_renewal\ndev_synthetic_living\nroom_synthetic_living\n8682f9c86bed75bce13410f4e079af026d453ae691dbb9db905ef688fc8aeb90\nb4c5d69982dd010d71f7b01dcb61af5702c22e064a15d56eb6cc0c121ed19824",
+        "transcriptBytesHex": "6d61736163682d74762d63657274696669636174652d72656e6577616c2d76310a6368616c6c656e67655f73796e7468657469635f303030330a44414275544e7363494c765357454d502d4e764c304a486e30483344614e6f65764c544e425054637379340a74765f72656e6577616c0a6465765f73796e7468657469635f6c6976696e670a726f6f6d5f73796e7468657469635f6c6976696e670a383638326639633836626564373562636531333431306634653037396166303236643435336165363931646262396462393035656636383866633861656239300a62346335643639393832646430313064373166376230316463623631616635373032633232653036346131356435366562366363306331323165643139383234",
+        "transcriptSha256": "d012b1dd2a396a598e9fbe14b5069de61e377b019407b921a5643553d3dd17fe"
+      },
+      {
+        "id": "renewal-wrong-new-key-binding",
+        "description": "Transcript must carry the RFC 7638 SHA-256 thumbprint of clientPublicKey.",
+        "fields": {
+          "challengeId": "challenge_synthetic_0003",
+          "nonce": "DABuTNscILvSWEMP-NvL0JHn0H3DaNoevLTNBPTcsy4",
+          "purpose": "tv_renewal",
+          "deviceId": "dev_synthetic_living",
+          "roomId": "room_synthetic_living",
+          "authCertificateFingerprintSha256": "8121a5aa7ec2b9450d7762aed169bf5d05354f0e938f036bcd5dff45e1f3db36",
+          "newPublicKeyThumbprintSha256": "0d9a4455f511114235ca5f146d7ee69f5df0310f6931a1c04e895b492a3156f5"
+        },
+        "clientPublicKey": "renewalNewKey",
+        "proof": {
+          "alg": "ES256",
+          "signature": "OyvbctadrH6jGVtScIwXmFy0QiHddhvj67qVtqhbF6AbhIX2TVyN3J2tESKVx91lw792y8_vZzFxxfiIfcaUfw"
+        },
+        "request": {
+          "endpoint": "/v1/tv/certificates/renew",
+          "authenticatedAt": "2026-12-16T10:00:02Z"
+        },
+        "mtls": {
+          "deviceId": "dev_synthetic_living",
+          "roomId": "room_synthetic_living",
+          "certificateFingerprintSha256": "8121a5aa7ec2b9450d7762aed169bf5d05354f0e938f036bcd5dff45e1f3db36",
+          "certStatus": "active",
+          "recoveryUntil": null,
+          "deviceRevoked": false
+        },
+        "challenge": {
+          "challengeId": "challenge_synthetic_0003",
+          "purpose": "tv_renewal",
+          "nonce": "DABuTNscILvSWEMP-NvL0JHn0H3DaNoevLTNBPTcsy4",
+          "deviceId": "dev_synthetic_living",
+          "roomId": "room_synthetic_living",
+          "authCertificateFingerprintSha256": "8121a5aa7ec2b9450d7762aed169bf5d05354f0e938f036bcd5dff45e1f3db36",
+          "expiresAt": "2026-12-16T10:02:00Z",
+          "used": false,
+          "usedAt": null
+        },
+        "expect": {
+          "accepted": false,
+          "rejection": "new_key_binding_mismatch",
+          "httpStatus": 401,
+          "errorCode": "pairing_failed"
+        },
+        "transcriptUtf8": "masach-tv-certificate-renewal-v1\nchallenge_synthetic_0003\nDABuTNscILvSWEMP-NvL0JHn0H3DaNoevLTNBPTcsy4\ntv_renewal\ndev_synthetic_living\nroom_synthetic_living\n8121a5aa7ec2b9450d7762aed169bf5d05354f0e938f036bcd5dff45e1f3db36\n0d9a4455f511114235ca5f146d7ee69f5df0310f6931a1c04e895b492a3156f5",
+        "transcriptBytesHex": "6d61736163682d74762d63657274696669636174652d72656e6577616c2d76310a6368616c6c656e67655f73796e7468657469635f303030330a44414275544e7363494c765357454d502d4e764c304a486e30483344614e6f65764c544e425054637379340a74765f72656e6577616c0a6465765f73796e7468657469635f6c6976696e670a726f6f6d5f73796e7468657469635f6c6976696e670a383132316135616137656332623934353064373736326165643136396266356430353335346630653933386630333662636435646666343565316633646233360a30643961343435356635313131313432333563613566313436643765653639663564663033313066363933316131633034653839356234393261333135366635",
+        "transcriptSha256": "8be397f542cfca99f6b7157633620f8cf14e64a0ae21d9a06f377f0c0bafe691"
+      },
+      {
+        "id": "renewal-wrong-signing-key",
+        "description": "Proof must be signed by the new key named in clientPublicKey, not the old or unrelated key.",
+        "fields": {
+          "challengeId": "challenge_synthetic_0003",
+          "nonce": "DABuTNscILvSWEMP-NvL0JHn0H3DaNoevLTNBPTcsy4",
+          "purpose": "tv_renewal",
+          "deviceId": "dev_synthetic_living",
+          "roomId": "room_synthetic_living",
+          "authCertificateFingerprintSha256": "8121a5aa7ec2b9450d7762aed169bf5d05354f0e938f036bcd5dff45e1f3db36",
+          "newPublicKeyThumbprintSha256": "b4c5d69982dd010d71f7b01dcb61af5702c22e064a15d56eb6cc0c121ed19824"
+        },
+        "clientPublicKey": "renewalNewKey",
+        "proof": {
+          "alg": "ES256",
+          "signature": "wIW1LvPFdVXOgYpcze0DSbLgbaxhFJCHivnijO-36nUq9qVvyzKMb__3msTOLDBJ-nyM5OJbS47UaZwbLOv2gA"
+        },
+        "request": {
+          "endpoint": "/v1/tv/certificates/renew",
+          "authenticatedAt": "2026-12-16T10:00:02Z"
+        },
+        "mtls": {
+          "deviceId": "dev_synthetic_living",
+          "roomId": "room_synthetic_living",
+          "certificateFingerprintSha256": "8121a5aa7ec2b9450d7762aed169bf5d05354f0e938f036bcd5dff45e1f3db36",
+          "certStatus": "active",
+          "recoveryUntil": null,
+          "deviceRevoked": false
+        },
+        "challenge": {
+          "challengeId": "challenge_synthetic_0003",
+          "purpose": "tv_renewal",
+          "nonce": "DABuTNscILvSWEMP-NvL0JHn0H3DaNoevLTNBPTcsy4",
+          "deviceId": "dev_synthetic_living",
+          "roomId": "room_synthetic_living",
+          "authCertificateFingerprintSha256": "8121a5aa7ec2b9450d7762aed169bf5d05354f0e938f036bcd5dff45e1f3db36",
+          "expiresAt": "2026-12-16T10:02:00Z",
+          "used": false,
+          "usedAt": null
+        },
+        "expect": {
+          "accepted": false,
+          "rejection": "invalid_signature",
+          "httpStatus": 401,
+          "errorCode": "pairing_failed"
+        },
+        "transcriptUtf8": "masach-tv-certificate-renewal-v1\nchallenge_synthetic_0003\nDABuTNscILvSWEMP-NvL0JHn0H3DaNoevLTNBPTcsy4\ntv_renewal\ndev_synthetic_living\nroom_synthetic_living\n8121a5aa7ec2b9450d7762aed169bf5d05354f0e938f036bcd5dff45e1f3db36\nb4c5d69982dd010d71f7b01dcb61af5702c22e064a15d56eb6cc0c121ed19824",
+        "transcriptBytesHex": "6d61736163682d74762d63657274696669636174652d72656e6577616c2d76310a6368616c6c656e67655f73796e7468657469635f303030330a44414275544e7363494c765357454d502d4e764c304a486e30483344614e6f65764c544e425054637379340a74765f72656e6577616c0a6465765f73796e7468657469635f6c6976696e670a726f6f6d5f73796e7468657469635f6c6976696e670a383132316135616137656332623934353064373736326165643136396266356430353335346630653933386630333662636435646666343565316633646233360a62346335643639393832646430313064373166376230316463623631616635373032633232653036346131356435366562366363306331323165643139383234",
+        "transcriptSha256": "8de60800f4b68723c398834e4c79b6b61b53e1f48d5308d86fc25c4e8b96039f"
+      },
+      {
+        "id": "renewal-challenge-purpose-mismatch",
+        "description": "A challenge issued for tv_claim cannot be used for renewal.",
+        "fields": {
+          "challengeId": "challenge_synthetic_0003",
+          "nonce": "DABuTNscILvSWEMP-NvL0JHn0H3DaNoevLTNBPTcsy4",
+          "purpose": "tv_renewal",
+          "deviceId": "dev_synthetic_living",
+          "roomId": "room_synthetic_living",
+          "authCertificateFingerprintSha256": "8121a5aa7ec2b9450d7762aed169bf5d05354f0e938f036bcd5dff45e1f3db36",
+          "newPublicKeyThumbprintSha256": "b4c5d69982dd010d71f7b01dcb61af5702c22e064a15d56eb6cc0c121ed19824"
+        },
+        "clientPublicKey": "renewalNewKey",
+        "proof": {
+          "alg": "ES256",
+          "signature": "FXoUYlYVAyvDMGdhj7R-u4m-nCH2V_K-kBpBegwo_9mqwe8tCt3dBhL8mkQU9Ks_tyDztGZVZMslOUEbhrGm4Q"
+        },
+        "request": {
+          "endpoint": "/v1/tv/certificates/renew",
+          "authenticatedAt": "2026-12-16T10:00:02Z"
+        },
+        "mtls": {
+          "deviceId": "dev_synthetic_living",
+          "roomId": "room_synthetic_living",
+          "certificateFingerprintSha256": "8121a5aa7ec2b9450d7762aed169bf5d05354f0e938f036bcd5dff45e1f3db36",
+          "certStatus": "active",
+          "recoveryUntil": null,
+          "deviceRevoked": false
+        },
+        "challenge": {
+          "challengeId": "challenge_synthetic_0003",
+          "purpose": "tv_claim",
+          "nonce": "DABuTNscILvSWEMP-NvL0JHn0H3DaNoevLTNBPTcsy4",
+          "deviceId": "dev_synthetic_living",
+          "roomId": "room_synthetic_living",
+          "authCertificateFingerprintSha256": "8121a5aa7ec2b9450d7762aed169bf5d05354f0e938f036bcd5dff45e1f3db36",
+          "expiresAt": "2026-12-16T10:02:00Z",
+          "used": false,
+          "usedAt": null
+        },
+        "expect": {
+          "accepted": false,
+          "rejection": "challenge_purpose_mismatch",
+          "httpStatus": 401,
+          "errorCode": "pairing_failed"
+        },
+        "transcriptUtf8": "masach-tv-certificate-renewal-v1\nchallenge_synthetic_0003\nDABuTNscILvSWEMP-NvL0JHn0H3DaNoevLTNBPTcsy4\ntv_renewal\ndev_synthetic_living\nroom_synthetic_living\n8121a5aa7ec2b9450d7762aed169bf5d05354f0e938f036bcd5dff45e1f3db36\nb4c5d69982dd010d71f7b01dcb61af5702c22e064a15d56eb6cc0c121ed19824",
+        "transcriptBytesHex": "6d61736163682d74762d63657274696669636174652d72656e6577616c2d76310a6368616c6c656e67655f73796e7468657469635f303030330a44414275544e7363494c765357454d502d4e764c304a486e30483344614e6f65764c544e425054637379340a74765f72656e6577616c0a6465765f73796e7468657469635f6c6976696e670a726f6f6d5f73796e7468657469635f6c6976696e670a383132316135616137656332623934353064373736326165643136396266356430353335346630653933386630333662636435646666343565316633646233360a62346335643639393832646430313064373166376230316463623631616635373032633232653036346131356435366562366363306331323165643139383234",
+        "transcriptSha256": "8de60800f4b68723c398834e4c79b6b61b53e1f48d5308d86fc25c4e8b96039f"
+      },
+      {
+        "id": "renewal-nonce-mismatch",
+        "description": "Stored challenge nonce must match the proof nonce.",
+        "fields": {
+          "challengeId": "challenge_synthetic_0003",
+          "nonce": "DABuTNscILvSWEMP-NvL0JHn0H3DaNoevLTNBPTcsy4",
+          "purpose": "tv_renewal",
+          "deviceId": "dev_synthetic_living",
+          "roomId": "room_synthetic_living",
+          "authCertificateFingerprintSha256": "8121a5aa7ec2b9450d7762aed169bf5d05354f0e938f036bcd5dff45e1f3db36",
+          "newPublicKeyThumbprintSha256": "b4c5d69982dd010d71f7b01dcb61af5702c22e064a15d56eb6cc0c121ed19824"
+        },
+        "clientPublicKey": "renewalNewKey",
+        "proof": {
+          "alg": "ES256",
+          "signature": "FXoUYlYVAyvDMGdhj7R-u4m-nCH2V_K-kBpBegwo_9mqwe8tCt3dBhL8mkQU9Ks_tyDztGZVZMslOUEbhrGm4Q"
+        },
+        "request": {
+          "endpoint": "/v1/tv/certificates/renew",
+          "authenticatedAt": "2026-12-16T10:00:02Z"
+        },
+        "mtls": {
+          "deviceId": "dev_synthetic_living",
+          "roomId": "room_synthetic_living",
+          "certificateFingerprintSha256": "8121a5aa7ec2b9450d7762aed169bf5d05354f0e938f036bcd5dff45e1f3db36",
+          "certStatus": "active",
+          "recoveryUntil": null,
+          "deviceRevoked": false
+        },
+        "challenge": {
+          "challengeId": "challenge_synthetic_0003",
+          "purpose": "tv_renewal",
+          "nonce": "_rG5rnp_Sh48VwDEDSMyyBPRIsRT6RHVRw_tv92OtCg",
+          "deviceId": "dev_synthetic_living",
+          "roomId": "room_synthetic_living",
+          "authCertificateFingerprintSha256": "8121a5aa7ec2b9450d7762aed169bf5d05354f0e938f036bcd5dff45e1f3db36",
+          "expiresAt": "2026-12-16T10:02:00Z",
+          "used": false,
+          "usedAt": null
+        },
+        "expect": {
+          "accepted": false,
+          "rejection": "nonce_mismatch",
+          "httpStatus": 401,
+          "errorCode": "pairing_failed"
+        },
+        "transcriptUtf8": "masach-tv-certificate-renewal-v1\nchallenge_synthetic_0003\nDABuTNscILvSWEMP-NvL0JHn0H3DaNoevLTNBPTcsy4\ntv_renewal\ndev_synthetic_living\nroom_synthetic_living\n8121a5aa7ec2b9450d7762aed169bf5d05354f0e938f036bcd5dff45e1f3db36\nb4c5d69982dd010d71f7b01dcb61af5702c22e064a15d56eb6cc0c121ed19824",
+        "transcriptBytesHex": "6d61736163682d74762d63657274696669636174652d72656e6577616c2d76310a6368616c6c656e67655f73796e7468657469635f303030330a44414275544e7363494c765357454d502d4e764c304a486e30483344614e6f65764c544e425054637379340a74765f72656e6577616c0a6465765f73796e7468657469635f6c6976696e670a726f6f6d5f73796e7468657469635f6c6976696e670a383132316135616137656332623934353064373736326165643136396266356430353335346630653933386630333662636435646666343565316633646233360a62346335643639393832646430313064373166376230316463623631616635373032633232653036346131356435366562366363306331323165643139383234",
+        "transcriptSha256": "8de60800f4b68723c398834e4c79b6b61b53e1f48d5308d86fc25c4e8b96039f"
+      },
+      {
+        "id": "renewal-replayed-challenge",
+        "description": "A consumed single-use renewal challenge is rejected on replay; no second rotation.",
+        "fields": {
+          "challengeId": "challenge_synthetic_0003",
+          "nonce": "DABuTNscILvSWEMP-NvL0JHn0H3DaNoevLTNBPTcsy4",
+          "purpose": "tv_renewal",
+          "deviceId": "dev_synthetic_living",
+          "roomId": "room_synthetic_living",
+          "authCertificateFingerprintSha256": "8121a5aa7ec2b9450d7762aed169bf5d05354f0e938f036bcd5dff45e1f3db36",
+          "newPublicKeyThumbprintSha256": "b4c5d69982dd010d71f7b01dcb61af5702c22e064a15d56eb6cc0c121ed19824"
+        },
+        "clientPublicKey": "renewalNewKey",
+        "proof": {
+          "alg": "ES256",
+          "signature": "FXoUYlYVAyvDMGdhj7R-u4m-nCH2V_K-kBpBegwo_9mqwe8tCt3dBhL8mkQU9Ks_tyDztGZVZMslOUEbhrGm4Q"
+        },
+        "request": {
+          "endpoint": "/v1/tv/certificates/renew",
+          "authenticatedAt": "2026-12-16T10:00:02Z"
+        },
+        "mtls": {
+          "deviceId": "dev_synthetic_living",
+          "roomId": "room_synthetic_living",
+          "certificateFingerprintSha256": "8121a5aa7ec2b9450d7762aed169bf5d05354f0e938f036bcd5dff45e1f3db36",
+          "certStatus": "active",
+          "recoveryUntil": null,
+          "deviceRevoked": false
+        },
+        "challenge": {
+          "challengeId": "challenge_synthetic_0003",
+          "purpose": "tv_renewal",
+          "nonce": "DABuTNscILvSWEMP-NvL0JHn0H3DaNoevLTNBPTcsy4",
+          "deviceId": "dev_synthetic_living",
+          "roomId": "room_synthetic_living",
+          "authCertificateFingerprintSha256": "8121a5aa7ec2b9450d7762aed169bf5d05354f0e938f036bcd5dff45e1f3db36",
+          "expiresAt": "2026-12-16T10:02:00Z",
+          "used": true,
+          "usedAt": "2026-12-16T10:00:01Z"
+        },
+        "expect": {
+          "accepted": false,
+          "rejection": "replay_challenge_used",
+          "httpStatus": 401,
+          "errorCode": "pairing_failed"
+        },
+        "transcriptUtf8": "masach-tv-certificate-renewal-v1\nchallenge_synthetic_0003\nDABuTNscILvSWEMP-NvL0JHn0H3DaNoevLTNBPTcsy4\ntv_renewal\ndev_synthetic_living\nroom_synthetic_living\n8121a5aa7ec2b9450d7762aed169bf5d05354f0e938f036bcd5dff45e1f3db36\nb4c5d69982dd010d71f7b01dcb61af5702c22e064a15d56eb6cc0c121ed19824",
+        "transcriptBytesHex": "6d61736163682d74762d63657274696669636174652d72656e6577616c2d76310a6368616c6c656e67655f73796e7468657469635f303030330a44414275544e7363494c765357454d502d4e764c304a486e30483344614e6f65764c544e425054637379340a74765f72656e6577616c0a6465765f73796e7468657469635f6c6976696e670a726f6f6d5f73796e7468657469635f6c6976696e670a383132316135616137656332623934353064373736326165643136396266356430353335346630653933386630333662636435646666343565316633646233360a62346335643639393832646430313064373166376230316463623631616635373032633232653036346131356435366562366363306331323165643139383234",
+        "transcriptSha256": "8de60800f4b68723c398834e4c79b6b61b53e1f48d5308d86fc25c4e8b96039f"
+      },
+      {
+        "id": "renewal-expired-challenge",
+        "description": "Expired renewal challenge is rejected at or after expiresAt.",
+        "fields": {
+          "challengeId": "challenge_synthetic_0003",
+          "nonce": "DABuTNscILvSWEMP-NvL0JHn0H3DaNoevLTNBPTcsy4",
+          "purpose": "tv_renewal",
+          "deviceId": "dev_synthetic_living",
+          "roomId": "room_synthetic_living",
+          "authCertificateFingerprintSha256": "8121a5aa7ec2b9450d7762aed169bf5d05354f0e938f036bcd5dff45e1f3db36",
+          "newPublicKeyThumbprintSha256": "b4c5d69982dd010d71f7b01dcb61af5702c22e064a15d56eb6cc0c121ed19824"
+        },
+        "clientPublicKey": "renewalNewKey",
+        "proof": {
+          "alg": "ES256",
+          "signature": "FXoUYlYVAyvDMGdhj7R-u4m-nCH2V_K-kBpBegwo_9mqwe8tCt3dBhL8mkQU9Ks_tyDztGZVZMslOUEbhrGm4Q"
+        },
+        "request": {
+          "endpoint": "/v1/tv/certificates/renew",
+          "authenticatedAt": "2026-12-16T10:02:00Z"
+        },
+        "mtls": {
+          "deviceId": "dev_synthetic_living",
+          "roomId": "room_synthetic_living",
+          "certificateFingerprintSha256": "8121a5aa7ec2b9450d7762aed169bf5d05354f0e938f036bcd5dff45e1f3db36",
+          "certStatus": "active",
+          "recoveryUntil": null,
+          "deviceRevoked": false
+        },
+        "challenge": {
+          "challengeId": "challenge_synthetic_0003",
+          "purpose": "tv_renewal",
+          "nonce": "DABuTNscILvSWEMP-NvL0JHn0H3DaNoevLTNBPTcsy4",
+          "deviceId": "dev_synthetic_living",
+          "roomId": "room_synthetic_living",
+          "authCertificateFingerprintSha256": "8121a5aa7ec2b9450d7762aed169bf5d05354f0e938f036bcd5dff45e1f3db36",
+          "expiresAt": "2026-12-16T10:02:00Z",
+          "used": false,
+          "usedAt": null
+        },
+        "expect": {
+          "accepted": false,
+          "rejection": "expired_challenge",
+          "httpStatus": 401,
+          "errorCode": "pairing_failed"
+        },
+        "transcriptUtf8": "masach-tv-certificate-renewal-v1\nchallenge_synthetic_0003\nDABuTNscILvSWEMP-NvL0JHn0H3DaNoevLTNBPTcsy4\ntv_renewal\ndev_synthetic_living\nroom_synthetic_living\n8121a5aa7ec2b9450d7762aed169bf5d05354f0e938f036bcd5dff45e1f3db36\nb4c5d69982dd010d71f7b01dcb61af5702c22e064a15d56eb6cc0c121ed19824",
+        "transcriptBytesHex": "6d61736163682d74762d63657274696669636174652d72656e6577616c2d76310a6368616c6c656e67655f73796e7468657469635f303030330a44414275544e7363494c765357454d502d4e764c304a486e30483344614e6f65764c544e425054637379340a74765f72656e6577616c0a6465765f73796e7468657469635f6c6976696e670a726f6f6d5f73796e7468657469635f6c6976696e670a383132316135616137656332623934353064373736326165643136396266356430353335346630653933386630333662636435646666343565316633646233360a62346335643639393832646430313064373166376230316463623631616635373032633232653036346131356435366562366363306331323165643139383234",
+        "transcriptSha256": "8de60800f4b68723c398834e4c79b6b61b53e1f48d5308d86fc25c4e8b96039f"
+      },
+      {
+        "id": "renewal-trailing-newline",
+        "description": "Canonical renewal transcript has no trailing newline.",
+        "fields": {
+          "challengeId": "challenge_synthetic_0003",
+          "nonce": "DABuTNscILvSWEMP-NvL0JHn0H3DaNoevLTNBPTcsy4",
+          "purpose": "tv_renewal",
+          "deviceId": "dev_synthetic_living",
+          "roomId": "room_synthetic_living",
+          "authCertificateFingerprintSha256": "8121a5aa7ec2b9450d7762aed169bf5d05354f0e938f036bcd5dff45e1f3db36",
+          "newPublicKeyThumbprintSha256": "b4c5d69982dd010d71f7b01dcb61af5702c22e064a15d56eb6cc0c121ed19824"
+        },
+        "clientPublicKey": "renewalNewKey",
+        "proof": {
+          "alg": "ES256",
+          "signature": "PcIRmyiOmyHgISDGrZGzzUb1kUg2wmETv04KAdYggX0i8P4tE5zNVjWcKkVO60ct4iOWAXvnBTgYV90qQJNSsg"
+        },
+        "request": {
+          "endpoint": "/v1/tv/certificates/renew",
+          "authenticatedAt": "2026-12-16T10:00:02Z"
+        },
+        "mtls": {
+          "deviceId": "dev_synthetic_living",
+          "roomId": "room_synthetic_living",
+          "certificateFingerprintSha256": "8121a5aa7ec2b9450d7762aed169bf5d05354f0e938f036bcd5dff45e1f3db36",
+          "certStatus": "active",
+          "recoveryUntil": null,
+          "deviceRevoked": false
+        },
+        "challenge": {
+          "challengeId": "challenge_synthetic_0003",
+          "purpose": "tv_renewal",
+          "nonce": "DABuTNscILvSWEMP-NvL0JHn0H3DaNoevLTNBPTcsy4",
+          "deviceId": "dev_synthetic_living",
+          "roomId": "room_synthetic_living",
+          "authCertificateFingerprintSha256": "8121a5aa7ec2b9450d7762aed169bf5d05354f0e938f036bcd5dff45e1f3db36",
+          "expiresAt": "2026-12-16T10:02:00Z",
+          "used": false,
+          "usedAt": null
+        },
+        "expect": {
+          "accepted": false,
+          "rejection": "non_canonical_transcript",
+          "httpStatus": 401,
+          "errorCode": "pairing_failed"
+        },
+        "transcriptUtf8": "masach-tv-certificate-renewal-v1\nchallenge_synthetic_0003\nDABuTNscILvSWEMP-NvL0JHn0H3DaNoevLTNBPTcsy4\ntv_renewal\ndev_synthetic_living\nroom_synthetic_living\n8121a5aa7ec2b9450d7762aed169bf5d05354f0e938f036bcd5dff45e1f3db36\nb4c5d69982dd010d71f7b01dcb61af5702c22e064a15d56eb6cc0c121ed19824",
+        "transcriptBytesHex": "6d61736163682d74762d63657274696669636174652d72656e6577616c2d76310a6368616c6c656e67655f73796e7468657469635f303030330a44414275544e7363494c765357454d502d4e764c304a486e30483344614e6f65764c544e425054637379340a74765f72656e6577616c0a6465765f73796e7468657469635f6c6976696e670a726f6f6d5f73796e7468657469635f6c6976696e670a383132316135616137656332623934353064373736326165643136396266356430353335346630653933386630333662636435646666343565316633646233360a62346335643639393832646430313064373166376230316463623631616635373032633232653036346131356435366562366363306331323165643139383234",
+        "transcriptSha256": "8de60800f4b68723c398834e4c79b6b61b53e1f48d5308d86fc25c4e8b96039f",
+        "proofTranscriptUtf8": "masach-tv-certificate-renewal-v1\nchallenge_synthetic_0003\nDABuTNscILvSWEMP-NvL0JHn0H3DaNoevLTNBPTcsy4\ntv_renewal\ndev_synthetic_living\nroom_synthetic_living\n8121a5aa7ec2b9450d7762aed169bf5d05354f0e938f036bcd5dff45e1f3db36\nb4c5d69982dd010d71f7b01dcb61af5702c22e064a15d56eb6cc0c121ed19824\n",
+        "proofTranscriptBytesHex": "6d61736163682d74762d63657274696669636174652d72656e6577616c2d76310a6368616c6c656e67655f73796e7468657469635f303030330a44414275544e7363494c765357454d502d4e764c304a486e30483344614e6f65764c544e425054637379340a74765f72656e6577616c0a6465765f73796e7468657469635f6c6976696e670a726f6f6d5f73796e7468657469635f6c6976696e670a383132316135616137656332623934353064373736326165643136396266356430353335346630653933386630333662636435646666343565316633646233360a623463356436393938326464303130643731663762303164636236316166353730326332326530363461313564353665623663633063313231656431393832340a"
+      },
+      {
+        "id": "renewal-wrong-field-order",
+        "description": "Canonical renewal transcript fixes field order; swapped challengeId/nonce fails.",
+        "fields": {
+          "challengeId": "challenge_synthetic_0003",
+          "nonce": "DABuTNscILvSWEMP-NvL0JHn0H3DaNoevLTNBPTcsy4",
+          "purpose": "tv_renewal",
+          "deviceId": "dev_synthetic_living",
+          "roomId": "room_synthetic_living",
+          "authCertificateFingerprintSha256": "8121a5aa7ec2b9450d7762aed169bf5d05354f0e938f036bcd5dff45e1f3db36",
+          "newPublicKeyThumbprintSha256": "b4c5d69982dd010d71f7b01dcb61af5702c22e064a15d56eb6cc0c121ed19824"
+        },
+        "clientPublicKey": "renewalNewKey",
+        "proof": {
+          "alg": "ES256",
+          "signature": "ITvFmQ9e7dSiqrlU5Kv8AKzHb478b0ps1lJCRdKQJcSInmiDP-vA1Cz7ImKpcE8L6Vf7TNxhvgRY5V1LD5q50w"
+        },
+        "request": {
+          "endpoint": "/v1/tv/certificates/renew",
+          "authenticatedAt": "2026-12-16T10:00:02Z"
+        },
+        "mtls": {
+          "deviceId": "dev_synthetic_living",
+          "roomId": "room_synthetic_living",
+          "certificateFingerprintSha256": "8121a5aa7ec2b9450d7762aed169bf5d05354f0e938f036bcd5dff45e1f3db36",
+          "certStatus": "active",
+          "recoveryUntil": null,
+          "deviceRevoked": false
+        },
+        "challenge": {
+          "challengeId": "challenge_synthetic_0003",
+          "purpose": "tv_renewal",
+          "nonce": "DABuTNscILvSWEMP-NvL0JHn0H3DaNoevLTNBPTcsy4",
+          "deviceId": "dev_synthetic_living",
+          "roomId": "room_synthetic_living",
+          "authCertificateFingerprintSha256": "8121a5aa7ec2b9450d7762aed169bf5d05354f0e938f036bcd5dff45e1f3db36",
+          "expiresAt": "2026-12-16T10:02:00Z",
+          "used": false,
+          "usedAt": null
+        },
+        "expect": {
+          "accepted": false,
+          "rejection": "non_canonical_transcript",
+          "httpStatus": 401,
+          "errorCode": "pairing_failed"
+        },
+        "transcriptUtf8": "masach-tv-certificate-renewal-v1\nchallenge_synthetic_0003\nDABuTNscILvSWEMP-NvL0JHn0H3DaNoevLTNBPTcsy4\ntv_renewal\ndev_synthetic_living\nroom_synthetic_living\n8121a5aa7ec2b9450d7762aed169bf5d05354f0e938f036bcd5dff45e1f3db36\nb4c5d69982dd010d71f7b01dcb61af5702c22e064a15d56eb6cc0c121ed19824",
+        "transcriptBytesHex": "6d61736163682d74762d63657274696669636174652d72656e6577616c2d76310a6368616c6c656e67655f73796e7468657469635f303030330a44414275544e7363494c765357454d502d4e764c304a486e30483344614e6f65764c544e425054637379340a74765f72656e6577616c0a6465765f73796e7468657469635f6c6976696e670a726f6f6d5f73796e7468657469635f6c6976696e670a383132316135616137656332623934353064373736326165643136396266356430353335346630653933386630333662636435646666343565316633646233360a62346335643639393832646430313064373166376230316463623631616635373032633232653036346131356435366562366363306331323165643139383234",
+        "transcriptSha256": "8de60800f4b68723c398834e4c79b6b61b53e1f48d5308d86fc25c4e8b96039f",
+        "proofTranscriptUtf8": "masach-tv-certificate-renewal-v1\nDABuTNscILvSWEMP-NvL0JHn0H3DaNoevLTNBPTcsy4\nchallenge_synthetic_0003\ntv_renewal\ndev_synthetic_living\nroom_synthetic_living\n8121a5aa7ec2b9450d7762aed169bf5d05354f0e938f036bcd5dff45e1f3db36\nb4c5d69982dd010d71f7b01dcb61af5702c22e064a15d56eb6cc0c121ed19824",
+        "proofTranscriptBytesHex": "6d61736163682d74762d63657274696669636174652d72656e6577616c2d76310a44414275544e7363494c765357454d502d4e764c304a486e30483344614e6f65764c544e425054637379340a6368616c6c656e67655f73796e7468657469635f303030330a74765f72656e6577616c0a6465765f73796e7468657469635f6c6976696e670a726f6f6d5f73796e7468657469635f6c6976696e670a383132316135616137656332623934353064373736326165643136396266356430353335346630653933386630333662636435646666343565316633646233360a62346335643639393832646430313064373166376230316463623631616635373032633232653036346131356435366562366363306331323165643139383234"
+      },
+      {
+        "id": "renewal-empty-code-field-forbidden",
+        "description": "Renewal request transcript has no code field at all, not even empty.",
+        "fields": {
+          "challengeId": "challenge_synthetic_0003",
+          "nonce": "DABuTNscILvSWEMP-NvL0JHn0H3DaNoevLTNBPTcsy4",
+          "purpose": "tv_renewal",
+          "deviceId": "dev_synthetic_living",
+          "roomId": "room_synthetic_living",
+          "authCertificateFingerprintSha256": "8121a5aa7ec2b9450d7762aed169bf5d05354f0e938f036bcd5dff45e1f3db36",
+          "newPublicKeyThumbprintSha256": "b4c5d69982dd010d71f7b01dcb61af5702c22e064a15d56eb6cc0c121ed19824",
+          "code": ""
+        },
+        "clientPublicKey": "renewalNewKey",
+        "proof": {
+          "alg": "ES256",
+          "signature": "OaEFyI9mrxB_KX16CGvds1x6Hw2UC-9YzhTNBiMrgR6oE-G0h_UXjspy3aUyI-l5RPX3tGUoW_Qpy87qDw3icA"
+        },
+        "request": {
+          "endpoint": "/v1/tv/certificates/renew",
+          "authenticatedAt": "2026-12-16T10:00:02Z"
+        },
+        "mtls": {
+          "deviceId": "dev_synthetic_living",
+          "roomId": "room_synthetic_living",
+          "certificateFingerprintSha256": "8121a5aa7ec2b9450d7762aed169bf5d05354f0e938f036bcd5dff45e1f3db36",
+          "certStatus": "active",
+          "recoveryUntil": null,
+          "deviceRevoked": false
+        },
+        "challenge": {
+          "challengeId": "challenge_synthetic_0003",
+          "purpose": "tv_renewal",
+          "nonce": "DABuTNscILvSWEMP-NvL0JHn0H3DaNoevLTNBPTcsy4",
+          "deviceId": "dev_synthetic_living",
+          "roomId": "room_synthetic_living",
+          "authCertificateFingerprintSha256": "8121a5aa7ec2b9450d7762aed169bf5d05354f0e938f036bcd5dff45e1f3db36",
+          "expiresAt": "2026-12-16T10:02:00Z",
+          "used": false,
+          "usedAt": null
+        },
+        "expect": {
+          "accepted": false,
+          "rejection": "unexpected_fields",
+          "httpStatus": 400,
+          "errorCode": "invalid_request"
+        },
+        "proofTranscriptUtf8": "masach-pairing-claim-v1\nchallenge_synthetic_0003\nDABuTNscILvSWEMP-NvL0JHn0H3DaNoevLTNBPTcsy4\ntv_claim\n",
+        "proofTranscriptBytesHex": "6d61736163682d70616972696e672d636c61696d2d76310a6368616c6c656e67655f73796e7468657469635f303030330a44414275544e7363494c765357454d502d4e764c304a486e30483344614e6f65764c544e425054637379340a74765f636c61696d0a"
+      },
+      {
+        "id": "renewal-private-jwk-field",
+        "description": "Renewal clientPublicKey must not include private JWK member d.",
+        "fields": {
+          "challengeId": "challenge_synthetic_0003",
+          "nonce": "DABuTNscILvSWEMP-NvL0JHn0H3DaNoevLTNBPTcsy4",
+          "purpose": "tv_renewal",
+          "deviceId": "dev_synthetic_living",
+          "roomId": "room_synthetic_living",
+          "authCertificateFingerprintSha256": "8121a5aa7ec2b9450d7762aed169bf5d05354f0e938f036bcd5dff45e1f3db36",
+          "newPublicKeyThumbprintSha256": "b4c5d69982dd010d71f7b01dcb61af5702c22e064a15d56eb6cc0c121ed19824"
+        },
+        "clientPublicKey": {
+          "kty": "EC",
+          "crv": "P-256",
+          "x": "BLJSwG3GJivcPvVTu_PsjVAk-odqgqe0zr4kYkKf7Dc",
+          "y": "D7bXPSKG4JV2y8WdYukpkGxmCx94YxWs6UG2Rrv1KlY",
+          "d": "synthetic-private-field-forbidden-not-a-key"
+        },
+        "proof": {
+          "alg": "ES256",
+          "signature": "FXoUYlYVAyvDMGdhj7R-u4m-nCH2V_K-kBpBegwo_9mqwe8tCt3dBhL8mkQU9Ks_tyDztGZVZMslOUEbhrGm4Q"
+        },
+        "request": {
+          "endpoint": "/v1/tv/certificates/renew",
+          "authenticatedAt": "2026-12-16T10:00:02Z"
+        },
+        "mtls": {
+          "deviceId": "dev_synthetic_living",
+          "roomId": "room_synthetic_living",
+          "certificateFingerprintSha256": "8121a5aa7ec2b9450d7762aed169bf5d05354f0e938f036bcd5dff45e1f3db36",
+          "certStatus": "active",
+          "recoveryUntil": null,
+          "deviceRevoked": false
+        },
+        "challenge": {
+          "challengeId": "challenge_synthetic_0003",
+          "purpose": "tv_renewal",
+          "nonce": "DABuTNscILvSWEMP-NvL0JHn0H3DaNoevLTNBPTcsy4",
+          "deviceId": "dev_synthetic_living",
+          "roomId": "room_synthetic_living",
+          "authCertificateFingerprintSha256": "8121a5aa7ec2b9450d7762aed169bf5d05354f0e938f036bcd5dff45e1f3db36",
+          "expiresAt": "2026-12-16T10:02:00Z",
+          "used": false,
+          "usedAt": null
+        },
+        "expect": {
+          "accepted": false,
+          "rejection": "private_jwk_field",
+          "httpStatus": 400,
+          "errorCode": "invalid_request"
+        },
+        "transcriptUtf8": "masach-tv-certificate-renewal-v1\nchallenge_synthetic_0003\nDABuTNscILvSWEMP-NvL0JHn0H3DaNoevLTNBPTcsy4\ntv_renewal\ndev_synthetic_living\nroom_synthetic_living\n8121a5aa7ec2b9450d7762aed169bf5d05354f0e938f036bcd5dff45e1f3db36\nb4c5d69982dd010d71f7b01dcb61af5702c22e064a15d56eb6cc0c121ed19824",
+        "transcriptBytesHex": "6d61736163682d74762d63657274696669636174652d72656e6577616c2d76310a6368616c6c656e67655f73796e7468657469635f303030330a44414275544e7363494c765357454d502d4e764c304a486e30483344614e6f65764c544e425054637379340a74765f72656e6577616c0a6465765f73796e7468657469635f6c6976696e670a726f6f6d5f73796e7468657469635f6c6976696e670a383132316135616137656332623934353064373736326165643136396266356430353335346630653933386630333662636435646666343565316633646233360a62346335643639393832646430313064373166376230316463623631616635373032633232653036346131356435366562366363306331323165643139383234",
+        "transcriptSha256": "8de60800f4b68723c398834e4c79b6b61b53e1f48d5308d86fc25c4e8b96039f"
+      },
+      {
+        "id": "renewal-recovery-cert-on-wss",
+        "description": "Recovery certificate is accepted only for renewal endpoints, never WSS or other TV APIs.",
+        "fields": {
+          "challengeId": "challenge_synthetic_0003",
+          "nonce": "DABuTNscILvSWEMP-NvL0JHn0H3DaNoevLTNBPTcsy4",
+          "purpose": "tv_renewal",
+          "deviceId": "dev_synthetic_living",
+          "roomId": "room_synthetic_living",
+          "authCertificateFingerprintSha256": "8682f9c86bed75bce13410f4e079af026d453ae691dbb9db905ef688fc8aeb90",
+          "newPublicKeyThumbprintSha256": "b4c5d69982dd010d71f7b01dcb61af5702c22e064a15d56eb6cc0c121ed19824"
+        },
+        "clientPublicKey": "renewalNewKey",
+        "proof": {
+          "alg": "ES256",
+          "signature": "zYRaRctYtcT3ADYcIfqYLU8HhDhXgDfJOCmfAsFf_CuwqXLtpRE_lHSidzrU8wb0ScarwJKHMStpIk794RJBJQ"
+        },
+        "request": {
+          "endpoint": "/v1/tv",
+          "authenticatedAt": "2026-12-16T10:00:02Z"
+        },
+        "mtls": {
+          "deviceId": "dev_synthetic_living",
+          "roomId": "room_synthetic_living",
+          "certificateFingerprintSha256": "8682f9c86bed75bce13410f4e079af026d453ae691dbb9db905ef688fc8aeb90",
+          "certStatus": "recovery",
+          "recoveryUntil": "2026-12-16T10:05:02Z",
+          "deviceRevoked": false
+        },
+        "challenge": {
+          "challengeId": "challenge_synthetic_0003",
+          "purpose": "tv_renewal",
+          "nonce": "DABuTNscILvSWEMP-NvL0JHn0H3DaNoevLTNBPTcsy4",
+          "deviceId": "dev_synthetic_living",
+          "roomId": "room_synthetic_living",
+          "authCertificateFingerprintSha256": "8682f9c86bed75bce13410f4e079af026d453ae691dbb9db905ef688fc8aeb90",
+          "expiresAt": "2026-12-16T10:02:00Z",
+          "used": false,
+          "usedAt": null
+        },
+        "expect": {
+          "accepted": false,
+          "rejection": "recovery_cert_outside_renewal_endpoint",
+          "httpStatus": 401,
+          "errorCode": "unauthenticated"
+        },
+        "transcriptUtf8": "masach-tv-certificate-renewal-v1\nchallenge_synthetic_0003\nDABuTNscILvSWEMP-NvL0JHn0H3DaNoevLTNBPTcsy4\ntv_renewal\ndev_synthetic_living\nroom_synthetic_living\n8682f9c86bed75bce13410f4e079af026d453ae691dbb9db905ef688fc8aeb90\nb4c5d69982dd010d71f7b01dcb61af5702c22e064a15d56eb6cc0c121ed19824",
+        "transcriptBytesHex": "6d61736163682d74762d63657274696669636174652d72656e6577616c2d76310a6368616c6c656e67655f73796e7468657469635f303030330a44414275544e7363494c765357454d502d4e764c304a486e30483344614e6f65764c544e425054637379340a74765f72656e6577616c0a6465765f73796e7468657469635f6c6976696e670a726f6f6d5f73796e7468657469635f6c6976696e670a383638326639633836626564373562636531333431306634653037396166303236643435336165363931646262396462393035656636383866633861656239300a62346335643639393832646430313064373166376230316463623631616635373032633232653036346131356435366562366363306331323165643139383234",
+        "transcriptSha256": "d012b1dd2a396a598e9fbe14b5069de61e377b019407b921a5643553d3dd17fe"
+      },
+      {
+        "id": "renewal-recovery-cert-expired",
+        "description": "Recovery certificate past recoveryUntil is rejected.",
+        "fields": {
+          "challengeId": "challenge_synthetic_0003",
+          "nonce": "DABuTNscILvSWEMP-NvL0JHn0H3DaNoevLTNBPTcsy4",
+          "purpose": "tv_renewal",
+          "deviceId": "dev_synthetic_living",
+          "roomId": "room_synthetic_living",
+          "authCertificateFingerprintSha256": "8682f9c86bed75bce13410f4e079af026d453ae691dbb9db905ef688fc8aeb90",
+          "newPublicKeyThumbprintSha256": "b4c5d69982dd010d71f7b01dcb61af5702c22e064a15d56eb6cc0c121ed19824"
+        },
+        "clientPublicKey": "renewalNewKey",
+        "proof": {
+          "alg": "ES256",
+          "signature": "zYRaRctYtcT3ADYcIfqYLU8HhDhXgDfJOCmfAsFf_CuwqXLtpRE_lHSidzrU8wb0ScarwJKHMStpIk794RJBJQ"
+        },
+        "request": {
+          "endpoint": "/v1/tv/certificates/renew",
+          "authenticatedAt": "2026-12-16T10:00:02Z"
+        },
+        "mtls": {
+          "deviceId": "dev_synthetic_living",
+          "roomId": "room_synthetic_living",
+          "certificateFingerprintSha256": "8682f9c86bed75bce13410f4e079af026d453ae691dbb9db905ef688fc8aeb90",
+          "certStatus": "recovery",
+          "recoveryUntil": "2026-12-16T10:00:01Z",
+          "deviceRevoked": false
+        },
+        "challenge": {
+          "challengeId": "challenge_synthetic_0003",
+          "purpose": "tv_renewal",
+          "nonce": "DABuTNscILvSWEMP-NvL0JHn0H3DaNoevLTNBPTcsy4",
+          "deviceId": "dev_synthetic_living",
+          "roomId": "room_synthetic_living",
+          "authCertificateFingerprintSha256": "8682f9c86bed75bce13410f4e079af026d453ae691dbb9db905ef688fc8aeb90",
+          "expiresAt": "2026-12-16T10:02:00Z",
+          "used": false,
+          "usedAt": null
+        },
+        "expect": {
+          "accepted": false,
+          "rejection": "recovery_cert_expired",
+          "httpStatus": 401,
+          "errorCode": "session_expired"
+        },
+        "transcriptUtf8": "masach-tv-certificate-renewal-v1\nchallenge_synthetic_0003\nDABuTNscILvSWEMP-NvL0JHn0H3DaNoevLTNBPTcsy4\ntv_renewal\ndev_synthetic_living\nroom_synthetic_living\n8682f9c86bed75bce13410f4e079af026d453ae691dbb9db905ef688fc8aeb90\nb4c5d69982dd010d71f7b01dcb61af5702c22e064a15d56eb6cc0c121ed19824",
+        "transcriptBytesHex": "6d61736163682d74762d63657274696669636174652d72656e6577616c2d76310a6368616c6c656e67655f73796e7468657469635f303030330a44414275544e7363494c765357454d502d4e764c304a486e30483344614e6f65764c544e425054637379340a74765f72656e6577616c0a6465765f73796e7468657469635f6c6976696e670a726f6f6d5f73796e7468657469635f6c6976696e670a383638326639633836626564373562636531333431306634653037396166303236643435336165363931646262396462393035656636383866633861656239300a62346335643639393832646430313064373166376230316463623631616635373032633232653036346131356435366562366363306331323165643139383234",
+        "transcriptSha256": "d012b1dd2a396a598e9fbe14b5069de61e377b019407b921a5643553d3dd17fe"
+      },
+      {
+        "id": "renewal-revoked-device",
+        "description": "Revoked TV cannot renew; console re-pairing with a new deviceId is required.",
+        "fields": {
+          "challengeId": "challenge_synthetic_0003",
+          "nonce": "DABuTNscILvSWEMP-NvL0JHn0H3DaNoevLTNBPTcsy4",
+          "purpose": "tv_renewal",
+          "deviceId": "dev_synthetic_living",
+          "roomId": "room_synthetic_living",
+          "authCertificateFingerprintSha256": "8121a5aa7ec2b9450d7762aed169bf5d05354f0e938f036bcd5dff45e1f3db36",
+          "newPublicKeyThumbprintSha256": "b4c5d69982dd010d71f7b01dcb61af5702c22e064a15d56eb6cc0c121ed19824"
+        },
+        "clientPublicKey": "renewalNewKey",
+        "proof": {
+          "alg": "ES256",
+          "signature": "FXoUYlYVAyvDMGdhj7R-u4m-nCH2V_K-kBpBegwo_9mqwe8tCt3dBhL8mkQU9Ks_tyDztGZVZMslOUEbhrGm4Q"
+        },
+        "request": {
+          "endpoint": "/v1/tv/certificates/renew",
+          "authenticatedAt": "2026-12-16T10:00:02Z"
+        },
+        "mtls": {
+          "deviceId": "dev_synthetic_living",
+          "roomId": "room_synthetic_living",
+          "certificateFingerprintSha256": "8121a5aa7ec2b9450d7762aed169bf5d05354f0e938f036bcd5dff45e1f3db36",
+          "certStatus": "active",
+          "recoveryUntil": null,
+          "deviceRevoked": true
+        },
+        "challenge": {
+          "challengeId": "challenge_synthetic_0003",
+          "purpose": "tv_renewal",
+          "nonce": "DABuTNscILvSWEMP-NvL0JHn0H3DaNoevLTNBPTcsy4",
+          "deviceId": "dev_synthetic_living",
+          "roomId": "room_synthetic_living",
+          "authCertificateFingerprintSha256": "8121a5aa7ec2b9450d7762aed169bf5d05354f0e938f036bcd5dff45e1f3db36",
+          "expiresAt": "2026-12-16T10:02:00Z",
+          "used": false,
+          "usedAt": null
+        },
+        "expect": {
+          "accepted": false,
+          "rejection": "device_revoked",
+          "httpStatus": 403,
+          "errorCode": "forbidden"
+        },
+        "transcriptUtf8": "masach-tv-certificate-renewal-v1\nchallenge_synthetic_0003\nDABuTNscILvSWEMP-NvL0JHn0H3DaNoevLTNBPTcsy4\ntv_renewal\ndev_synthetic_living\nroom_synthetic_living\n8121a5aa7ec2b9450d7762aed169bf5d05354f0e938f036bcd5dff45e1f3db36\nb4c5d69982dd010d71f7b01dcb61af5702c22e064a15d56eb6cc0c121ed19824",
+        "transcriptBytesHex": "6d61736163682d74762d63657274696669636174652d72656e6577616c2d76310a6368616c6c656e67655f73796e7468657469635f303030330a44414275544e7363494c765357454d502d4e764c304a486e30483344614e6f65764c544e425054637379340a74765f72656e6577616c0a6465765f73796e7468657469635f6c6976696e670a726f6f6d5f73796e7468657469635f6c6976696e670a383132316135616137656332623934353064373736326165643136396266356430353335346630653933386630333662636435646666343565316633646233360a62346335643639393832646430313064373166376230316463623631616635373032633232653036346131356435366562366363306331323165643139383234",
+        "transcriptSha256": "8de60800f4b68723c398834e4c79b6b61b53e1f48d5308d86fc25c4e8b96039f"
+      }
+    ]
+  },
+  "rotationRecoveryCases": [
+    {
+      "id": "atomic-commit-success",
+      "events": [
+        "valid-proof-and-live-challenge",
+        "single-sqlite-transaction-commits",
+        "response-delivered-and-tv-persists-bundle"
+      ],
+      "expect": {
+        "activeCertificateFingerprint": "new",
+        "challengeConsumedOnce": true,
+        "oldCertificateRecoveryOnly": true,
+        "tvDeletesOldKeyAfterPersist": true,
+        "partialStateAllowed": false
+      },
+      "recoveryGraceSeconds": 300
+    },
+    {
+      "id": "response-lost-after-commit",
+      "events": [
+        "single-sqlite-transaction-commits",
+        "response-lost-before-tv-persist",
+        "tv-keeps-old-key-and-record",
+        "fresh-challenge-over-old-recovery-cert-within-grace",
+        "fresh-new-key-rotation-succeeds"
+      ],
+      "expect": {
+        "activeCertificateFingerprint": "new-after-recovery",
+        "challengeConsumedOnce": true,
+        "oldCertificateRecoveryOnly": true,
+        "replayOldChallengeRejected": true,
+        "tvDeletesOldKeyAfterRecoveryPersist": true,
+        "requiresConsoleRepairAfterGrace": true
+      },
+      "recoveryGraceSeconds": 300
+    },
+    {
+      "id": "database-commit-failure-rollback",
+      "events": [
+        "proof-verified",
+        "transaction-fails-before-commit",
+        "sqlite-rolls-back-challenge-and-device"
+      ],
+      "expect": {
+        "activeCertificateFingerprint": "old",
+        "challengeConsumedOnce": false,
+        "challengeRemainsUnusedUntilExpiry": true,
+        "newCertificateActive": false,
+        "oldCertificateRecoveryOnly": false,
+        "tvDiscardsPendingNewKey": true
+      }
+    },
+    {
+      "id": "tv-storage-failure-after-server-commit",
+      "events": [
+        "server-commits-rotation",
+        "tv-validation-or-storage-save-fails",
+        "tv-discards-new-key-and-keeps-old-record",
+        "fresh-challenge-over-old-recovery-cert-within-grace"
+      ],
+      "expect": {
+        "activeCertificateFingerprint": "new-after-recovery",
+        "challengeConsumedOnce": true,
+        "oldCertificateRecoveryOnly": true,
+        "tvDeletesOldKeyAfterRecoveryPersist": true,
+        "requiresConsoleRepairAfterGrace": true
+      },
+      "recoveryGraceSeconds": 300
+    },
+    {
+      "id": "concurrent-renewals-same-device-different-challenges",
+      "events": [
+        "two-valid-challenges-bound-to-same-device",
+        "two-renew-requests-race",
+        "one-transaction-commits-first",
+        "second-device-compare-and-swap-fails-and-rolls-back"
+      ],
+      "expect": {
+        "successfulResponses": 1,
+        "rejectedResponses": 1,
+        "activeCertificateFingerprint": "single-winner",
+        "challengeConsumedOnce": true,
+        "partialStateAllowed": false
+      }
+    },
+    {
+      "id": "replay-after-success",
+      "events": [
+        "rotation-committed",
+        "same-challenge-id-nonce-proof-replayed"
+      ],
+      "expect": {
+        "rejectedHttpStatus": 401,
+        "rejectedErrorCode": "pairing_failed",
+        "additionalRotation": false
+      }
+    },
+    {
+      "id": "recovery-grace-expired",
+      "events": [
+        "old-certificate-recovery-until-passed",
+        "old-certificate-used-for-renewal-or-wss"
+      ],
+      "expect": {
+        "accepted": false,
+        "requiresConsoleRepair": true,
+        "newDeviceIdRequired": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,205 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.masach.invalid/v1/schemas/command.schema.json",
+  "title": "Masach v1 closed remote commands and ordered idempotent results",
+  "$defs": {
+    "EmptyParams": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    },
+    "OpenAppParams": {
+      "type": "object",
+      "required": ["packageId"],
+      "properties": {
+        "packageId": {"$ref": "common.schema.json#/$defs/PackageName"}
+      },
+      "additionalProperties": false
+    },
+    "FieldTypeParams": {
+      "description": "Complete closed field-typing action for the currently focused non-secret Masach home field only; never a key event or global input.",
+      "type": "object",
+      "required": ["fieldToken", "focusId", "text"],
+      "properties": {
+        "fieldToken": {"$ref": "common.schema.json#/$defs/LocalFieldToken"},
+        "focusId": {"$ref": "common.schema.json#/$defs/OpaqueId"},
+        "text": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 32,
+          "pattern": "^[^\\u0000-\\u001F\\u007F]*$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "CommandRequest": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["protocolVersion", "requestId", "action", "params"],
+          "properties": {
+            "protocolVersion": {"$ref": "common.schema.json#/$defs/ProtocolVersion"},
+            "requestId": {"$ref": "common.schema.json#/$defs/RequestId"},
+            "action": {"type": "string", "enum": ["nav.left", "nav.right", "nav.up", "nav.down", "select", "back", "stopPlayback"]},
+            "params": {"$ref": "#/$defs/EmptyParams"}
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": ["protocolVersion", "requestId", "action", "params"],
+          "properties": {
+            "protocolVersion": {"$ref": "common.schema.json#/$defs/ProtocolVersion"},
+            "requestId": {"$ref": "common.schema.json#/$defs/RequestId"},
+            "action": {"const": "openApp"},
+            "params": {"$ref": "#/$defs/OpenAppParams"}
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": ["protocolVersion", "requestId", "action", "params"],
+          "properties": {
+            "protocolVersion": {"$ref": "common.schema.json#/$defs/ProtocolVersion"},
+            "requestId": {"$ref": "common.schema.json#/$defs/RequestId"},
+            "action": {"const": "openLink"},
+            "params": {"$ref": "link.schema.json#/$defs/OpenLinkParams"}
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": ["protocolVersion", "requestId", "action", "params"],
+          "properties": {
+            "protocolVersion": {"$ref": "common.schema.json#/$defs/ProtocolVersion"},
+            "requestId": {"$ref": "common.schema.json#/$defs/RequestId"},
+            "action": {"const": "field.type"},
+            "params": {"$ref": "#/$defs/FieldTypeParams"}
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "CommandReceiptResponse": {
+      "type": "object",
+      "required": ["protocolVersion", "deviceId", "requestId", "action", "status", "duplicate", "acceptedAt", "expiresAt"],
+      "properties": {
+        "protocolVersion": {"$ref": "common.schema.json#/$defs/ProtocolVersion"},
+        "deviceId": {"$ref": "common.schema.json#/$defs/OpaqueId"},
+        "requestId": {"$ref": "common.schema.json#/$defs/RequestId"},
+        "action": {"$ref": "common.schema.json#/$defs/CommandAction"},
+        "status": {"const": "accepted"},
+        "duplicate": {"type": "boolean"},
+        "acceptedAt": {"$ref": "common.schema.json#/$defs/Timestamp"},
+        "expiresAt": {"$ref": "common.schema.json#/$defs/Timestamp"}
+      },
+      "additionalProperties": true
+    },
+    "CommandResultDetail": {
+      "type": "object",
+      "required": ["outcome", "disposition", "handedOff"],
+      "properties": {
+        "outcome": {
+          "type": "string",
+          "enum": ["navigated", "selected", "back_pressed", "app_launched", "link_opened", "playback_stopped", "field_typed"]
+        },
+        "disposition": {
+          "oneOf": [
+            {"$ref": "link.schema.json#/$defs/LinkDisposition"},
+            {"type": "null"}
+          ]
+        },
+        "handedOff": {"type": "boolean"}
+      },
+      "additionalProperties": false
+    },
+    "CommandRejection": {
+      "type": "object",
+      "required": ["code", "retryable"],
+      "properties": {
+        "code": {
+          "type": "string",
+          "enum": [
+            "not_foreground",
+            "approval_modal_active",
+            "expired",
+            "stale_instance",
+            "out_of_order",
+            "action_not_supported",
+            "package_not_available",
+            "field_not_active",
+            "field_not_supported",
+            "link_invalid",
+            "link_forbidden_target",
+            "approval_rejected",
+            "approval_expired",
+            "handoff_not_controllable",
+            "control_paused",
+            "device_busy",
+            "invalid_params",
+            "duplicate_conflict"
+          ]
+        },
+        "retryable": {"type": "boolean"}
+      },
+      "additionalProperties": false
+    },
+    "CommandStatusResponse": {
+      "type": "object",
+      "required": [
+        "protocolVersion",
+        "deviceId",
+        "requestId",
+        "action",
+        "status",
+        "acceptedAt",
+        "expiresAt",
+        "completedAt",
+        "result",
+        "rejection"
+      ],
+      "properties": {
+        "protocolVersion": {"$ref": "common.schema.json#/$defs/ProtocolVersion"},
+        "deviceId": {"$ref": "common.schema.json#/$defs/OpaqueId"},
+        "requestId": {"$ref": "common.schema.json#/$defs/RequestId"},
+        "action": {"$ref": "common.schema.json#/$defs/CommandAction"},
+        "status": {
+          "type": "string",
+          "enum": ["pending", "applied", "rejected", "expired", "cancelled", "unknown"]
+        },
+        "acceptedAt": {"$ref": "common.schema.json#/$defs/Timestamp"},
+        "expiresAt": {"$ref": "common.schema.json#/$defs/Timestamp"},
+        "completedAt": {
+          "oneOf": [
+            {"$ref": "common.schema.json#/$defs/Timestamp"},
+            {"type": "null"}
+          ]
+        },
+        "result": {
+          "oneOf": [
+            {"$ref": "#/$defs/CommandResultDetail"},
+            {"type": "null"}
+          ]
+        },
+        "rejection": {
+          "oneOf": [
+            {"$ref": "#/$defs/CommandRejection"},
+            {"type": "null"}
+          ]
+        }
+      },
+      "additionalProperties": true
+    },
+    "CommandCancelReason": {
+      "type": "string",
+      "enum": [
+        "local_approval_modal",
+        "local_control_ended",
+        "control_paused",
+        "field_blurred",
+        "client_disconnected",
+        "server_shutdown"
+      ]
+    }
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.masach.invalid/v1/schemas/link.schema.json",
+  "title": "Masach v1 direct-link validation and nonpersistent relay",
+  "$defs": {
+    "LinkMode": {
+      "type": "string",
+      "enum": ["auto", "player", "browser"]
+    },
+    "LinkApprovalMode": {
+      "type": "string",
+      "enum": ["none", "tv_physical_per_item"]
+    },
+    "LinkDisposition": {
+      "type": "string",
+      "enum": ["service_app_handoff", "built_in_player_opening", "external_browser_handoff"]
+    },
+    "OpenLinkParams": {
+      "type": "object",
+      "required": ["url", "openMode"],
+      "properties": {
+        "url": {"$ref": "common.schema.json#/$defs/PublicHttpsUrl"},
+        "openMode": {"$ref": "#/$defs/LinkMode"}
+      },
+      "additionalProperties": false
+    },
+    "OpenLinkCommandParams": {
+      "type": "object",
+      "required": ["url", "openMode", "approvalMode"],
+      "properties": {
+        "url": {"$ref": "common.schema.json#/$defs/PublicHttpsUrl"},
+        "openMode": {"$ref": "#/$defs/LinkMode"},
+        "approvalMode": {"$ref": "#/$defs/LinkApprovalMode"}
+      },
+      "additionalProperties": false
+    }
+  }
+}

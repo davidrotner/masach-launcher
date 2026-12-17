@@ -1,0 +1,11 @@
+{
+  "error": {
+    "code": "invalid_request",
+    "message": "הקישור נדחה: https://media.example.com/private?synthetic=1",
+    "supportCode": "SUP-ERR001",
+    "retryable": false,
+    "details": {
+      "url": "https://media.example.com/private?synthetic=1"
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "grantId": "grant_synthetic_guest_001",
+  "deviceId": "dev_synthetic_living",
+  "room": {
+    "id": "room_synthetic_living",
+    "name": "סלון לדוגמה"
+  },
+  "role": "guest_share",
+  "permissions": [
+    "link.share",
+    "profile.write"
+  ],
+  "scope": {
+    "kind": "single_link_item",
+    "remainingItems": 1,
+    "requiresTvApprovalPerItem": true
+  },
+  "status": "active",
+  "createdAt": "2026-12-16T10:00:00Z",
+  "expiresAt": "2026-12-16T11:00:00Z",
+  "revokedAt": null
+}

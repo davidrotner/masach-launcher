@@ -1,0 +1,133 @@
+Masach launcher - bundled font notices
+======================================
+
+All four Noto font files bundled with Masach are licensed under the
+SIL Open Font License, Version 1.1. This file lists the exact copyright,
+trademark, identification and license notices embedded in those files.
+The complete verbatim SIL OFL 1.1 license text is in the accompanying
+file OFL-1.1.txt in this directory (packaged as assets/licenses/OFL-1.1.txt).
+
+License text sources (checked 2026-12-16)
+-----------------------------------------
+- Official SIL Open Font License 1.1 text:
+  https://openfontlicense.org/open-font-license-official-text/
+- Noto Sans Hebrew OFL.txt in Google Fonts:
+  https://github.com/google/fonts/blob/bea2a21c8393477e14e43290062f54554165d81d/ofl/notosanshebrew/OFL.txt
+  (https://github.com/google/fonts/blob/main/ofl/notosanshebrew/OFL.txt)
+- Noto Sans OFL.txt in Google Fonts:
+  https://github.com/google/fonts/blob/c92b209a838649c205a1565b5f28c1973e049659/ofl/notosans/OFL.txt
+  (https://github.com/google/fonts/blob/main/ofl/notosans/OFL.txt)
+The license body in both Google Fonts OFL.txt files is byte-identical and
+is copied verbatim into OFL-1.1.txt (SHA-256: f05e84c3000faf09cf8e445d35018b01fc0d6026953840e9398aeab501b86da2).
+The upstream OFL.txt headers carry a newer font-project copyright line
+("Copyright 2022 The Noto Project Authors"); the notices below preserve
+the exact copyright strings embedded in the bundled font versions.
+
+Bundled font files (4)
+----------------------
+
+File: app/src/main/res/font/noto_sans_hebrew_light.ttf
+Used by: app/src/main/java/io/github/davidrotner/masach/ui/Type.kt - HebrewFont, FontWeight.Light
+Size: 27556 bytes
+SHA-256: 73efb99d4476e4cfb632898015c55fce5352134bc77f05169016a8725f44aabd
+OS/2 fsType: 0x0000
+Embedded name-table notices and identification:
+  Copyright (name ID 0): Copyright 2019 Google Inc. All Rights Reserved.
+  Family (name ID 1): Noto Sans Hebrew Light
+  Subfamily (name ID 2): Regular
+  Unique ID (name ID 3): 3.000;GOOG;NotoSansHebrew-Light
+  Full name (name ID 4): Noto Sans Hebrew Light
+  Version (name ID 5): Version 3.000; ttfautohint (v1.8.3) -l 8 -r 50 -G 200 -x 14 -D hebr -f none -a qsq -X ""
+  PostScript name (name ID 6): NotoSansHebrew-Light
+  Trademark (name ID 7): Noto is a trademark of Google Inc.
+  Manufacturer (name ID 8): Google LLC
+  Designer (name ID 9): Ben Nathan
+  Description (name ID 10): Designed by Ben Nathan
+  Vendor URL (name ID 11): http://www.google.com/get/noto/
+  Designer URL (name ID 12): https://hafontia.com/
+  License notice (name ID 13): This Font Software is licensed under the SIL Open Font License, Version 1.1. This Font Software is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the SIL Open Font License for the specific language, permissions and limitations governing your use of this Font Software.
+  License URL (name ID 14): http://scripts.sil.org/OFL
+  Typographic family (name ID 16): Noto Sans Hebrew
+  Typographic subfamily (name ID 17): Light
+
+License: SIL Open Font License, Version 1.1 (see OFL-1.1.txt)
+
+
+File: app/src/main/res/font/noto_sans_hebrew_regular.ttf
+Used by: app/src/main/java/io/github/davidrotner/masach/ui/Type.kt - HebrewFont, FontWeight.Normal
+Size: 26892 bytes
+SHA-256: 436900d5ad77d33e4234247f3076eaecd25b92b9bea0519514f684140e3566a7
+OS/2 fsType: 0x0000
+Embedded name-table notices and identification:
+  Copyright (name ID 0): Copyright 2019 Google Inc. All Rights Reserved.
+  Family (name ID 1): Noto Sans Hebrew
+  Subfamily (name ID 2): Regular
+  Unique ID (name ID 3): 3.000;GOOG;NotoSansHebrew-Regular
+  Full name (name ID 4): Noto Sans Hebrew Regular
+  Version (name ID 5): Version 3.000; ttfautohint (v1.8.3) -l 8 -r 50 -G 200 -x 14 -D hebr -f none -a qsq -X ""
+  PostScript name (name ID 6): NotoSansHebrew-Regular
+  Trademark (name ID 7): Noto is a trademark of Google Inc.
+  Manufacturer (name ID 8): Google LLC
+  Designer (name ID 9): Ben Nathan
+  Description (name ID 10): Designed by Ben Nathan
+  Vendor URL (name ID 11): http://www.google.com/get/noto/
+  Designer URL (name ID 12): https://hafontia.com/
+  License notice (name ID 13): This Font Software is licensed under the SIL Open Font License, Version 1.1. This Font Software is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the SIL Open Font License for the specific language, permissions and limitations governing your use of this Font Software.
+  License URL (name ID 14): http://scripts.sil.org/OFL
+
+License: SIL Open Font License, Version 1.1 (see OFL-1.1.txt)
+
+
+File: app/src/main/res/font/noto_sans_hebrew_medium.ttf
+Used by: app/src/main/java/io/github/davidrotner/masach/ui/Type.kt - HebrewFont, FontWeight.Medium
+Size: 27016 bytes
+SHA-256: 146f27948badbfe3553ac7e8c829b4bf96bc47106ff174323d16720f2615b4e0
+OS/2 fsType: 0x0000
+Embedded name-table notices and identification:
+  Copyright (name ID 0): Copyright 2019 Google Inc. All Rights Reserved.
+  Family (name ID 1): Noto Sans Hebrew Med
+  Subfamily (name ID 2): Regular
+  Unique ID (name ID 3): 3.000;GOOG;NotoSansHebrew-Medium
+  Full name (name ID 4): Noto Sans Hebrew Medium
+  Version (name ID 5): Version 3.000; ttfautohint (v1.8.3) -l 8 -r 50 -G 200 -x 14 -D hebr -f none -a qsq -X ""
+  PostScript name (name ID 6): NotoSansHebrew-Medium
+  Trademark (name ID 7): Noto is a trademark of Google Inc.
+  Manufacturer (name ID 8): Google LLC
+  Designer (name ID 9): Ben Nathan
+  Description (name ID 10): Designed by Ben Nathan
+  Vendor URL (name ID 11): http://www.google.com/get/noto/
+  Designer URL (name ID 12): https://hafontia.com/
+  License notice (name ID 13): This Font Software is licensed under the SIL Open Font License, Version 1.1. This Font Software is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the SIL Open Font License for the specific language, permissions and limitations governing your use of this Font Software.
+  License URL (name ID 14): http://scripts.sil.org/OFL
+  Typographic family (name ID 16): Noto Sans Hebrew
+  Typographic subfamily (name ID 17): Medium
+
+License: SIL Open Font License, Version 1.1 (see OFL-1.1.txt)
+
+
+File: app/src/main/res/font/noto_sans_light.ttf
+Used by: app/src/main/java/io/github/davidrotner/masach/ui/Type.kt - ClockFont, FontWeight.Light
+Size: 500520 bytes
+SHA-256: cdba47164863da01cdff6368331cab9186d96678a475542d772666d9593d82ea
+OS/2 fsType: 0x0000
+Embedded name-table notices and identification:
+  Copyright (name ID 0): Copyright 2015 Google LLC. All Rights Reserved.
+  Family (name ID 1): Noto Sans Light
+  Subfamily (name ID 2): Regular
+  Unique ID (name ID 3): 2.004;GOOG;NotoSans-Light
+  Full name (name ID 4): Noto Sans Light
+  Version (name ID 5): Version 2.004; ttfautohint (v1.8.3) -l 8 -r 50 -G 200 -x 14 -D latn -f none -a qsq -X ""
+  PostScript name (name ID 6): NotoSans-Light
+  Trademark (name ID 7): Noto is a trademark of Google LLC.
+  Manufacturer (name ID 8): Monotype Imaging Inc.
+  Designer (name ID 9): Monotype Design Team
+  Description (name ID 10): Designed by Monotype design team.
+  Vendor URL (name ID 11): http://www.google.com/get/noto/
+  Designer URL (name ID 12): http://www.monotype.com/studio
+  License notice (name ID 13): This Font Software is licensed under the SIL Open Font License, Version 1.1. This Font Software is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the SIL Open Font License for the specific language, permissions and limitations governing your use of this Font Software.
+  License URL (name ID 14): http://scripts.sil.org/OFL
+  Typographic family (name ID 16): Noto Sans
+  Typographic subfamily (name ID 17): Light
+
+License: SIL Open Font License, Version 1.1 (see OFL-1.1.txt)
+

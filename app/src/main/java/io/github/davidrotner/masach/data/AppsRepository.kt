@@ -16,7 +16,7 @@ import io.github.davidrotner.masach.model.AppEntry
  */
 class AppsRepository(private val context: Context) {
 
-    fun load(limit: Int = DOCK_SLOTS): List<AppEntry> {
+    fun load(): List<AppEntry> {
         val pm = context.packageManager
         val self = context.packageName
         val chosen = LinkedHashMap<String, Pair<AppEntry, Boolean>>()
@@ -30,7 +30,7 @@ class AppsRepository(private val context: Context) {
             for (info in resolved) {
                 val activityInfo = info.activityInfo ?: continue
                 val pkg = activityInfo.packageName ?: continue
-                if (pkg == self) continue
+                if (pkg == self || pkg == "com.google.android.tvlauncher") continue
 
                 val leanback = category == CATEGORY_LEANBACK
                 val previous = chosen[pkg]
@@ -49,15 +49,22 @@ class AppsRepository(private val context: Context) {
             }
         }
 
-        return chosen.values
+        val settings = Intent(android.provider.Settings.ACTION_SETTINGS).resolveActivity(pm)
+        val result = chosen.values
             .map { it.first }
             .sortedWith(compareBy({ rank(it.packageName) }, { it.label }))
-            .take(limit)
+            .toMutableList()
+        if (settings != null) {
+            result.removeAll { it.packageName == settings.packageName }
+            result.add(minOf(5, result.size), AppEntry(settings.packageName, settings.className,
+                "הגדרות", "gear", systemSettings = true))
+        }
+        return result
     }
 
     /** Returns true when an activity was actually started. */
     fun launch(app: AppEntry): Boolean {
-        val explicit = Intent()
+        val explicit = Intent(if (app.systemSettings) android.provider.Settings.ACTION_SETTINGS else Intent.ACTION_MAIN)
             .setComponent(ComponentName(app.packageName, app.activityName))
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         if (runCatching { context.startActivity(explicit) }.isSuccess) return true
@@ -77,7 +84,6 @@ class AppsRepository(private val context: Context) {
             ?: "generic"
 
     companion object {
-        const val DOCK_SLOTS = 8
 
         private const val CATEGORY_LEANBACK = "android.intent.category.LEANBACK_LAUNCHER"
         private val CATEGORIES = listOf(Intent.CATEGORY_LAUNCHER, CATEGORY_LEANBACK)

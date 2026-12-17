@@ -1,0 +1,2935 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Masach Remote API v1",
+    "version": "1.0.0",
+    "summary": "Versioned local-home API contract for SPEC 2.0/2.1 and 2.2 JPEG/PNG + verified MP4 transfers (protocol 1.0). Transfers are enabled only in 2.2 and some paths require client-certificate authentication.",
+    "description": "Contracts only; no hub/remote/app implementation, deployment, network service or real identifiers. Transport: HTTPS/WSS only with valid certificate for owner-controlled host, home LAN IPv4/IPv6 plus identity (never IP alone), no HTTP/CORS/third-party scripts/shared caches. Browser writes require exact Host, Origin and session-bound X-Masach-CSRF header; cookie __Host-masach_session Secure; HttpOnly; SameSite=Strict; Path=/ with 30 min idle / 12 h absolute expiry and fresh local re-approval. Private content Cache-Control: no-store. Logs/audit never include keys, pairing codes, session/CSRF tokens, link URLs, app names, nicknames, images or text; 7-day local audit records only occurredAt/actionId/actionType/result. Never log link in errors. README.md is the integration guide. 2.2 transfers accept verified JPEG/PNG and verified MP4/H.264/AAC (up to 1080p30 SDR, <=500 MiB) gated by explicit receiver capability; video supports single-range mTLS content GET 200/206/416 and is cleaned up on cancel/stop/disconnect/expiry/revocation. 2.1 adds optional localHome field typing (field.type owner-only capability-gated complete field value, no key injection/global input) and fresh-physical-approval Home-only still screenshots (bounded in-memory single-session delivery; no server copy/log/cache); all additions are optional for 2.0 compatibility.",
+    "contact": {
+      "name": "Masach contracts (synthetic examples only)"
+    }
+  },
+  "jsonSchemaDialect": "https://json-schema.org/draft/2020-12/schema",
+  "servers": [
+    {
+      "url": "https://{host}",
+      "description": "Owner-controlled HTTPS origin (example host is synthetic). HTTP never allowed; certificate warnings never bypassed.",
+      "variables": {
+        "host": {
+          "default": "hub.example.com",
+          "description": "Configured owner-controlled hostname; not a real deployment value."
+        }
+      }
+    }
+  ],
+  "tags": [
+    {
+      "name": "Pairing",
+      "description": "T3 bootstrap, proof of possession, console invitation, TV physical approval, certificate renewal"
+    },
+    {
+      "name": "Session",
+      "description": "T4 __Host- cookie sessions and CSRF"
+    },
+    {
+      "name": "Devices",
+      "description": "Authorized room snapshots and truthful availability"
+    },
+    {
+      "name": "Commands",
+      "description": "C1-C3 closed ordered idempotent commands"
+    },
+    {
+      "name": "Profile",
+      "description": "Owner edit and ETag/If-Match 412 flow; family visible-only projection"
+    },
+    {
+      "name": "Grants",
+      "description": "Room grants, roles, permissions and revocation"
+    },
+    {
+      "name": "Updates",
+      "description": "Owner-only per-room update commands/state; TV-only install approval"
+    },
+    {
+      "name": "TV",
+      "description": "Outbound mTLS WSS and pairing/certificate endpoints"
+    },
+    {
+      "name": "Console",
+      "description": "Local console-only admin channel; never exposed on network listener"
+    },
+    {
+      "name": "Transfers (2.2 JPEG/PNG + verified MP4)",
+      "description": "2.2 temporary transfer API for verified JPEG/PNG and MP4/H.264/AAC; not exposed in 2.0. HEIC and other media fail closed; video requires explicit receiver video capability."
+    },
+    {
+      "name": "Apps",
+      "description": "Transient live TV visible-app catalog projection; owner/family read, guest denied; openApp uses only current live visible catalog"
+    },
+    {
+      "name": "Local control",
+      "description": "2.1 owner-only capability-gated local Home field typing and approved Home-only still screenshots"
+    }
+  ],
+  "security": [
+    {
+      "cookieAuth": []
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "cookieAuth": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "__Host-masach_session",
+        "description": "Opaque random session cookie: Secure, HttpOnly, SameSite=Strict, Path=/, no Domain, no Max-Age. 30 min idle / 12 h absolute. Renewal requires fresh local TV physical approval; no refresh token."
+      },
+      "tvMtls": {
+        "type": "mutualTLS",
+        "description": "Client certificate issued at console-approved enrollment; outbound TV connections and TV-only endpoints. Revoked certificate/grant rejected and active WSS closed."
+      },
+      "consoleSession": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-Masach-Console-Session",
+        "description": "Local-console-only session issued by local console UI. These endpoints MUST NOT be mounted on a network listener."
+      }
+    },
+    "parameters": {
+      "DeviceId": {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "$ref": "schemas/common.schema.json#/$defs/OpaqueId"
+        }
+      },
+      "DevicePathId": {
+        "name": "deviceId",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "$ref": "schemas/common.schema.json#/$defs/OpaqueId"
+        }
+      },
+      "GrantId": {
+        "name": "grantId",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "$ref": "schemas/common.schema.json#/$defs/OpaqueId"
+        }
+      },
+      "RequestId": {
+        "name": "requestId",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "$ref": "schemas/common.schema.json#/$defs/RequestId"
+        }
+      },
+      "ClaimId": {
+        "name": "claimId",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "$ref": "schemas/common.schema.json#/$defs/OpaqueId"
+        }
+      },
+      "PairingSessionId": {
+        "name": "pairingSessionId",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "$ref": "schemas/common.schema.json#/$defs/OpaqueId"
+        }
+      },
+      "TransferId": {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "$ref": "schemas/common.schema.json#/$defs/OpaqueId"
+        }
+      },
+      "Csrf": {
+        "name": "X-Masach-CSRF",
+        "in": "header",
+        "required": true,
+        "description": "Session-bound CSRF token from GET /v1/session. Never stored in localStorage.",
+        "schema": {
+          "$ref": "schemas/common.schema.json#/$defs/Base64Url"
+        }
+      },
+      "CsrfConditional": {
+        "name": "X-Masach-CSRF",
+        "in": "header",
+        "required": false,
+        "description": "Required when authenticated by browser cookie; not used by mTLS TV or local console transports.",
+        "schema": {
+          "$ref": "schemas/common.schema.json#/$defs/Base64Url"
+        }
+      },
+      "Origin": {
+        "name": "Origin",
+        "in": "header",
+        "required": true,
+        "description": "Must exactly equal the configured HTTPS origin. No CORS.",
+        "schema": {
+          "type": "string",
+          "pattern": "^https://"
+        }
+      },
+      "OriginConditional": {
+        "name": "Origin",
+        "in": "header",
+        "required": false,
+        "description": "Required and exact for browser-cookie changes; if present must match configured origin.",
+        "schema": {
+          "type": "string",
+          "pattern": "^https://"
+        }
+      },
+      "IfMatch": {
+        "name": "If-Match",
+        "in": "header",
+        "required": true,
+        "description": "Single strong owner ETag \"masach-profile-v1:<revision>:owner\"; wildcard and weak tags rejected.",
+        "schema": {
+          "type": "string",
+          "pattern": "^\"masach-profile-v1:[0-9]+:owner\"$"
+        }
+      }
+    },
+    "responses": {
+      "BadRequest": {
+        "description": "Invalid request (400)",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "schemas/error.schema.json#/$defs/ErrorResponse"
+            }
+          }
+        },
+        "headers": {
+          "Cache-Control": {
+            "description": "Private content must not be cached.",
+            "schema": {
+              "const": "no-store"
+            }
+          }
+        }
+      },
+      "Unauthorized": {
+        "description": "Unauthenticated, session expired or pairing rejected (401)",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "schemas/error.schema.json#/$defs/ErrorResponse"
+            }
+          }
+        },
+        "headers": {
+          "Cache-Control": {
+            "description": "Private content must not be cached.",
+            "schema": {
+              "const": "no-store"
+            }
+          }
+        }
+      },
+      "Forbidden": {
+        "description": "Authenticated but not allowed, or Host/Origin/CSRF rejected (403)",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "schemas/error.schema.json#/$defs/ErrorResponse"
+            }
+          }
+        },
+        "headers": {
+          "Cache-Control": {
+            "description": "Private content must not be cached.",
+            "schema": {
+              "const": "no-store"
+            }
+          }
+        }
+      },
+      "NotFound": {
+        "description": "Not found or not visible to this principal; foreign room existence is never revealed (404)",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "schemas/error.schema.json#/$defs/ErrorResponse"
+            }
+          }
+        },
+        "headers": {
+          "Cache-Control": {
+            "description": "Private content must not be cached.",
+            "schema": {
+              "const": "no-store"
+            }
+          }
+        }
+      },
+      "Conflict": {
+        "description": "State conflict, paused control, local approval modal, duplicate requestId with different payload, or update busy (409)",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "schemas/error.schema.json#/$defs/ErrorResponse"
+            }
+          }
+        },
+        "headers": {
+          "Cache-Control": {
+            "description": "Private content must not be cached.",
+            "schema": {
+              "const": "no-store"
+            }
+          }
+        }
+      },
+      "PreconditionRequired": {
+        "description": "If-Match required for profile write (428)",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "schemas/error.schema.json#/$defs/ErrorResponse"
+            }
+          }
+        },
+        "headers": {
+          "Cache-Control": {
+            "description": "Private content must not be cached.",
+            "schema": {
+              "const": "no-store"
+            }
+          }
+        }
+      },
+      "PayloadTooLarge": {
+        "description": "Payload or transfer size/quota exceeded (413)",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "schemas/error.schema.json#/$defs/ErrorResponse"
+            }
+          }
+        },
+        "headers": {
+          "Cache-Control": {
+            "description": "Private content must not be cached.",
+            "schema": {
+              "const": "no-store"
+            }
+          }
+        }
+      },
+      "UnsupportedMediaType": {
+        "description": "Media type not supported (415)",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "schemas/error.schema.json#/$defs/ErrorResponse"
+            }
+          }
+        },
+        "headers": {
+          "Cache-Control": {
+            "description": "Private content must not be cached.",
+            "schema": {
+              "const": "no-store"
+            }
+          }
+        }
+      },
+      "RateLimited": {
+        "description": "Too many attempts or requests (429). Retry-After header is required.",
+        "headers": {
+          "Retry-After": {
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 3600
+            }
+          },
+          "Cache-Control": {
+            "description": "Private content must not be cached.",
+            "schema": {
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "schemas/error.schema.json#/$defs/ErrorResponse"
+            }
+          }
+        }
+      },
+      "ServiceUnavailable": {
+        "description": "Device unavailable, no live WSS connection, or TV did not ack before disconnect (503/unknown status semantics)",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "schemas/error.schema.json#/$defs/ErrorResponse"
+            }
+          }
+        },
+        "headers": {
+          "Cache-Control": {
+            "description": "Private content must not be cached.",
+            "schema": {
+              "const": "no-store"
+            }
+          }
+        }
+      },
+      "InternalError": {
+        "description": "Internal error; never include link, code, key, nickname or app name (500)",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "schemas/error.schema.json#/$defs/ErrorResponse"
+            }
+          }
+        },
+        "headers": {
+          "Cache-Control": {
+            "description": "Private content must not be cached.",
+            "schema": {
+              "const": "no-store"
+            }
+          }
+        }
+      },
+      "PreconditionFailed": {
+        "description": "Profile revision conflict (412); refresh and reapply only intended fields.",
+        "headers": {
+          "Cache-Control": {
+            "description": "Private content must not be cached.",
+            "schema": {
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "schemas/error.schema.json#/$defs/ProfileConflictErrorResponse"
+            }
+          }
+        }
+      }
+    }
+  },
+  "paths": {
+    "/v1/pairings/challenges": {
+      "post": {
+        "tags": [
+          "Pairing"
+        ],
+        "summary": "Create single-use pairing proof challenge",
+        "description": "Unauthenticated but rate-limited ENROLLMENT challenge only (tv_claim or browser_claim), never renewal. Single-use short-lived challenge; client proves possession of an EC P-256 key. tv_renewal MUST be rejected here and requested only over mTLS at /v1/tv/certificates/renewal-challenges. Never log codes, proofs or keys.",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "description": "JSON body",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "schemas/pairing.schema.json#/$defs/PairingChallengeRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Challenge issued",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "schemas/pairing.schema.json#/$defs/PairingChallengeResponse"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "description": "Private content must not be cached.",
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          }
+        }
+      }
+    },
+    "/v1/pairings/claim": {
+      "post": {
+        "tags": [
+          "Pairing"
+        ],
+        "summary": "Claim a TV invitation or browser pairing code",
+        "description": "Code valid, unexpired, <=5 cumulative attempts; returns pending only, never grant/certificate before approval. Proof transcript: UTF-8 lines: 'masach-pairing-claim-v1', challengeId, nonce, purpose, code; ES256. Code consumed atomically at most once. When a valid existing __Host-masach_session cookie is presented, the claim is continuity-bound to that session and may later merge the new room grant only into the same active session. No real secrets in logs/errors.",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "description": "JSON body",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "schemas/pairing.schema.json#/$defs/PairingClaimRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Pending only; compare verification number. Not yet paired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "schemas/pairing.schema.json#/$defs/PairingClaimPendingResponse"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "description": "Private content must not be cached.",
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          }
+        }
+      }
+    },
+    "/v1/pairings/claims/{claimId}/status": {
+      "post": {
+        "tags": [
+          "Pairing"
+        ],
+        "summary": "Poll pending pairing claim; approval delivered once",
+        "description": "pollSecret travels in body never URL/log. Approved browser response sets __Host-masach_session cookie. For a continuity-bound second room, delivery requires the same active session cookie, adds the grant to that session, rotates the session token and CSRF token, and invalidates the old cookie; missing/different/unauthenticated sessions fail closed and never merge grants. An unauthenticated pairing claim always creates a separate session and cannot merge into an existing session. Approved TV returns client cert chain for enrolled Keystore public key. Replay returns consumed.",
+        "security": [],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ClaimId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "JSON body",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "schemas/pairing.schema.json#/$defs/PairingClaimStatusRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Current claim status",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "schemas/pairing.schema.json#/$defs/PairingClaimStatusResponse"
+                }
+              }
+            },
+            "headers": {
+              "Set-Cookie": {
+                "description": "Approved browser claim only: __Host-masach_session=<opaque>; Secure; HttpOnly; SameSite=Strict; Path=/. No Domain or Max-Age.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Cache-Control": {
+                "description": "Private content must not be cached.",
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          }
+        }
+      }
+    },
+    "/v1/session": {
+      "get": {
+        "tags": [
+          "Session"
+        ],
+        "summary": "Current browser session, CSRF token and grants",
+        "description": "Valid __Host-masach_session cookie plus Host/Origin policy. CSRF token stays in memory. Session may hold multiple room grants (one active grant per room/device), each with its own role and grantId; adding a room via authenticated continuity rotates the session cookie and CSRF, invalidating the previous cookie. 30 min idle / 12 h absolute; renewal requires fresh local TV physical approval, no refresh token; never localStorage.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OriginConditional"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current session",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "schemas/session.schema.json#/$defs/SessionResponse"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "description": "Private content must not be cached.",
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Session"
+        ],
+        "summary": "Log out current browser session",
+        "description": "Valid __Host-masach_session cookie plus exact Host and Origin and session-bound X-Masach-CSRF. Deletes only the presented session server-side (including all of that session's room grant bindings and receipt capabilities) and expires the cookie with Set-Cookie __Host-masach_session=; Secure; HttpOnly; SameSite=Strict; Path=/; Max-Age=0. Does not revoke grants, devices, rooms or any other browser session; grant revocation remains DELETE /v1/devices/{id}/grants/{grantId}. Never stores or echoes tokens and returns Cache-Control: no-store.",
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Origin"
+          },
+          {
+            "$ref": "#/components/parameters/Csrf"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current session ended and cookie expired; other sessions and grants unchanged",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "schemas/session.schema.json#/$defs/SessionLogoutResponse"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "description": "Private content must not be cached.",
+                "schema": {
+                  "const": "no-store"
+                }
+              },
+              "Set-Cookie": {
+                "description": "Expires only the current session cookie: __Host-masach_session=; Secure; HttpOnly; SameSite=Strict; Path=/; Max-Age=0. No Domain, Max-Age longer than 0, or new session value.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        }
+      }
+    },
+    "/v1/devices": {
+      "get": {
+        "tags": [
+          "Devices"
+        ],
+        "summary": "List only rooms this principal is authorized for",
+        "description": "Guest share has no device.read. Foreign rooms absent. Availability from heartbeat/lastSeen; no report is 'לא זמין', never sleep inference. Family gets visible-apps projection only.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OriginConditional"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Authorized devices",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "schemas/device.schema.json#/$defs/DeviceListResponse"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "description": "Private content must not be cached.",
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        }
+      }
+    },
+    "/v1/devices/{id}": {
+      "get": {
+        "tags": [
+          "Devices"
+        ],
+        "summary": "Fresh snapshot for state resync",
+        "description": "Used after unknown command status or reconnect; never executes. Unknown/foreign id generic 404.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/DeviceId"
+          },
+          {
+            "$ref": "#/components/parameters/OriginConditional"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current device snapshot",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "schemas/device.schema.json#/$defs/DeviceResponse"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "description": "Private content must not be cached.",
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      }
+    },
+    "/v1/devices/{id}/commands": {
+      "post": {
+        "tags": [
+          "Commands"
+        ],
+        "summary": "Submit one closed remote command (202 receipt only)",
+        "description": "Closed actions nav.left/right/up/down, select, back, openApp, openLink, stopPlayback. Hub assigns targetInstanceId, strictly increasing sequence, expiresAt (2s click, 10s openLink start claim from UTC wall clock; monotonic clock tracks expiry), and top-level authenticated role + grantId from the server session grant (never from client params; both command and update.command require them). requestId idempotent 10 min: same payload returns duplicate receipt; different payload 409. No live connection 503. openLink permission link.share separate from family remote; owner approvalMode none, guest tv_physical_per_item. openApp validates only the current live TV visible-app catalog projection (GET /v1/devices/{id}/apps) for this room: unknown/empty catalog or any package not currently visible launchable returns 409 conflict, including previously profile-listed or hidden packages; no profile fallback and no profile mutation. Never log/echo link URLs/package names in errors. Commands are authorized per room using that room's grant/role; an owner grant in one room never authorizes a family/guest room grant or cross-room revocation. 2.1 field.type is an additional closed action, owner-only with remote.control, capability-gated by localFieldTyping/supportedActions, and accepted only while the device reports foreground home with an active non-secret Masach field focusId (nickname) matching params; complete replacement text only, never key events or global input. Pending field.type commands are cancelled immediately on field blur/focus change/foreground change/modal/disconnect/grant revoke; the hub clears typed text params after terminal states and never logs them.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/DeviceId"
+          },
+          {
+            "$ref": "#/components/parameters/Origin"
+          },
+          {
+            "$ref": "#/components/parameters/Csrf"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "JSON body",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "schemas/command.schema.json#/$defs/CommandRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted for delivery only, not executed; poll status.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "schemas/command.schema.json#/$defs/CommandReceiptResponse"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "description": "Private content must not be cached.",
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        }
+      }
+    },
+    "/v1/devices/{id}/commands/{requestId}": {
+      "get": {
+        "tags": [
+          "Commands"
+        ],
+        "summary": "Read terminal or pending command status (never executes)",
+        "description": "States pending/applied/rejected/expired/cancelled/unknown. unknown terminal after disconnect before ack ('לא התקבל אישור'): refresh state, no auto retry. Duplicates from 10 min memory. Result never claims 'playing'; only built-in firstFrame state event can. A single-use guest_share grant may read only its own openLink request status while active and, after applied consumption revokes the grant/session, only that own terminal link receipt through a bounded short-lived read capability (no continued control, no other command/device/resource access, no URL echoed). field.type results use outcome field_typed and never echo typed text.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/DeviceId"
+          },
+          {
+            "$ref": "#/components/parameters/RequestId"
+          },
+          {
+            "$ref": "#/components/parameters/OriginConditional"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Command status",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "schemas/command.schema.json#/$defs/CommandStatusResponse"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "description": "Private content must not be cached.",
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      }
+    },
+    "/v1/devices/{id}/profile": {
+      "get": {
+        "tags": [
+          "Profile"
+        ],
+        "summary": "Read profile with strong ETag",
+        "description": "Owner full ProfileDocument; family_remote ProfileFamilyView retained for v1 compatibility (visibleApps only, hidden package IDs never disclosed); guest forbidden. ETag \"masach-profile-v1:<revision>:<owner|family>\". no-store. Profile is not the live visible-app catalog: phone clients read GET /v1/devices/{id}/apps for live apps and must not fall back to profile order/hidden/visibleApps; app.catalog WSS ingestion never mutates this profile. 2.1 adds owner-only profile editor/reorder via PUT and owner-only copy preview/commit endpoints.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/DeviceId"
+          },
+          {
+            "$ref": "#/components/parameters/OriginConditional"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Profile representation for role projection",
+            "headers": {
+              "ETag": {
+                "required": true,
+                "description": "Strong ETag for this representation.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^\"masach-profile-v1:[0-9]+:(owner|family)\"$"
+                }
+              },
+              "Cache-Control": {
+                "description": "Private content must not be cached.",
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "schemas/profile.schema.json#/$defs/ProfileDocument"
+                    },
+                    {
+                      "$ref": "schemas/profile.schema.json#/$defs/ProfileFamilyView"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Profile"
+        ],
+        "summary": "Write profile only with matching If-Match; TV rechecks",
+        "description": "Owner only. Requires exact single strong owner ETag If-Match, Origin, CSRF. Hub checks the authoritative revision/ETag, then sends typed WSS profile.commit and waits for profile.result from the TV; the TV rechecks expectedRevision/expectedEtag, local reorder lock and approval modal atomically before applying. No success is returned and SQLite is not mutated without applied TV acknowledgement; timeout/disconnect/unknown/rejection is a truthful 503 or 409/412 failure. Before sending, the exact bounded pending operation is persisted (device/room/op/grant, expected revision/etag, exact profile content digest, TTL 10 min, one per device, no secrets). After authenticated reconnect the hub waits for TV state and never infers success from state.profileRevision; it replays the exact same requestId/revision/content only when TV revision is ahead, and persists only on explicit applied profile.result with duplicate:true matching pending identity, active grants and current hub revision. Newer local edits, divergence, rejection, expiry and grant/device revocation fail closed with no stale overwrite and no blind resend of changed edits. Missing If-Match 428; stale 412 with conflictPaths; TV local reorder lock 409 profile_locked; no silent overwrite; 503 if TV unavailable. 2.0 clients remain compatible for all non-write flows (new capability is optional).",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/DeviceId"
+          },
+          {
+            "$ref": "#/components/parameters/Origin"
+          },
+          {
+            "$ref": "#/components/parameters/Csrf"
+          },
+          {
+            "$ref": "#/components/parameters/IfMatch"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "JSON body",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "schemas/profile.schema.json#/$defs/ProfileWriteRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Profile applied on TV",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "schemas/profile.schema.json#/$defs/ProfileWriteResult"
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "required": true,
+                "description": "Strong ETag for this representation.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^\"masach-profile-v1:[0-9]+:owner\"$"
+                }
+              },
+              "Cache-Control": {
+                "description": "Private content must not be cached.",
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "412": {
+            "$ref": "#/components/responses/PreconditionFailed"
+          },
+          "428": {
+            "$ref": "#/components/responses/PreconditionRequired"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        }
+      }
+    },
+    "/v1/devices/{id}/profile/copy-preview": {
+      "post": {
+        "tags": [
+          "Profile"
+        ],
+        "summary": "Preview owner-only copy between two authorized rooms (2.1)",
+        "description": "Owner-only preview of copying selected profile fields from sourceDeviceId into target room {id}. Requires an active room_owner grant with profile.read on source and room_owner with profile.read/profile.write on target; family/guest are 403 and foreign/unknown rooms get identical generic 404 without existence disclosure. Copies only package IDs shared with the target (shared packages); source packages missing from the target are listed in missingFromTargetPackageIds for an explicit missing-app preview and are never copied; target-only packages stay at the end in their previous relative order and their hidden state is preserved. Fields are selected explicitly; roomName, nickname and wallpaperId are excluded unless explicitly selected. secrets, keys, sessions, grants, history, pairing data and usage are never part of copy data. The preview never mutates state and is not logged with content. Commit requires confirmed=true plus exact acknowledgedMissingPackageIds from this preview, target If-Match and sourceEtag, then TV atomic profile.commit/profile.result acknowledgement.",
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/DeviceId"
+          },
+          {
+            "$ref": "#/components/parameters/Origin"
+          },
+          {
+            "$ref": "#/components/parameters/Csrf"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "JSON body",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "schemas/profile.schema.json#/$defs/ProfileCopyPreviewRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Copy preview with explicit required confirmation, shared/missing/preserved packages and target proposal",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "schemas/profile.schema.json#/$defs/ProfileCopyPreviewResponse"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "description": "Private content must not be cached.",
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          }
+        }
+      }
+    },
+    "/v1/devices/{id}/profile/copy": {
+      "post": {
+        "tags": [
+          "Profile"
+        ],
+        "summary": "Commit owner-only profile copy after explicit confirmation and TV atomic ack (2.1)",
+        "description": "Owner-only copy into target room {id}. Requires room_owner profile.read on sourceDeviceId and room_owner profile.read/profile.write on target; family/guest are 403 and foreign/unknown rooms are generic 404. Requires exact single strong owner target If-Match (missing 428, invalid 400), sourceEtag body equal to current source profile, confirmed=true, and acknowledgedMissingPackageIds exactly matching the current missingFromTargetPackageIds preview. Stale target or source ETag returns 412 profile_conflict with conflictSide target|source and conflictPaths; refresh and re-preview is required, no silent overwrite. Hub sends typed WSS profile.commit and mutates SQLite/returns 200 only after applied profile.result acknowledgement from the live TV; rejection/timeout/disconnect returns 409/503 with no success and no mutation. Copy transfers only selected profile fields among shared package IDs, preserves target-only packages at end in previous relative order and hidden state, excludes personal room name/greeting/wallpaper by default per SPEC P4 (explicit selection only; private image bytes/secrets/keys never), and never includes secrets, keys, sessions, grants, history, pairing or usage data. Import never installs apps. Pending copy recovery is bound to target/source grants, exact target operation and content; after reconnect only an explicit duplicate applied result for the same requestId/revision/content persists; divergence or revocation fails closed. Response ProfileCopyResult ETag/revision is authoritative after TV ack.",
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/DeviceId"
+          },
+          {
+            "$ref": "#/components/parameters/Origin"
+          },
+          {
+            "$ref": "#/components/parameters/Csrf"
+          },
+          {
+            "$ref": "#/components/parameters/IfMatch"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "JSON body",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "schemas/profile.schema.json#/$defs/ProfileCopyCommitRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Copy applied on TV and persisted with authoritative revision/ETag",
+            "headers": {
+              "ETag": {
+                "required": true,
+                "description": "Strong owner ETag for the applied target profile.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^\"masach-profile-v1:[0-9]+:owner\"$"
+                }
+              },
+              "Cache-Control": {
+                "description": "Private content must not be cached.",
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "schemas/profile.schema.json#/$defs/ProfileCopyResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "412": {
+            "description": "Profile source or target changed; refresh preview and compare again",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "schemas/error.schema.json#/$defs/ProfileConflictErrorResponse"
+                    },
+                    {
+                      "$ref": "schemas/error.schema.json#/$defs/ErrorResponse"
+                    }
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "description": "Private content must not be cached.",
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "428": {
+            "$ref": "#/components/responses/PreconditionRequired"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        }
+      }
+    },
+    "/v1/devices/{id}/grants": {
+      "get": {
+        "tags": [
+          "Grants"
+        ],
+        "summary": "List grants for one room (owner only)",
+        "description": "Room owner or TV mTLS for own device. Never includes private keys, pairing codes or session secrets. Role-fixed permissions.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/DeviceId"
+          },
+          {
+            "$ref": "#/components/parameters/OriginConditional"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Grants",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "schemas/grant.schema.json#/$defs/GrantsListResponse"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "description": "Private content must not be cached.",
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "tvMtls": []
+          }
+        ]
+      }
+    },
+    "/v1/devices/{id}/grants/{grantId}": {
+      "delete": {
+        "tags": [
+          "Grants"
+        ],
+        "summary": "Revoke a browser grant immediately and idempotently",
+        "description": "Owner browser, owning TV mTLS or local console. Repeated DELETE returns identical stored body including revokedAt. Ends sessions/streams tied to this grant, strips temp files, stops new commands; jointly-held session rows with other room grants stay active for the preserved grants. Foreign room/grant generic 404.",
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "tvMtls": []
+          },
+          {
+            "consoleSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/DeviceId"
+          },
+          {
+            "$ref": "#/components/parameters/GrantId"
+          },
+          {
+            "$ref": "#/components/parameters/OriginConditional"
+          },
+          {
+            "$ref": "#/components/parameters/CsrfConditional"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Revoked (same body on retry)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "schemas/grant.schema.json#/$defs/GrantRevocationResponse"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "description": "Private content must not be cached.",
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        }
+      }
+    },
+    "/v1/devices/{id}/updates": {
+      "get": {
+        "tags": [
+          "Updates"
+        ],
+        "summary": "Owner-only per-room update state",
+        "description": "Owner only. Last authenticated TV report with availability/lastSeen/stale. Verified only after TV reports new version code after install/restart; disconnect leaves unverified/stale. Install approval TV physical remote only; no remote install action.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/DeviceId"
+          },
+          {
+            "$ref": "#/components/parameters/OriginConditional"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Update state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "schemas/update.schema.json#/$defs/UpdateStateResponse"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "description": "Private content must not be cached.",
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      }
+    },
+    "/v1/devices/{id}/updates/commands": {
+      "post": {
+        "tags": [
+          "Updates"
+        ],
+        "summary": "Owner-only update check / mode / download request",
+        "description": "Closed actions check, setMode, requestDownload. No install approval action; TV physical remote only. requestId idempotency. 202 is receipt only; observe GET updates state for truthful outcome. Family/guest forbidden.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/DeviceId"
+          },
+          {
+            "$ref": "#/components/parameters/Origin"
+          },
+          {
+            "$ref": "#/components/parameters/Csrf"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "JSON body",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "schemas/update.schema.json#/$defs/UpdateCommandRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Update command accepted for delivery only",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "schemas/update.schema.json#/$defs/UpdateCommandReceipt"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "description": "Private content must not be cached.",
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        }
+      }
+    },
+    "/v1/devices/{id}/updates/commands/{requestId}": {
+      "get": {
+        "tags": [
+          "Updates"
+        ],
+        "summary": "Read update command acknowledgement status",
+        "description": "acknowledged means TV acknowledged handling request, not update success. Update success only UpdateState.verification.status verified after new version report.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/DeviceId"
+          },
+          {
+            "$ref": "#/components/parameters/RequestId"
+          },
+          {
+            "$ref": "#/components/parameters/OriginConditional"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Update command status",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "schemas/update.schema.json#/$defs/UpdateCommandStatus"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "description": "Private content must not be cached.",
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      }
+    },
+    "/v1/tv": {
+      "get": {
+        "tags": [
+          "TV"
+        ],
+        "summary": "Outbound TV WebSocket with mutual TLS (WSS /v1/tv)",
+        "description": "TV always initiates outbound WSS with enrolled client certificate; no inbound TV socket. Hello negotiates protocol range 1.0. Messages per ws-client/ws-server schemas. Close codes 4400 version mismatch, 4401 cert invalid, 4403 device revoked, 4408 heartbeat timeout. Heartbeat 15s; unavailable after 45s; reconnect exponential backoff+jitter <=60s; no wake lock. Local approval modal pauses/clears network queue; only physical remote approves. No link URLs in close reasons/logs. TV may send optional app.catalog (catalog.schema.json#/$defs/AppCatalogMessage) bound to its live device/instance/room: bounded ordered visibleApps with plain-text labels, no hidden IDs, no duplicates; kept transient in memory and cleared on disconnect/replacement/heartbeat loss; exposed only to owner/family via GET /v1/devices/{id}/apps (unknown vs empty). Emitted command and update.command envelopes carry top-level role + grantId derived only from the authenticated server grant. Profile 2.1 dropped-ack recovery uses existing profile.commit/profile.result: durable pending before send, exact same-requestId replay after reconnect only when TV state revision is ahead, and persistence only on explicit duplicate:true applied ack matching the durable applied identity; never infer from state.profileRevision alone.",
+        "security": [
+          {
+            "tvMtls": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Upgrade",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "const": "websocket"
+            }
+          },
+          {
+            "name": "Sec-WebSocket-Version",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "const": "13"
+            }
+          }
+        ],
+        "responses": {
+          "101": {
+            "description": "Switching protocols; send hello first."
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "426": {
+            "description": "Upgrade required (non-WebSocket request)"
+          }
+        },
+        "x-masach-websocket": true,
+        "x-masach-client-schema": "schemas/ws-client.schema.json",
+        "x-masach-server-schema": "schemas/ws-server.schema.json",
+        "x-masach-close-codes": {
+          "4400": "protocol_version_mismatch",
+          "4401": "certificate_or_session_invalid",
+          "4403": "device_revoked",
+          "4408": "heartbeat_timeout"
+        }
+      }
+    },
+    "/v1/tv/pairing-sessions": {
+      "post": {
+        "tags": [
+          "TV",
+          "Pairing"
+        ],
+        "summary": "TV creates a local browser pairing session",
+        "description": "mTLS TV only; room bound from TV client cert, never browser input. Returns 8-digit code valid 120s, max 5 attempts, 6-digit verification number, fixed /pair URL with no secret. Requested role shown on TV and in physical approval modal (room + access type).",
+        "security": [
+          {
+            "tvMtls": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "JSON body",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "schemas/pairing.schema.json#/$defs/TvPairingSessionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Browser pairing session created; code only for TV screen",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "schemas/pairing.schema.json#/$defs/TvPairingSessionResponse"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "description": "Private content must not be cached.",
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          }
+        }
+      }
+    },
+    "/v1/tv/pairing-sessions/{pairingSessionId}": {
+      "get": {
+        "tags": [
+          "TV",
+          "Pairing"
+        ],
+        "summary": "TV reads pending physical-approval claims for its session",
+        "description": "pairing.pending WSS event may notify, but this GET is authoritative. No code returned here. TV pauses/clears network command queue before modal showing room + access type.",
+        "security": [
+          {
+            "tvMtls": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/PairingSessionId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Session status and pending claims",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "schemas/pairing.schema.json#/$defs/TvPairingSessionStatusResponse"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "description": "Private content must not be cached.",
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      }
+    },
+    "/v1/tv/pairing-claims/{claimId}/decision": {
+      "post": {
+        "tags": [
+          "TV",
+          "Pairing"
+        ],
+        "summary": "TV physical-remote approval or rejection of a browser claim",
+        "description": "Separate mTLS TV endpoint, never a network command or click path. TV MUST call only after local physical remote OK/Back showing room + access type + verification number; browser cannot call. Server verifies TV cert device/room matches session and consumes once. Approval creates grant; browser poll receives __Host- cookie.",
+        "security": [
+          {
+            "tvMtls": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ClaimId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "JSON body",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "schemas/pairing.schema.json#/$defs/TvPairingDecisionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Decision recorded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "schemas/pairing.schema.json#/$defs/PairingDecisionResponse"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "description": "Private content must not be cached.",
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          }
+        },
+        "x-masach-requires-physical-remote": true,
+        "x-masach-command-path-forbidden": true
+      }
+    },
+    "/v1/tv/certificates/renewal-challenges": {
+      "post": {
+        "tags": [
+          "TV",
+          "Pairing"
+        ],
+        "summary": "Create mTLS-bound single-use TV certificate renewal challenge",
+        "description": "TV mTLS only. Server derives deviceId, roomId and authCertificateFingerprintSha256 from the authenticated active certificate (or a non-expired old certificate accepted only for renewal recovery) and never from the request body. Returns a 43-char base64url nonce (32 random bytes), purpose tv_renewal, and expiresAt at most 120 seconds ahead. Challenge is single-use, bound to that device/room/auth certificate fingerprint, distinct from enrollment tv_claim/browser_claim, and cannot be used by another device. Rate-limited. No codes, session tokens or private keys in logs.",
+        "security": [
+          {
+            "tvMtls": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "JSON body; purpose must be tv_renewal and no device/room identity fields are allowed.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "schemas/pairing.schema.json#/$defs/TvCertificateRenewalChallengeRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Renewal challenge issued and bound to the authenticated mTLS device",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "schemas/pairing.schema.json#/$defs/TvCertificateRenewalChallengeResponse"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "description": "Private content must not be cached.",
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          }
+        }
+      }
+    },
+    "/v1/tv/certificates/renew": {
+      "post": {
+        "tags": [
+          "TV",
+          "Pairing"
+        ],
+        "summary": "Renew TV client certificate before expiry",
+        "description": "mTLS TV only. Request body is unchanged (challengeId, new clientPublicKey, proof), but challengeId MUST reference an unexpired, unused tv_renewal challenge bound by /v1/tv/certificates/renewal-challenges to the same authenticated device, room and auth certificate fingerprint. Proof is ES256 by the NEW key over UTF-8 lines (no trailing newline), one per line: 'masach-tv-certificate-renewal-v1', challengeId, nonce, purpose ('tv_renewal'), deviceId, roomId, authCertificateFingerprintSha256, newPublicKeyThumbprintSha256 (RFC 7638 SHA-256 lowercase hex of new clientPublicKey). Enrollment tv_claim/browser_claim proofs, the legacy empty-code tv_claim renewal transcript, wrong purpose/device/room/certificate/new-key binding, expiry and replay are rejected with 401 pairing_failed. On success one SQLite transaction atomically consumes the challenge, issues a certificate for the new key, rotates device cert/key, and adds the old active certificate to bounded recovery-only acceptance (<=300 s and <= old cert notAfter, renewal endpoints only); response keeps TvCertificateRenewalResponse shape. Lost response or failed TV save recovers via old cert only on renewal endpoints using a fresh challenge, never replay; after grace console re-pairing with a new random deviceId is required. Lost key requires console re-pairing. Revoked device 403, rate-limited 429. Never log proofs/keys.",
+        "security": [
+          {
+            "tvMtls": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "JSON body",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "schemas/pairing.schema.json#/$defs/TvCertificateRenewalRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Renewed certificate bundle",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "schemas/pairing.schema.json#/$defs/TvCertificateRenewalResponse"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "description": "Private content must not be cached.",
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          }
+        }
+      }
+    },
+    "/v1/console/invitations": {
+      "post": {
+        "tags": [
+          "Console"
+        ],
+        "summary": "Local console creates one-room TV invitation",
+        "description": "Local console only, never network listener. 8-digit random code valid 120s, max 5 cumulative attempts; rate-limited creation. Admin compares verification number when TV claims and approves in console.",
+        "security": [
+          {
+            "consoleSession": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "JSON body",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "schemas/pairing.schema.json#/$defs/ConsoleInvitationRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Invitation created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "schemas/pairing.schema.json#/$defs/ConsoleInvitationResponse"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "description": "Private content must not be cached.",
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          }
+        },
+        "x-masach-transport": "local-console-only",
+        "x-masach-network-listener-forbidden": true
+      }
+    },
+    "/v1/console/pairing-claims": {
+      "get": {
+        "tags": [
+          "Console"
+        ],
+        "summary": "Local console lists pending TV claims",
+        "description": "Shows room name, public-key thumbprint (not secret) and verification number for local compare. Only local console.",
+        "security": [
+          {
+            "consoleSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Pending TV claims",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "schemas/pairing.schema.json#/$defs/ConsolePendingClaimsResponse"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "description": "Private content must not be cached.",
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
+        },
+        "x-masach-transport": "local-console-only",
+        "x-masach-network-listener-forbidden": true
+      }
+    },
+    "/v1/console/pairing-claims/{claimId}/decision": {
+      "post": {
+        "tags": [
+          "Console"
+        ],
+        "summary": "Local console approves or rejects pending TV claim",
+        "description": "Atomic invitation consume at most once. Approval issues random deviceId and client certificate bound to TV Keystore public key; TV retrieves once via claim status poll. At most one approval under race.",
+        "security": [
+          {
+            "consoleSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ClaimId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "JSON body",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "schemas/pairing.schema.json#/$defs/PairingDecisionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Decision recorded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "schemas/pairing.schema.json#/$defs/PairingDecisionResponse"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "description": "Private content must not be cached.",
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          }
+        },
+        "x-masach-transport": "local-console-only",
+        "x-masach-network-listener-forbidden": true
+      }
+    },
+    "/v1/console/devices/{deviceId}/revoke": {
+      "post": {
+        "tags": [
+          "Console"
+        ],
+        "summary": "Local console revokes TV enrollment and certificate idempotently",
+        "description": "Same stored response on retry. Closes active WSS with revoked message + close 4403, removes client cert trust, stops commands, strips temp files. Re-pair requires new random device id.",
+        "security": [
+          {
+            "consoleSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/DevicePathId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Revoked (same body on retry)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "schemas/grant.schema.json#/$defs/ConsoleDeviceRevokeResponse"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "description": "Private content must not be cached.",
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        },
+        "x-masach-transport": "local-console-only",
+        "x-masach-network-listener-forbidden": true
+      }
+    },
+    "/v1/devices/{id}/transfers": {
+      "post": {
+        "tags": [
+          "Transfers (2.2 JPEG/PNG + verified MP4)"
+        ],
+        "summary": "Allocate temporary image/video transfer and quota (2.2 JPEG/PNG + verified MP4)",
+        "description": "2.2 only; not exposed in 2.0. Browser cookie + exact Origin + X-Masach-CSRF. room_owner with transfer.create, or guest_share with single_link_item scope only after explicit physical TV approval. Target must be a paired active TV in the owner room advertising capabilities.transfers.supported=true plus images=true for image/jpeg|image/png or explicit video=true for video/mp4; images-only TVs (video missing/false) fail closed 409 not_supported before quota/temp allocation. JPEG/PNG <=25 MiB/50 MP; MP4/H.264/AAC <=500 MiB; HEIC/other formats rejected 415. One upload/room, two/home; 2 GiB quota, 1 GiB reserve; private non-backed-up temp dir.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/DeviceId"
+          },
+          {
+            "$ref": "#/components/parameters/Origin"
+          },
+          {
+            "$ref": "#/components/parameters/Csrf"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "JSON body",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "schemas/transfer.schema.json#/$defs/TransferCreateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Transfer created (2.2 only); receipt/content remain target-bound",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "schemas/transfer.schema.json#/$defs/TransferCreateResponse"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "description": "Private content must not be cached.",
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        },
+        "x-masach-enabled-in": "2.2",
+        "x-masach-enabled-in-2.0": false,
+        "x-masach-phase": "2.2-reserved-not-2.0"
+      }
+    },
+    "/v1/transfers/{id}": {
+      "get": {
+        "tags": [
+          "Transfers (2.2 JPEG/PNG + verified MP4)"
+        ],
+        "summary": "Transfer status and target-bound receipt (2.2 owner or approved guest)",
+        "description": "2.2 only; not exposed in 2.0. Same owner grant/session (or explicitly approved single-item guest) inspects its own transfer status and nextOffset; receipt bound to targetDeviceId; never returns media content. Hosts/foreign rooms get generic 404.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/TransferId"
+          },
+          {
+            "$ref": "#/components/parameters/OriginConditional"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Transfer status (2.2 only)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "schemas/transfer.schema.json#/$defs/TransferStatusResponse"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "description": "Private content must not be cached.",
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        },
+        "x-masach-enabled-in": "2.2",
+        "x-masach-enabled-in-2.0": false,
+        "x-masach-phase": "2.2-reserved-not-2.0"
+      },
+      "put": {
+        "tags": [
+          "Transfers (2.2 JPEG/PNG + verified MP4)"
+        ],
+        "summary": "Write ordered resumable chunk at verified offset (2.2)",
+        "description": "2.2 only; not exposed in 2.0. Same browser grant/session and target. Raw application/octet-stream body (never form-encoded), required Content-Range: bytes start-end/total and X-Masach-Chunk-SHA256 header. Max 4 MiB chunk; range start must equal nextOffset; server verifies per-chunk SHA-256 and exact body length, rejects gaps/overlaps/out-of-order chunks, and rechecks disk/quota before writing. Resume with GET status nextOffset + hash; phone keeps no media in logs/errors.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/TransferId"
+          },
+          {
+            "$ref": "#/components/parameters/Origin"
+          },
+          {
+            "$ref": "#/components/parameters/Csrf"
+          },
+          {
+            "name": "Content-Range",
+            "in": "header",
+            "required": true,
+            "description": "bytes <start>-<end>/<total>; must start at nextOffset; chunk <= 4194304 bytes.",
+            "schema": {
+              "type": "string",
+              "pattern": "^bytes [0-9]{1,9}-[0-9]{1,9}/[0-9]{1,9}$"
+            }
+          },
+          {
+            "name": "X-Masach-Chunk-SHA256",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "$ref": "schemas/common.schema.json#/$defs/Sha256Hex"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "Raw chunk bytes; never form-encoded",
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "type": "string",
+                "contentMediaType": "application/octet-stream"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Chunk accepted (2.2 only)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "schemas/transfer.schema.json#/$defs/TransferChunkResponse"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "description": "Private content must not be cached.",
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          }
+        },
+        "x-masach-enabled-in": "2.2",
+        "x-masach-enabled-in-2.0": false,
+        "x-masach-phase": "2.2-reserved-not-2.0"
+      },
+      "delete": {
+        "tags": [
+          "Transfers (2.2 JPEG/PNG + verified MP4)"
+        ],
+        "summary": "Cancel and delete temporary transfer (2.2)",
+        "description": "2.2 only; not exposed in 2.0. Owner/approved guest cancels its own transfer; partial/ready temp bytes are deleted immediately, notification/guest grant cleaned up; repeated cancel returns the same cancelled response. Foreign room 404.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/TransferId"
+          },
+          {
+            "$ref": "#/components/parameters/Origin"
+          },
+          {
+            "$ref": "#/components/parameters/Csrf"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Cancelled (2.2 only)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "schemas/transfer.schema.json#/$defs/TransferCancelResponse"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "description": "Private content must not be cached.",
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        },
+        "x-masach-enabled-in": "2.2",
+        "x-masach-enabled-in-2.0": false,
+        "x-masach-phase": "2.2-reserved-not-2.0"
+      }
+    },
+    "/v1/transfers/{id}/complete": {
+      "post": {
+        "tags": [
+          "Transfers (2.2 JPEG/PNG + verified MP4)"
+        ],
+        "summary": "Explicit completion and sandboxed full-object verification (2.2 image or video)",
+        "description": "2.2 only; not exposed in 2.0. Explicit finish after last byte. Engine verifies actual full-file SHA-256/size; then the private read-only FD is verified outside the event loop by the bounded no-network sandbox worker for that media type (JPEG/PNG image worker, or MP4/H.264/AAC video worker with <=1080p30 SDR, <=500 MiB, decode budgets 30s CPU/45s wall and default concurrency 1 video verification at a time), including >1 MiB objects, and evidence is bound to the actual engine hash/size. Returns 202 ready_for_target with target-bound receipt only after acceptance, otherwise rejected/expired and temp deletion. HEIC/HTML/fake/truncated/trailing/decoder-bomb/unsupported codecs fail closed; no file names or media bytes in logs/errors.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/TransferId"
+          },
+          {
+            "$ref": "#/components/parameters/Origin"
+          },
+          {
+            "$ref": "#/components/parameters/Csrf"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "JSON body",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "schemas/transfer.schema.json#/$defs/TransferCompleteRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Verification accepted/explicit completion result (2.2 only)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "schemas/transfer.schema.json#/$defs/TransferCompleteResponse"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "description": "Private content must not be cached.",
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          }
+        },
+        "x-masach-enabled-in": "2.2",
+        "x-masach-enabled-in-2.0": false,
+        "x-masach-phase": "2.2-reserved-not-2.0"
+      }
+    },
+    "/v1/transfers/{id}/content": {
+      "get": {
+        "tags": [
+          "Transfers (2.2 JPEG/PNG + verified MP4)"
+        ],
+        "summary": "Paired target TV mTLS fetch/range of verified temporary content (2.2)",
+        "description": "2.2 only; not exposed in 2.0. mTLS client certificate only, no browser cookie. Target device must be the same paired room TV bound in receipt.targetDeviceId, be unrevoked and advertise capabilities.transfers.supported=true plus images=true for image media or explicit video=true for video/mp4. Only ready_for_target, verified, unexpired transfers are served. No Range header returns 200 full Content-Length with Accept-Ranges: bytes. Exactly one Range: bytes=start-end|start-|-suffix is supported: satisfiable single range returns 206 Partial Content with Content-Range and Content-Length; malformed/multi-range/unsatisfiable ranges return 416 with Content-Range: bytes */<size>. Bytes are streamed in bounded 64 KiB chunks using pread without loading the file to RAM; seeking and moov-at-end MP4 work. Wrong target 403, foreign room/unknown 404, verifying/not-ready/expired/cancelled 409, missing/invalid cert 401. Video receipt stays valid across multiple range requests; never delete/consume temp bytes after the first range. Cache-Control no-store; no filename/path. Temp bytes are deleted on owner/guest cancel, verification rejection, grant/session/device/room revocation, TV WSS disconnect, stopPlayback command/playback stop, unused/receipt expiry (15 min), absolute expiry (2 h) or sweep. Phone/TV hook: hub sends WSS transfer.ready with the target-bound receipt to the target TV.",
+        "security": [
+          {
+            "tvMtls": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/TransferId"
+          },
+          {
+            "name": "Range",
+            "in": "header",
+            "required": false,
+            "description": "Single HTTP byte range only: bytes=start-end, bytes=start-, or bytes=-suffix. Multi-range/malformed/unsatisfiable => 416.",
+            "schema": {
+              "type": "string",
+              "pattern": "^bytes=([0-9]{1,12})?-([0-9]{1,12})?$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Verified temporary content for target receiver only (200 full response; 206 for single Range).",
+            "headers": {
+              "Accept-Ranges": {
+                "description": "Always bytes for streamed temporary content.",
+                "schema": {
+                  "const": "bytes"
+                }
+              },
+              "Content-Length": {
+                "description": "Exact response byte length (full object or selected range).",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Cache-Control": {
+                "description": "Private content must not be cached.",
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "contentMediaType": "application/octet-stream"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "206": {
+            "description": "Single byte-range response with Content-Range and exact Content-Length (bounded streaming, no full buffering).",
+            "headers": {
+              "Cache-Control": {
+                "description": "Private content must not be cached.",
+                "schema": {
+                  "const": "no-store"
+                }
+              },
+              "Accept-Ranges": {
+                "description": "bytes.",
+                "schema": {
+                  "const": "bytes"
+                }
+              },
+              "Content-Range": {
+                "description": "bytes <start>-<end>/<size> for the selected single range.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^bytes [0-9]+-[0-9]+/[0-9]+$"
+                }
+              },
+              "Content-Length": {
+                "description": "Selected range length.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "contentMediaType": "application/octet-stream"
+                }
+              }
+            }
+          },
+          "416": {
+            "description": "Malformed, multi-range or unsatisfiable Range; includes Content-Range: bytes */<size>.",
+            "headers": {
+              "Cache-Control": {
+                "description": "Private content must not be cached.",
+                "schema": {
+                  "const": "no-store"
+                }
+              },
+              "Accept-Ranges": {
+                "description": "bytes.",
+                "schema": {
+                  "const": "bytes"
+                }
+              },
+              "Content-Range": {
+                "description": "Unsatisfiable range total.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^bytes \\*/[0-9]+$"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "schemas/error.schema.json#/$defs/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-masach-enabled-in": "2.2",
+        "x-masach-enabled-in-2.0": false,
+        "x-masach-phase": "2.2-reserved-not-2.0",
+        "x-masach-receiver-mtls-only": true
+      }
+    },
+    "/v1/devices/{id}/apps": {
+      "get": {
+        "tags": [
+          "Apps"
+        ],
+        "summary": "Read transient live TV visible-app catalog for a room",
+        "description": "Same-origin browser read for room_owner and family_remote (apps.list_visible); guest, foreign room and unknown device are denied (404/403). Catalog is the ordered visible launchable projection reported by the authenticated live TV WSS app.catalog message, never persisted and never a profile mutation. availability=unknown with catalog=null means no valid live catalog (no connection, disconnected, superseded, heartbeat stale or not yet reported); availability=available with catalog.visibleApps=[] is a known empty room. Hidden package IDs are excluded/rejected. Cache-Control: no-store. openApp validates only this current live visible catalog and never falls back to stale profile order/hidden entries.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/DeviceId"
+          },
+          {
+            "$ref": "#/components/parameters/OriginConditional"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Live visible-app catalog snapshot or explicit unknown",
+            "headers": {
+              "Cache-Control": {
+                "description": "Private content must not be cached.",
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "schemas/catalog.schema.json#/$defs/AppCatalogResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      }
+    },
+    "/v1/devices/{id}/screenshots": {
+      "post": {
+        "tags": [
+          "Local control"
+        ],
+        "summary": "Request one Home-only still screenshot with fresh physical TV approval (2.1)",
+        "description": "Owner-only for one active authorized room (room_owner with device.read and remote.control); family_remote/guest_share 403, foreign or unknown room 404 generic. Requires Origin and session CSRF. Gated by live TV capability homeScreenshot.supported=true (capability gated) (fail closed 409 not_supported when absent/false/old TV). Accepted only when live WSS connection is online, state is valid active home foreground with no local approval modal, and no other pending/ready capture for the device (409 conflict). Hub sends typed screenshot.request over mTLS WSS; TV must open a fresh local physical approval modal for this single capture, capture only the Masach Home window (no protected content, no external app), and upload exactly one PNG to the mTLS upload endpoint. Request is removed/expired after approvalTimeoutMs; bytes live in bounded memory only for the requesting session, are never persisted/logged/cached and are delivered once. No server copy, no image in audit/log/errors, no PowerShell/ADB/key injection. Status polling never executes. Cache-Control: no-store.",
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/DeviceId"
+          },
+          {
+            "$ref": "#/components/parameters/Origin"
+          },
+          {
+            "$ref": "#/components/parameters/Csrf"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "JSON body: protocolVersion and unique requestId only",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "schemas/screenshot.schema.json#/$defs/ScreenshotRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted pending fresh physical TV approval; not a capture yet.",
+            "headers": {
+              "Cache-Control": {
+                "description": "Private content must not be cached.",
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "schemas/screenshot.schema.json#/$defs/ScreenshotReceiptResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        }
+      }
+    },
+    "/v1/devices/{id}/screenshots/{requestId}": {
+      "get": {
+        "tags": [
+          "Local control"
+        ],
+        "summary": "Read bounded still screenshot request status (never returns image bytes)",
+        "description": "Only the exact requesting browser session and its active owner grant for this room may read this request; other sessions (even another owner session) receive 404 to avoid disclosure. Returns pending_approval/ready/delivered/rejected/expired/cancelled/failed and image metadata only, never image bytes. Approval timeout and bounded single-delivery TTL transition to expired; disconnect/replacement/revoke/logout/session expiry invalidate and clear bytes immediately. Cache-Control: no-store; no image bytes in logs/errors/audit.",
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/DeviceId"
+          },
+          {
+            "$ref": "#/components/parameters/RequestId"
+          },
+          {
+            "$ref": "#/components/parameters/OriginConditional"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Screenshot request status (metadata only)",
+            "headers": {
+              "Cache-Control": {
+                "description": "Private content must not be cached.",
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "schemas/screenshot.schema.json#/$defs/ScreenshotStatusResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      }
+    },
+    "/v1/devices/{id}/screenshots/{requestId}/content": {
+      "get": {
+        "tags": [
+          "Local control"
+        ],
+        "summary": "Deliver ready still screenshot once to the requesting session only",
+        "description": "Single-use bounded in-memory delivery only to the exact requesting browser session with its active owner grant for the same active room. Returns imageBase64 PNG once only when status is ready; immediately marks delivered and clears hub image bytes before returning. No server copy, disk persistence, cache, history, log or audit image. A second read, expired/rejected/pending request or other session cannot obtain bytes (409/404); no stale image after expiry or session/grant/device invalidation. Cache-Control: no-store.",
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/DeviceId"
+          },
+          {
+            "$ref": "#/components/parameters/RequestId"
+          },
+          {
+            "$ref": "#/components/parameters/OriginConditional"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One-time PNG delivery body",
+            "headers": {
+              "Cache-Control": {
+                "description": "Private content must not be cached.",
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "schemas/screenshot.schema.json#/$defs/ScreenshotContentResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          }
+        }
+      }
+    },
+    "/v1/tv/transfers/approvals/{requestId}": {
+      "post": {
+        "tags": [
+          "TV mTLS"
+        ],
+        "summary": "TV physical approval decision for a guest single-item JPEG/PNG transfer request (2.2)",
+        "description": "mTLS target TV only; physical remote local modal confirmation required (physicalRemoteConfirmed=true, approvalChannel=physical_remote_local_modal) for a pending transfer.approval_required request addressed to this exact paired room TV. Approve lets the guest retry the identical POST /v1/devices/{id}/transfers once to create a single-item transfer; reject/expiry denies it. No browser can call this path; no media bytes or filenames are present. Supports image/jpeg, image/png and video/mp4 guest items; video requires exact target TV capability transfers.supported=true and video=true at request, approval and fetch.",
+        "security": [
+          {
+            "tvMtls": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/RequestId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "Physical remote decision",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "schemas/transfer.schema.json#/$defs/TransferGuestApprovalDecisionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Decision recorded for this target TV's pending guest request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "schemas/transfer.schema.json#/$defs/TransferGuestApprovalDecisionResponse"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "description": "Private content must not be cached.",
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          }
+        },
+        "x-masach-enabled-in": "2.2",
+        "x-masach-enabled-in-2.0": false,
+        "x-masach-phase": "2.2"
+      }
+    },
+    "/v1/tv/screenshots/{requestId}": {
+      "post": {
+        "tags": [
+          "TV mTLS"
+        ],
+        "summary": "TV mTLS upload of one approved Home-window PNG for a pending request (2.1)",
+        "description": "mTLS TV client certificate only; requires live current WSS connection bound to the pending request device/room/instance/connectionId, matching requestId/deviceId/instanceId, unexpired pending_approval request and capability homeScreenshot. Body must carry exact fresh physical approval proof fields physicalRemoteConfirmed=true, approvalChannel=physical_remote_local_modal, foreground=home, captureScope=masach_home_window, protectedContentExcluded=true, externalAppExcluded=true. Hub validates PNG signature/IHDR dimensions, bytes<=min(capability.maxBytes,4194304), sha256 and metadata; rejects protected content or external app capture (no protected content, no external app) and mismatched/duplicate upload and never stores on disk, DB, log, error, audit or cache. Only one capture per fresh physical approval/request; after upload status ready with bounded delivery TTL and bytes delivered once to requesting session. No Android implementation in contracts/hub; exact Android contract in contracts/LOCAL-2.1.md.",
+        "security": [
+          {
+            "tvMtls": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/RequestId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "Bounded JSON with base64 PNG and physical approval fields",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "schemas/screenshot.schema.json#/$defs/ScreenshotUploadRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Screenshot accepted into bounded in-memory delivery",
+            "headers": {
+              "Cache-Control": {
+                "description": "Private content must not be cached.",
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "schemas/screenshot.schema.json#/$defs/ScreenshotUploadResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          }
+        }
+      }
+    }
+  }
+}

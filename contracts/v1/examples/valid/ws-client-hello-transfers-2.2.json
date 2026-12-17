@@ -1,0 +1,56 @@
+{
+  "type": "hello",
+  "protocolVersion": "1.0",
+  "supportedProtocol": {
+    "min": "1.0",
+    "max": "1.0"
+  },
+  "instanceId": "instance_synthetic_0001",
+  "deviceId": "dev_synthetic_living",
+  "app": {
+    "versionName": "2.0.0",
+    "versionCode": 3,
+    "channel": "stable",
+    "gitRevision": "abcdef0"
+  },
+  "capabilities": {
+    "supportedActions": [
+      "nav.left",
+      "nav.right",
+      "nav.up",
+      "nav.down",
+      "select",
+      "back",
+      "openApp",
+      "openLink",
+      "stopPlayback"
+    ],
+    "link": {
+      "serviceAppRouting": true,
+      "builtInPlayer": true,
+      "externalBrowser": true,
+      "headPreflight": true,
+      "rangePreflight": true
+    },
+    "updates": {
+      "supported": true,
+      "modes": [
+        "manual",
+        "check_notify",
+        "check_auto_download"
+      ],
+      "tvOnlyInstallApproval": true
+    },
+    "profile": {
+      "etag": true,
+      "revision": true
+    },
+    "transfers": {
+      "supported": true,
+      "images": true,
+      "video": false
+    }
+  },
+  "stateRevision": 17,
+  "sentAt": "2026-12-16T10:00:00Z"
+}

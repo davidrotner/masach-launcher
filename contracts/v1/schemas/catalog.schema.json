@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.masach.invalid/v1/schemas/catalog.schema.json",
+  "title": "Masach v1 live TV visible-app catalog (protocol 1.0)",
+  "$defs": {
+    "VisibleAppCatalogEntry": {
+      "type": "object",
+      "required": ["packageId", "label"],
+      "properties": {
+        "packageId": {"$ref": "common.schema.json#/$defs/PackageName"},
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[^\\u0000-\\u001F\\u007F]+$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "AppCatalogMessage": {
+      "type": "object",
+      "required": [
+        "type",
+        "protocolVersion",
+        "deviceId",
+        "instanceId",
+        "catalogRevision",
+        "reportedAt",
+        "visibleApps"
+      ],
+      "properties": {
+        "type": {"const": "app.catalog"},
+        "protocolVersion": {"$ref": "common.schema.json#/$defs/ProtocolVersion"},
+        "deviceId": {"$ref": "common.schema.json#/$defs/OpaqueId"},
+        "instanceId": {"$ref": "common.schema.json#/$defs/OpaqueId"},
+        "catalogRevision": {"type": "integer", "minimum": 0, "maximum": 2147483647},
+        "reportedAt": {"$ref": "common.schema.json#/$defs/Timestamp"},
+        "visibleApps": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/VisibleAppCatalogEntry"},
+          "maxItems": 512,
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": true
+    },
+    "AppCatalogSnapshot": {
+      "type": "object",
+      "required": ["revision", "reportedAt", "visibleApps"],
+      "properties": {
+        "revision": {"type": "integer", "minimum": 0, "maximum": 2147483647},
+        "reportedAt": {"$ref": "common.schema.json#/$defs/Timestamp"},
+        "visibleApps": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/VisibleAppCatalogEntry"},
+          "maxItems": 512,
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": true
+    },
+    "AppCatalogResponse": {
+      "type": "object",
+      "required": ["protocolVersion", "deviceId", "availability", "catalog"],
+      "properties": {
+        "protocolVersion": {"$ref": "common.schema.json#/$defs/ProtocolVersion"},
+        "deviceId": {"$ref": "common.schema.json#/$defs/OpaqueId"},
+        "availability": {"type": "string", "enum": ["available", "unknown"]},
+        "catalog": {
+          "oneOf": [
+            {"$ref": "#/$defs/AppCatalogSnapshot"},
+            {"type": "null"}
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {"availability": {"const": "available"}},
+            "required": ["availability"]
+          },
+          "then": {
+            "properties": {"catalog": {"$ref": "#/$defs/AppCatalogSnapshot"}}
+          }
+        },
+        {
+          "if": {
+            "properties": {"availability": {"const": "unknown"}},
+            "required": ["availability"]
+          },
+          "then": {
+            "properties": {"catalog": {"type": "null"}}
+          }
+        }
+      ],
+      "additionalProperties": true
+    }
+  }
+}

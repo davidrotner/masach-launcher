@@ -1,0 +1,16 @@
+{
+  "type": "profile.result",
+  "protocolVersion": "1.0",
+  "deviceId": "dev_synthetic_living",
+  "instanceId": "instance_synthetic_0001",
+  "requestId": "prof_synthetic_0001",
+  "status": "rejected",
+  "completedAt": "2026-12-16T10:00:06.250Z",
+  "duplicate": true,
+  "revision": 17,
+  "etag": "\"masach-profile-v1:17:owner\"",
+  "rejection": {
+    "code": "revision_mismatch",
+    "retryable": true
+  }
+}

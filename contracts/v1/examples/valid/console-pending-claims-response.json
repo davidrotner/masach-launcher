@@ -1,0 +1,14 @@
+{
+  "protocolVersion": "1.0",
+  "claims": [
+    {
+      "claimId": "claim_synthetic_tv_0001",
+      "invitationId": "inv_synthetic_0001",
+      "roomName": "סלון לדוגמה",
+      "verificationNumber": "307914",
+      "publicKeyThumbprintSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "status": "pending_console_approval",
+      "expiresAt": "2026-12-16T10:00:10Z"
+    }
+  ]
+}

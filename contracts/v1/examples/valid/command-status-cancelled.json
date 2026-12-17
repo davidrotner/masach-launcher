@@ -1,0 +1,12 @@
+{
+  "protocolVersion": "1.0",
+  "deviceId": "dev_synthetic_living",
+  "requestId": "req_synthetic_cmd_0006",
+  "action": "nav.right",
+  "status": "cancelled",
+  "acceptedAt": "2026-12-16T10:00:00Z",
+  "expiresAt": "2026-12-16T10:00:02Z",
+  "completedAt": "2026-12-16T10:00:01Z",
+  "result": null,
+  "rejection": null
+}

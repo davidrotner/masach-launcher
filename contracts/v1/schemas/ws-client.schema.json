@@ -1,0 +1,208 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.masach.invalid/v1/schemas/ws-client.schema.json",
+  "title": "Masach v1 TV-to-hub WSS messages (outbound mTLS connection)",
+  "oneOf": [
+    {"$ref": "#/$defs/HelloMessage"},
+    {"$ref": "#/$defs/StateMessage"},
+    {"$ref": "#/$defs/HeartbeatMessage"},
+    {"$ref": "#/$defs/CommandResultMessage"},
+    {"$ref": "#/$defs/UpdateResultMessage"},
+    {"$ref": "#/$defs/UpdateStateMessage"},
+    {"$ref": "catalog.schema.json#/$defs/AppCatalogMessage"},
+    {"$ref": "#/$defs/ProfileResultMessage"},
+    {"$ref": "screenshot.schema.json#/$defs/ScreenshotResultMessage"},
+    {"$ref": "#/$defs/ClientErrorMessage"}
+  ],
+  "$defs": {
+    "EncodedFrameRule": {
+      "description": "One UTF-8 JSON message per WSS text frame. Maximum frame size 65536 bytes."
+    },
+    "HelloMessage": {
+      "type": "object",
+      "required": ["type", "protocolVersion", "supportedProtocol", "instanceId", "deviceId", "app", "capabilities", "stateRevision", "sentAt"],
+      "properties": {
+        "type": {"const": "hello"},
+        "protocolVersion": {"$ref": "common.schema.json#/$defs/ProtocolVersion"},
+        "supportedProtocol": {"$ref": "common.schema.json#/$defs/ProtocolVersionRange"},
+        "instanceId": {"$ref": "common.schema.json#/$defs/OpaqueId"},
+        "deviceId": {"$ref": "common.schema.json#/$defs/OpaqueId"},
+        "app": {"$ref": "common.schema.json#/$defs/DeviceVersionInfo"},
+        "capabilities": {"$ref": "common.schema.json#/$defs/DeviceCapabilities"},
+        "stateRevision": {"type": "integer", "minimum": 0},
+        "sentAt": {"$ref": "common.schema.json#/$defs/Timestamp"}
+      },
+      "additionalProperties": true
+    },
+    "StateMessage": {
+      "type": "object",
+      "required": ["type", "protocolVersion", "deviceId", "instanceId", "state"],
+      "properties": {
+        "type": {"const": "state"},
+        "protocolVersion": {"$ref": "common.schema.json#/$defs/ProtocolVersion"},
+        "deviceId": {"$ref": "common.schema.json#/$defs/OpaqueId"},
+        "instanceId": {"$ref": "common.schema.json#/$defs/OpaqueId"},
+        "state": {"$ref": "device.schema.json#/$defs/DeviceState"}
+      },
+      "additionalProperties": true
+    },
+    "HeartbeatMessage": {
+      "type": "object",
+      "required": ["type", "protocolVersion", "deviceId", "instanceId", "sentAt", "stateRevision", "lastAppliedSequence"],
+      "properties": {
+        "type": {"const": "heartbeat"},
+        "protocolVersion": {"$ref": "common.schema.json#/$defs/ProtocolVersion"},
+        "deviceId": {"$ref": "common.schema.json#/$defs/OpaqueId"},
+        "instanceId": {"$ref": "common.schema.json#/$defs/OpaqueId"},
+        "sentAt": {"$ref": "common.schema.json#/$defs/Timestamp"},
+        "stateRevision": {"type": "integer", "minimum": 0},
+        "lastAppliedSequence": {"type": "integer", "minimum": 0}
+      },
+      "additionalProperties": true
+    },
+    "CommandResultMessage": {
+      "type": "object",
+      "required": ["type", "protocolVersion", "deviceId", "instanceId", "requestId", "sequence", "status", "completedAt", "duplicate", "result", "rejection"],
+      "properties": {
+        "type": {"const": "command.result"},
+        "protocolVersion": {"$ref": "common.schema.json#/$defs/ProtocolVersion"},
+        "deviceId": {"$ref": "common.schema.json#/$defs/OpaqueId"},
+        "instanceId": {"$ref": "common.schema.json#/$defs/OpaqueId"},
+        "requestId": {"$ref": "common.schema.json#/$defs/RequestId"},
+        "sequence": {"type": "integer", "minimum": 1},
+        "status": {"type": "string", "enum": ["applied", "rejected", "cancelled"]},
+        "completedAt": {"$ref": "common.schema.json#/$defs/Timestamp"},
+        "duplicate": {"type": "boolean"},
+        "result": {
+          "oneOf": [
+            {"$ref": "command.schema.json#/$defs/CommandResultDetail"},
+            {"type": "null"}
+          ]
+        },
+        "rejection": {
+          "oneOf": [
+            {"$ref": "command.schema.json#/$defs/CommandRejection"},
+            {"type": "null"}
+          ]
+        }
+      },
+      "additionalProperties": true
+    },
+    "UpdateRejection": {
+      "type": "object",
+      "required": ["code", "retryable"],
+      "properties": {
+        "code": {"$ref": "update.schema.json#/$defs/UpdateRejectionCode"},
+        "retryable": {"type": "boolean"}
+      },
+      "additionalProperties": false
+    },
+    "UpdateResultMessage": {
+      "type": "object",
+      "required": ["type", "protocolVersion", "deviceId", "instanceId", "requestId", "sequence", "action", "status", "completedAt", "duplicate", "rejection"],
+      "properties": {
+        "type": {"const": "update.result"},
+        "protocolVersion": {"$ref": "common.schema.json#/$defs/ProtocolVersion"},
+        "deviceId": {"$ref": "common.schema.json#/$defs/OpaqueId"},
+        "instanceId": {"$ref": "common.schema.json#/$defs/OpaqueId"},
+        "requestId": {"$ref": "common.schema.json#/$defs/RequestId"},
+        "sequence": {"type": "integer", "minimum": 1},
+        "action": {"type": "string", "enum": ["check", "setMode", "requestDownload"]},
+        "status": {"type": "string", "enum": ["applied", "rejected", "cancelled"]},
+        "completedAt": {"$ref": "common.schema.json#/$defs/Timestamp"},
+        "duplicate": {"type": "boolean"},
+        "rejection": {
+          "oneOf": [
+            {"$ref": "#/$defs/UpdateRejection"},
+            {"type": "null"}
+          ]
+        }
+      },
+      "additionalProperties": true
+    },
+    "UpdateStateMessage": {
+      "type": "object",
+      "required": ["type", "protocolVersion", "deviceId", "instanceId", "updateState"],
+      "properties": {
+        "type": {"const": "update.state"},
+        "protocolVersion": {"$ref": "common.schema.json#/$defs/ProtocolVersion"},
+        "deviceId": {"$ref": "common.schema.json#/$defs/OpaqueId"},
+        "instanceId": {"$ref": "common.schema.json#/$defs/OpaqueId"},
+        "updateState": {"$ref": "update.schema.json#/$defs/UpdateState"}
+      },
+      "additionalProperties": true
+    },
+    "ProfileRejection": {
+      "type": "object",
+      "required": ["code", "retryable"],
+      "properties": {
+        "code": {
+          "type": "string",
+          "enum": [
+            "revision_mismatch",
+            "profile_locked",
+            "invalid_profile",
+            "approval_modal_active",
+            "expired",
+            "stale_instance",
+            "out_of_order",
+            "duplicate_conflict"
+          ]
+        },
+        "retryable": {"type": "boolean"}
+      },
+      "additionalProperties": false
+    },
+    "ProfileResultMessage": {
+      "type": "object",
+      "required": [
+        "type",
+        "protocolVersion",
+        "deviceId",
+        "instanceId",
+        "requestId",
+        "status",
+        "completedAt",
+        "duplicate",
+        "revision",
+        "etag",
+        "rejection"
+      ],
+      "properties": {
+        "type": {"const": "profile.result"},
+        "protocolVersion": {"$ref": "common.schema.json#/$defs/ProtocolVersion"},
+        "deviceId": {"$ref": "common.schema.json#/$defs/OpaqueId"},
+        "instanceId": {"$ref": "common.schema.json#/$defs/OpaqueId"},
+        "requestId": {"$ref": "common.schema.json#/$defs/RequestId"},
+        "status": {"type": "string", "enum": ["applied", "rejected"]},
+        "completedAt": {"$ref": "common.schema.json#/$defs/Timestamp"},
+        "duplicate": {"type": "boolean"},
+        "revision": {"type": "integer", "minimum": 0},
+        "etag": {"type": "string", "pattern": "^\"masach-profile-v1:[0-9]+:owner\"$"},
+        "rejection": {
+          "oneOf": [
+            {"$ref": "#/$defs/ProfileRejection"},
+            {"type": "null"}
+          ]
+        }
+      },
+      "additionalProperties": true
+    },
+    "ClientErrorMessage": {
+      "type": "object",
+      "required": ["type", "protocolVersion", "deviceId", "instanceId", "code", "fatal"],
+      "properties": {
+        "type": {"const": "error"},
+        "protocolVersion": {"$ref": "common.schema.json#/$defs/ProtocolVersion"},
+        "deviceId": {"$ref": "common.schema.json#/$defs/OpaqueId"},
+        "instanceId": {"$ref": "common.schema.json#/$defs/OpaqueId"},
+        "code": {
+          "type": "string",
+          "enum": ["invalid_message", "unknown_type", "stale_instance", "out_of_order", "sequence_conflict", "decode_error"]
+        },
+        "fatal": {"type": "boolean"}
+      },
+      "additionalProperties": true
+    }
+  }
+}

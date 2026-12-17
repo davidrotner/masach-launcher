@@ -1,0 +1,7 @@
+{
+  "type": "heartbeat.ack",
+  "protocolVersion": "1.0",
+  "deviceId": "dev_synthetic_living",
+  "serverTime": "2026-12-16T10:00:02Z",
+  "acknowledgedStateRevision": 17
+}

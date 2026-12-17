@@ -1,0 +1,18 @@
+{
+  "protocolVersion": "1.0",
+  "deviceId": "dev_synthetic_living",
+  "requestId": "shot_synthetic_0001",
+  "status": "ready",
+  "acceptedAt": "2026-12-16T10:00:00Z",
+  "expiresAt": "2026-12-16T10:00:20Z",
+  "completedAt": "2026-12-16T10:00:05Z",
+  "image": {
+    "mimeType": "image/png",
+    "bytes": 68,
+    "width": 1,
+    "height": 1,
+    "sha256": "142713a69bfc68969e9a205fceb95605d696cbf18ecc083c13a6b5e95ee53c8c",
+    "capturedAt": "2026-12-16T10:00:05Z"
+  },
+  "rejection": null
+}

@@ -1,0 +1,9 @@
+{
+  "protocolVersion": "1.0",
+  "requestId": "req_synthetic_cmd_0005",
+  "action": "openApp",
+  "params": {
+    "packageId": "com.example.synthetic.player",
+    "component": "synthetic.Component"
+  }
+}

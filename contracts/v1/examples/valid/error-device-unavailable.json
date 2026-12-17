@@ -1,0 +1,8 @@
+{
+  "error": {
+    "code": "device_unavailable",
+    "message": "הטלוויזיה אינה מחוברת כרגע. אין לשלוח פקודה כעת.",
+    "supportCode": "SUP-UNA001",
+    "retryable": true
+  }
+}

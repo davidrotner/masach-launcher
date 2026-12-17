@@ -1,0 +1,6 @@
+{
+  "protocolVersion": "1.0",
+  "requestId": "req_synthetic_stop_0001",
+  "action": "stopPlayback",
+  "params": {}
+}

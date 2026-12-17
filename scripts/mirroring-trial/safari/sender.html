@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src data:; media-src 'self' blob:; connect-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#26242A">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="מסך">
+  <meta name="application-name" content="מסך">
+  <title>מסך · שידור</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./sender.mjs"></script>
+</head>
+<body>
+  <main class="app">
+    <header class="brand" aria-label="מסך · שידור לטלוויזיה">
+      <span class="brand__name">מסך</span>
+      <span class="brand__line" aria-hidden="true"></span>
+      <span class="brand__sub">שידור לטלוויזיה</span>
+    </header>
+
+    <section class="card" aria-labelledby="send-title">
+      <h1 id="send-title">שידור מסך</h1>
+      <p class="lede">שתפו את מסך הטלפון בטלוויזיה. השידור נשאר בין המכשירים בבית.</p>
+      <p class="notice" id="sender-warning" role="alert" hidden></p>
+
+      <p class="status" id="auth-status" role="status" aria-live="polite">בודק חיבור…</p>
+      <div class="actions">
+        <button type="button" id="auth-button" class="btn btn--primary" hidden>נסו שוב</button>
+      </div>
+
+      <label class="field" id="room-field" for="room-select" hidden>
+        <span>טלוויזיה</span>
+        <select id="room-select" class="select" disabled>
+          <option value="">טוען…</option>
+        </select>
+      </label>
+
+      <label class="consent" id="consent-field" for="send-consent" hidden>
+        <input type="checkbox" id="send-consent" disabled>
+        <span>אני מאשר/ת שיתוף מסך עם הטלוויזיה. בלי שמע, הקלטה או שמירה.</span>
+      </label>
+      <p class="hint" id="foreground-note" hidden>השידור פועל רק כשהדף פתוח. יציאה מהאפליקציה עוצרת אותו.</p>
+
+      <div class="actions">
+        <button type="button" id="create-session-button" class="btn btn--primary" hidden disabled>בקשת שידור</button>
+        <button type="button" id="start-send-button" class="btn btn--primary" hidden disabled>התחל שידור</button>
+        <button type="button" id="stop-send-button" class="btn btn--secondary" hidden disabled>עצור שידור</button>
+      </div>
+
+      <p class="status" id="sender-status" role="status" aria-live="polite" tabindex="-1" hidden></p>
+    </section>
+  </main>
+</body>
+</html>

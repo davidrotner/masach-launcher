@@ -1,0 +1,484 @@
+{
+  "contractVersion": "1.0",
+  "contractSeries": "v1",
+  "status": "2.0-contract; media transfer endpoints are reserved for 2.2 and disabled in 2.0",
+  "transport": {
+    "browserAndTvOrigin": "https://<owner-controlled-host>",
+    "httpAllowed": false,
+    "tlsVerificationRequired": true,
+    "certificateWarningBypass": false,
+    "bindIpv4AndIpv6HomeNetworkOnly": true,
+    "ipAddressAloneIsAuthentication": false,
+    "corsAllowed": false,
+    "thirdPartyBrowserScriptsAllowed": false,
+    "privateResponsesCacheControl": "no-store",
+    "cookie": {
+      "name": "__Host-masach_session",
+      "attributes": [
+        "Secure",
+        "HttpOnly",
+        "SameSite=Strict",
+        "Path=/"
+      ],
+      "domainAttributeAllowed": false,
+      "maxAgeAllowed": false,
+      "clear": {
+        "value": "",
+        "attributes": [
+          "Secure",
+          "HttpOnly",
+          "SameSite=Strict",
+          "Path=/",
+          "Max-Age=0"
+        ],
+        "maxAgeSeconds": 0,
+        "allowedOnlyOnLogout": true,
+        "message": "__Host-masach_session=; Secure; HttpOnly; SameSite=Strict; Path=/; Max-Age=0"
+      }
+    },
+    "csrfHeader": "X-Masach-CSRF",
+    "hostCheckRequired": true,
+    "originCheckRequiredForBrowserChanges": true,
+    "csrfCheckRequiredForBrowserChanges": true
+  },
+  "session": {
+    "idleTimeoutSeconds": 1800,
+    "absoluteTimeoutSeconds": 43200,
+    "renewal": "fresh local TV physical approval; no refresh token",
+    "storageTokenInLocalStorage": false,
+    "logout": {
+      "method": "DELETE",
+      "path": "/v1/session",
+      "requiresSessionCookie": true,
+      "requiresHost": true,
+      "requiresOrigin": true,
+      "requiresCsrf": true,
+      "invalidatesCurrentSessionOnly": true,
+      "revokesGrants": false,
+      "revokesOtherSessions": false,
+      "expiresCookieViaClearDirective": true
+    },
+    "pairingContinuity": {
+      "claimBoundToExistingSessionCookie": true,
+      "mergeRequiresSameActiveSession": true,
+      "unauthorizedMergeAllowed": false,
+      "rotatesSessionTokenAndCsrfOnGrantAdd": true,
+      "previousSessionTokenInvalidated": true,
+      "unauthenticatedClaimCreatesSeparateSession": true,
+      "grantRevocationPreservesOtherGrantsInSameSession": true
+    },
+    "guestReceipt": {
+      "endpoint": "GET /v1/devices/{id}/commands/{requestId}",
+      "ownSingleUseOpenLinkOnly": true,
+      "terminalOnlyAfterConsumption": true,
+      "continuedControlAllowed": false,
+      "retentionSeconds": 600
+    }
+  },
+  "pairing": {
+    "codeDigits": 8,
+    "codeTtlSeconds": 120,
+    "maxCumulativeAttempts": 5,
+    "verificationNumberDigits": 6,
+    "challengeTtlSeconds": 120,
+    "proofAlgorithm": "ES256",
+    "proofTranscriptPrefix": "masach-pairing-claim-v1",
+    "proofTranscriptFieldsInOrder": [
+      "challengeId",
+      "nonce",
+      "purpose",
+      "code"
+    ],
+    "keyType": "EC",
+    "curve": "P-256",
+    "qrContainsSecret": false,
+    "fixedPairUrlPath": "/pair",
+    "approvalEndpoints": {
+      "tvEnrollment": "local console only, local-time compare of verification number",
+      "browserGrant": "TV physical remote via mTLS decision endpoint only"
+    },
+    "challengeNonceMinBytes": 32,
+    "proofSignatureEncoding": "raw R||S 64 bytes, base64url without padding (86 chars)",
+    "renewal": {
+      "challengePurpose": "tv_renewal",
+      "challengeEndpoint": "/v1/tv/certificates/renewal-challenges",
+      "renewEndpoint": "/v1/tv/certificates/renew",
+      "requiresMtls": true,
+      "challengeBoundToAuthenticatedDevice": true,
+      "challengeTtlSeconds": 120,
+      "challengeNonceMinBytes": 32,
+      "challengeSingleUse": true,
+      "challengeNonceSingleUse": true,
+      "emptyCodeLegacyProofAllowed": false,
+      "enrollmentPurposeAllowedForRenewal": false,
+      "proofAlgorithm": "ES256",
+      "proofDomainPrefix": "masach-tv-certificate-renewal-v1",
+      "proofTranscriptFieldsInOrder": [
+        "challengeId",
+        "nonce",
+        "purpose",
+        "deviceId",
+        "roomId",
+        "authCertificateFingerprintSha256",
+        "newPublicKeyThumbprintSha256"
+      ],
+      "newKeyBinding": "RFC 7638 SHA-256 lowercase hex thumbprint of canonical EC P-256 JWK (crv,kty,x,y)",
+      "proofSignatureEncoding": "raw R||S 64 bytes, base64url without padding (86 chars)",
+      "replayAllowed": false,
+      "atomicRotation": true,
+      "rotationRecoveryGraceSeconds": 300,
+      "recoveryCertificateScope": [
+        "/v1/tv/certificates/renewal-challenges",
+        "/v1/tv/certificates/renew"
+      ],
+      "recoveryCertificateMaxLifetime": "min(rotationRecoveryGraceSeconds, old certificate notAfter)",
+      "recoveryCertificateAllowsNonRenewalEndpoints": false,
+      "recoveryCertificateRequiresRePairingAfterGrace": true
+    }
+  },
+  "wss": {
+    "endpoint": "/v1/tv",
+    "direction": "outbound from TV to hub",
+    "mutualTlsRequired": true,
+    "negotiatedProtocol": "1.0",
+    "heartbeatIntervalSeconds": 15,
+    "heartbeatUnavailableAfterSeconds": 45,
+    "reconnectBackoffMaxSeconds": 60,
+    "reconnectBackoffJitter": true,
+    "wakeLockAllowed": false,
+    "dedupeWindowSeconds": 600,
+    "commandExpiryMs": 2000,
+    "openLinkStartExpiryMs": 10000,
+    "updateCommandExpiryMs": 5000,
+    "heartbeatUnavailableDoesNotMeanSleep": true,
+    "commandWireIdentity": {
+      "fields": [
+        "role",
+        "grantId"
+      ],
+      "appliesToMessageTypes": [
+        "command",
+        "update.command"
+      ],
+      "source": "authenticated server grant only",
+      "clientParamsAllowed": false,
+      "grantIdMatchesAuthenticatedGrant": true,
+      "roleMatchesAuthenticatedGrant": true
+    }
+  },
+  "commands": {
+    "closedActions": [
+      "nav.left",
+      "nav.right",
+      "nav.up",
+      "nav.down",
+      "select",
+      "back",
+      "openApp",
+      "openLink",
+      "stopPlayback"
+    ],
+    "requiresHomeForeground": [
+      "nav.left",
+      "nav.right",
+      "nav.up",
+      "nav.down",
+      "select",
+      "back",
+      "openApp"
+    ],
+    "requiresLiveConnection": true,
+    "postResponseMeaning": "202 receipt only; not execution",
+    "unknownAfterDisconnectIsTerminal": true,
+    "automaticRetryOnUnknown": false,
+    "localApprovalModalPausesAndClearsQueue": true
+  },
+  "localApproval": {
+    "kinds": [
+      "pairing",
+      "guest_link",
+      "update_install",
+      "screenshot",
+      "restore",
+      "transfer_guest"
+    ],
+    "networkCommandCannotApprove": true,
+    "approver": "physical remote event only",
+    "allowedDuringModal": [
+      "grant.revoke",
+      "stopPlayback"
+    ]
+  },
+  "linkPolicy": {
+    "allowedSchemes": [
+      "https"
+    ],
+    "standardPortOnly": true,
+    "standardPort": 443,
+    "maxLengthChars": 4096,
+    "userinfoAllowed": false,
+    "controlCharactersAllowed": false,
+    "localLoopbackLinkLocalMulticastSystemTargetsAllowed": false,
+    "dnsAllAnswersCheckIpv4AndIpv6": true,
+    "pinConnectionToValidatedAddressWithOriginalTlsName": true,
+    "maxRedirects": 3,
+    "revalidateEachRedirect": true,
+    "samePolicyForHlsPlaylistSegmentsKeysSubtitles": true,
+    "crossOriginAuthHeadersAllowed": false,
+    "classifyTimeoutTotalMs": 2000,
+    "preflightHeadRequired": false,
+    "preflightMaxGetBytes": 65536,
+    "relayPersistsLink": false,
+    "relayFetchesContent": false,
+    "logLinkAllowed": false,
+    "errorMessageContainsLinkAllowed": false
+  },
+  "updates": {
+    "modes": [
+      "manual",
+      "check_notify",
+      "check_auto_download"
+    ],
+    "ownerOnly": true,
+    "installApprovalPolicy": "tv_physical_remote_only",
+    "remoteInstallActionAllowed": false,
+    "verifiedOnlyAfterTvReportsNewVersionCode": true,
+    "disconnectLeavesUnverified": true,
+    "androidOsUpdateAllowed": false,
+    "source": "approved GitHub Releases stable TV tags only; details frozen with the 1.2 update metadata contract"
+  },
+  "profile": {
+    "etagPattern": "^\"masach-profile-v1:[0-9]+:(owner|family)\"$",
+    "strongEtagOnly": true,
+    "writeRequiresIfMatch": true,
+    "wildcardIfMatchAllowed": false,
+    "tvRechecksRevision": true,
+    "tvAtomicCommitRequired": true,
+    "noSuccessWithoutTvAck": true,
+    "commitMessageType": "profile.commit",
+    "resultMessageType": "profile.result",
+    "commitExpiryMs": 5000,
+    "conflictHttpStatus": 412,
+    "pendingCommitTtlMs": 600000,
+    "pendingCommitMaxPerDevice": 1,
+    "pendingCommitMaxTotal": 64,
+    "recoveryReplaySameRequestId": true,
+    "recoveryReplayExactOperation": true,
+    "recoveryRequiresDuplicateAppliedAck": true,
+    "recoveryNeverInfersFromStateRevision": true,
+    "durableAppliedReceiptWindowMs": 600000,
+    "copy": {
+      "enabledIn": "2.1",
+      "previewEndpoint": "POST /v1/devices/{id}/profile/copy-preview",
+      "commitEndpoint": "POST /v1/devices/{id}/profile/copy",
+      "ownerOnlyBothRooms": true,
+      "requiresProfileReadSource": true,
+      "requiresProfileWriteTarget": true,
+      "fields": [
+        "selectionMode",
+        "order",
+        "hidden",
+        "wallpaperId",
+        "motionEnabled",
+        "roomName",
+        "nickname"
+      ],
+      "defaultExcludedFields": [
+        "wallpaperId",
+        "roomName",
+        "nickname"
+      ],
+      "sharedPackagesOnly": true,
+      "preserveTargetUniqueAtEnd": true,
+      "preserveTargetUniqueHidden": true,
+      "missingAppsPreviewRequired": true,
+      "explicitConfirmationRequired": true,
+      "acknowledgeMissingPackagesRequired": true,
+      "excludesSecretsHistoryPairing": true,
+      "allowsHiddenDisclosureToFamilyGuest": false,
+      "personalFieldsDefaultExcluded": true,
+      "allowsExplicitPersonalProfileFields": true,
+      "privateImageBytesAllowed": false
+    }
+  },
+  "transfers": {
+    "enabledIn20": false,
+    "reservedForPhase": "2.2",
+    "imageMaxBytes": 26214400,
+    "imageMaxPixels": 50000000,
+    "videoMaxBytes": 524288000,
+    "maxConcurrentUploadsPerRoom": 1,
+    "maxConcurrentUploadsPerHome": 2,
+    "temporaryQuotaBytes": 2147483648,
+    "reservedFreeDiskBytes": 1073741824,
+    "maxChunkBytes": 4194304,
+    "chunkOffsetVerified": true,
+    "chunkHashVerified": true,
+    "abandonedUploadDeleteSeconds": 600,
+    "unusedTempDeleteSeconds": 900,
+    "absoluteExpirySeconds": 7200,
+    "cleanupSweepSeconds": 300,
+    "receiptBoundToTargetDevice": true,
+    "contentReadTargetMtlsOnly": true,
+    "backupTempDir": false
+  },
+  "audit": {
+    "fields": [
+      "occurredAt",
+      "actionId",
+      "actionType",
+      "result"
+    ],
+    "retentionDays": 7,
+    "forbiddenContent": [
+      "keys",
+      "privateKeys",
+      "pairingCodes",
+      "sessionTokens",
+      "csrfTokens",
+      "linkUrls",
+      "sharedText",
+      "nicknames",
+      "appNames",
+      "images",
+      "roomContents"
+    ]
+  },
+  "rolePermissions": {
+    "room_owner": {
+      "permissions": [
+        "device.read",
+        "remote.control",
+        "remote.open_app",
+        "link.share",
+        "profile.read",
+        "profile.write",
+        "grant.read",
+        "grant.revoke",
+        "update.read",
+        "update.request",
+        "transfer.create"
+      ],
+      "additionalTvPhysicalApproval": [
+        "pairing.add",
+        "screenshot",
+        "update.install",
+        "restore"
+      ]
+    },
+    "family_remote": {
+      "permissions": [
+        "device.read",
+        "remote.control",
+        "remote.open_app",
+        "apps.list_visible"
+      ],
+      "additionalTvPhysicalApproval": []
+    },
+    "guest_share": {
+      "permissions": [
+        "link.share"
+      ],
+      "additionalTvPhysicalApproval": [
+        "guest_link_acceptance_per_item"
+      ],
+      "scope": {
+        "kind": "single_link_item",
+        "maxItems": 1,
+        "requiresTvApprovalPerItem": true,
+        "appListAccess": false,
+        "repeatAccess": false
+      }
+    }
+  },
+  "appCatalog": {
+    "messageType": "app.catalog",
+    "direction": "outbound TV WSS to hub; transient in memory per live connection",
+    "readEndpoint": "GET /v1/devices/{id}/apps",
+    "maxVisibleApps": 512,
+    "maxLabelChars": 128,
+    "maxFrameBytes": 65536,
+    "labelControlCharsAllowed": false,
+    "duplicatePackageIdsAllowed": false,
+    "hiddenPackageIdsAllowed": false,
+    "profileMutationAllowed": false,
+    "persistAcrossDisconnectOrReplacement": false,
+    "unknownDistinctFromEmpty": true,
+    "allowedReadRoles": [
+      "room_owner",
+      "family_remote"
+    ],
+    "guestReadAllowed": false,
+    "openAppUsesLiveCatalogOnly": true,
+    "profileFallbackAllowed": false
+  },
+  "localFieldTyping": {
+    "enabledIn": "2.1",
+    "capabilityKey": "localFieldTyping",
+    "action": "field.type",
+    "allowedRoles": [
+      "room_owner"
+    ],
+    "requiredPermission": "remote.control",
+    "fieldTokens": [
+      "nickname"
+    ],
+    "maxTextChars": 32,
+    "controlCharsAllowed": false,
+    "requiresHomeForeground": true,
+    "requiresActiveFieldFocus": true,
+    "focusBoundToConnection": true,
+    "invalidatesOn": [
+      "blur",
+      "focus_change",
+      "room_change",
+      "disconnect",
+      "grant_revoke",
+      "logout",
+      "approval_modal",
+      "foreground_change"
+    ],
+    "arbitraryKeyInjectionAllowed": false,
+    "globalInputAllowed": false,
+    "systemImeRequired": false,
+    "passwordOrSecretFieldsAllowed": false
+  },
+  "screenshots": {
+    "enabledIn": "2.1",
+    "capabilityKey": "homeScreenshot",
+    "requestEndpoint": "POST /v1/devices/{id}/screenshots",
+    "statusEndpoint": "GET /v1/devices/{id}/screenshots/{requestId}",
+    "contentEndpoint": "GET /v1/devices/{id}/screenshots/{requestId}/content",
+    "uploadEndpoint": "POST /v1/tv/screenshots/{requestId}",
+    "requestMessageType": "screenshot.request",
+    "resultMessageType": "screenshot.result",
+    "allowedRoles": [
+      "room_owner"
+    ],
+    "requiredPermission": "remote.control",
+    "requiresCapability": true,
+    "approvalPolicy": "tv_physical_remote_per_capture",
+    "physicalApprovalRequiredPerCapture": true,
+    "singleCapturePerApproval": true,
+    "homeWindowOnly": true,
+    "protectedContentAllowed": false,
+    "externalAppCaptureAllowed": false,
+    "format": "png",
+    "maxBytes": 4194304,
+    "maxWidth": 4096,
+    "maxHeight": 4096,
+    "approvalTimeoutMs": 30000,
+    "deliveryTtlSeconds": 15,
+    "singleDelivery": true,
+    "memoryOnly": true,
+    "persistToDisk": false,
+    "logImage": false,
+    "cache": false,
+    "deliverOnlyToRequestingSession": true,
+    "invalidatesOnDisconnect": true,
+    "invalidatesOnRevoke": true,
+    "invalidatesOnLogout": true,
+    "invalidatesOnSessionExpiry": true,
+    "invalidatesOnForegroundChange": true
+  }
+}

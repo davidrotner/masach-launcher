@@ -1,0 +1,6 @@
+{
+  "protocolVersion": "1.0",
+  "requestId": "req_synthetic_upd_0002",
+  "action": "setMode",
+  "mode": "check_auto_download"
+}

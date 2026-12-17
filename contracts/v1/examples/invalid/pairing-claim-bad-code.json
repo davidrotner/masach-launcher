@@ -1,0 +1,22 @@
+{
+  "protocolVersion": "1.0",
+  "kind": "tv",
+  "code": "1234567",
+  "challengeId": "challenge_synthetic_0001",
+  "clientPublicKey": {
+    "kty": "EC",
+    "crv": "P-256",
+    "x": "U1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1M",
+    "y": "VFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFQ"
+  },
+  "proof": {
+    "alg": "ES256",
+    "signature": "VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVQ"
+  },
+  "tvInfo": {
+    "versionName": "2.0.0",
+    "versionCode": 3,
+    "channel": "stable",
+    "gitRevision": "abcdef0"
+  }
+}

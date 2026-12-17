@@ -44,8 +44,10 @@ class ImageStore(context: Context) {
         thumbs.get(path) ?: decode(path)?.also { thumbs.put(path, it) }
 
     suspend fun blurred(path: String): Bitmap? = cached(blurred, path) {
-        val source = cached(full, path) { decode(path) } ?: return@cached null
-        boxBlur(scaleDown(source, 4), passes = 2, radius = 2)
+        // The home background is opaque. Decode directly at 320x180 without
+        // allocating or retaining the 1280x720 picker artwork.
+        val source = decode(path, 4) ?: return@cached null
+        boxBlur(source, passes = 2, radius = 2)
     }
 
     private suspend fun cached(
@@ -60,15 +62,9 @@ class ImageStore(context: Context) {
         return loaded
     }
 
-    private fun decode(path: String): Bitmap? = runCatching {
-        assets.open(path).use { BitmapFactory.decodeStream(it) }
+    private fun decode(path: String, sample: Int = 1): Bitmap? = runCatching {
+        assets.open(path).use { BitmapFactory.decodeStream(it, null, BitmapFactory.Options().apply { inSampleSize = sample }) }
     }.getOrNull()
-
-    private fun scaleDown(source: Bitmap, factor: Int): Bitmap {
-        val w = (source.width / factor).coerceAtLeast(1)
-        val h = (source.height / factor).coerceAtLeast(1)
-        return Bitmap.createScaledBitmap(source, w, h, true)
-    }
 
     /**
      * Separable box blur. Runs once per wallpaper on a 320x180 bitmap, so the

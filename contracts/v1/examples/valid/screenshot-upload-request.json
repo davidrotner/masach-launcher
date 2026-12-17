@@ -1,0 +1,19 @@
+{
+  "protocolVersion": "1.0",
+  "requestId": "shot_synthetic_0001",
+  "deviceId": "dev_synthetic_living",
+  "instanceId": "instance_synthetic_0001",
+  "capturedAt": "2026-12-16T10:00:05Z",
+  "format": "png",
+  "width": 1,
+  "height": 1,
+  "bytes": 68,
+  "sha256": "142713a69bfc68969e9a205fceb95605d696cbf18ecc083c13a6b5e95ee53c8c",
+  "imageBase64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9RYVFHYAAAAASUVORK5CYII=",
+  "physicalRemoteConfirmed": true,
+  "approvalChannel": "physical_remote_local_modal",
+  "foreground": "home",
+  "captureScope": "masach_home_window",
+  "protectedContentExcluded": true,
+  "externalAppExcluded": true
+}

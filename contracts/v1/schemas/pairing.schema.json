@@ -1,0 +1,852 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.masach.invalid/v1/schemas/pairing.schema.json",
+  "title": "Masach v1 pairing bootstrap and physical approval",
+  "$defs": {
+    "PairingChallengeRequest": {
+      "type": "object",
+      "required": [
+        "protocolVersion",
+        "purpose"
+      ],
+      "properties": {
+        "protocolVersion": {
+          "$ref": "common.schema.json#/$defs/ProtocolVersion"
+        },
+        "purpose": {
+          "type": "string",
+          "enum": [
+            "tv_claim",
+            "browser_claim"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "PairingChallengeResponse": {
+      "type": "object",
+      "required": [
+        "protocolVersion",
+        "challengeId",
+        "nonce",
+        "purpose",
+        "expiresAt"
+      ],
+      "properties": {
+        "protocolVersion": {
+          "$ref": "common.schema.json#/$defs/ProtocolVersion"
+        },
+        "challengeId": {
+          "$ref": "common.schema.json#/$defs/OpaqueId"
+        },
+        "nonce": {
+          "$ref": "common.schema.json#/$defs/Nonce"
+        },
+        "purpose": {
+          "type": "string",
+          "enum": [
+            "tv_claim",
+            "browser_claim"
+          ]
+        },
+        "expiresAt": {
+          "$ref": "common.schema.json#/$defs/Timestamp"
+        }
+      },
+      "additionalProperties": true
+    },
+    "PairingClaimRequest": {
+      "type": "object",
+      "required": [
+        "protocolVersion",
+        "kind",
+        "code",
+        "challengeId",
+        "clientPublicKey",
+        "proof"
+      ],
+      "properties": {
+        "protocolVersion": {
+          "$ref": "common.schema.json#/$defs/ProtocolVersion"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "tv",
+            "browser"
+          ]
+        },
+        "code": {
+          "$ref": "common.schema.json#/$defs/PairingCode"
+        },
+        "challengeId": {
+          "$ref": "common.schema.json#/$defs/OpaqueId"
+        },
+        "clientPublicKey": {
+          "$ref": "common.schema.json#/$defs/PublicKeyJwk"
+        },
+        "proof": {
+          "$ref": "common.schema.json#/$defs/ProofSignature"
+        },
+        "tvInfo": {
+          "$ref": "common.schema.json#/$defs/DeviceVersionInfo"
+        }
+      },
+      "additionalProperties": false
+    },
+    "PairingClaimPendingResponse": {
+      "type": "object",
+      "required": [
+        "protocolVersion",
+        "claimId",
+        "pollSecret",
+        "kind",
+        "status",
+        "verificationNumber",
+        "expiresAt"
+      ],
+      "properties": {
+        "protocolVersion": {
+          "$ref": "common.schema.json#/$defs/ProtocolVersion"
+        },
+        "claimId": {
+          "$ref": "common.schema.json#/$defs/OpaqueId"
+        },
+        "pollSecret": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{32,128}$"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "tv",
+            "browser"
+          ]
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "pending_console_approval",
+            "pending_physical_approval"
+          ]
+        },
+        "verificationNumber": {
+          "$ref": "common.schema.json#/$defs/VerificationNumber"
+        },
+        "expiresAt": {
+          "$ref": "common.schema.json#/$defs/Timestamp"
+        }
+      },
+      "additionalProperties": true
+    },
+    "PairingClaimStatusRequest": {
+      "type": "object",
+      "required": [
+        "protocolVersion",
+        "pollSecret"
+      ],
+      "properties": {
+        "protocolVersion": {
+          "$ref": "common.schema.json#/$defs/ProtocolVersion"
+        },
+        "pollSecret": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{32,128}$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "TvCertificateBundle": {
+      "type": "object",
+      "required": [
+        "deviceId",
+        "roomId",
+        "roomName",
+        "certificateChainPem",
+        "certificateFingerprintSha256",
+        "notBefore",
+        "notAfter"
+      ],
+      "properties": {
+        "deviceId": {
+          "$ref": "common.schema.json#/$defs/OpaqueId"
+        },
+        "roomId": {
+          "$ref": "common.schema.json#/$defs/OpaqueId"
+        },
+        "roomName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "certificateChainPem": {
+          "$ref": "common.schema.json#/$defs/CertificateChainPem"
+        },
+        "certificateFingerprintSha256": {
+          "$ref": "common.schema.json#/$defs/Sha256Hex"
+        },
+        "notBefore": {
+          "$ref": "common.schema.json#/$defs/Timestamp"
+        },
+        "notAfter": {
+          "$ref": "common.schema.json#/$defs/Timestamp"
+        }
+      },
+      "additionalProperties": true
+    },
+    "PairingClaimStatusPending": {
+      "type": "object",
+      "required": [
+        "protocolVersion",
+        "claimId",
+        "kind",
+        "status",
+        "verificationNumber",
+        "expiresAt"
+      ],
+      "properties": {
+        "protocolVersion": {
+          "$ref": "common.schema.json#/$defs/ProtocolVersion"
+        },
+        "claimId": {
+          "$ref": "common.schema.json#/$defs/OpaqueId"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "tv",
+            "browser"
+          ]
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "pending_console_approval",
+            "pending_physical_approval"
+          ]
+        },
+        "verificationNumber": {
+          "$ref": "common.schema.json#/$defs/VerificationNumber"
+        },
+        "expiresAt": {
+          "$ref": "common.schema.json#/$defs/Timestamp"
+        }
+      },
+      "additionalProperties": true
+    },
+    "PairingClaimStatusApprovedTv": {
+      "type": "object",
+      "required": [
+        "protocolVersion",
+        "claimId",
+        "kind",
+        "status",
+        "enrollment"
+      ],
+      "properties": {
+        "protocolVersion": {
+          "$ref": "common.schema.json#/$defs/ProtocolVersion"
+        },
+        "claimId": {
+          "$ref": "common.schema.json#/$defs/OpaqueId"
+        },
+        "kind": {
+          "const": "tv"
+        },
+        "status": {
+          "const": "approved"
+        },
+        "enrollment": {
+          "$ref": "#/$defs/TvCertificateBundle"
+        }
+      },
+      "additionalProperties": true
+    },
+    "PairingClaimStatusApprovedBrowser": {
+      "type": "object",
+      "required": [
+        "protocolVersion",
+        "claimId",
+        "kind",
+        "status",
+        "grant"
+      ],
+      "properties": {
+        "protocolVersion": {
+          "$ref": "common.schema.json#/$defs/ProtocolVersion"
+        },
+        "claimId": {
+          "$ref": "common.schema.json#/$defs/OpaqueId"
+        },
+        "kind": {
+          "const": "browser"
+        },
+        "status": {
+          "const": "approved"
+        },
+        "grant": {
+          "$ref": "grant.schema.json#/$defs/GrantSummary"
+        }
+      },
+      "additionalProperties": true
+    },
+    "PairingClaimStatusRejected": {
+      "type": "object",
+      "required": [
+        "protocolVersion",
+        "claimId",
+        "kind",
+        "status",
+        "reason"
+      ],
+      "properties": {
+        "protocolVersion": {
+          "$ref": "common.schema.json#/$defs/ProtocolVersion"
+        },
+        "claimId": {
+          "$ref": "common.schema.json#/$defs/OpaqueId"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "tv",
+            "browser"
+          ]
+        },
+        "status": {
+          "const": "rejected"
+        },
+        "reason": {
+          "type": "string",
+          "enum": [
+            "console_rejected",
+            "tv_rejected"
+          ]
+        }
+      },
+      "additionalProperties": true
+    },
+    "PairingClaimStatusTerminal": {
+      "type": "object",
+      "required": [
+        "protocolVersion",
+        "claimId",
+        "kind",
+        "status"
+      ],
+      "properties": {
+        "protocolVersion": {
+          "$ref": "common.schema.json#/$defs/ProtocolVersion"
+        },
+        "claimId": {
+          "$ref": "common.schema.json#/$defs/OpaqueId"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "tv",
+            "browser"
+          ]
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "expired",
+            "consumed"
+          ]
+        }
+      },
+      "additionalProperties": true
+    },
+    "PairingClaimStatusResponse": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/PairingClaimStatusPending"
+        },
+        {
+          "$ref": "#/$defs/PairingClaimStatusApprovedTv"
+        },
+        {
+          "$ref": "#/$defs/PairingClaimStatusApprovedBrowser"
+        },
+        {
+          "$ref": "#/$defs/PairingClaimStatusRejected"
+        },
+        {
+          "$ref": "#/$defs/PairingClaimStatusTerminal"
+        }
+      ]
+    },
+    "ConsoleInvitationRequest": {
+      "type": "object",
+      "required": [
+        "protocolVersion",
+        "roomName"
+      ],
+      "properties": {
+        "protocolVersion": {
+          "$ref": "common.schema.json#/$defs/ProtocolVersion"
+        },
+        "roomName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[^\\u0000-\\u001F\\u007F]+$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "ConsoleInvitationResponse": {
+      "type": "object",
+      "required": [
+        "protocolVersion",
+        "invitationId",
+        "roomName",
+        "code",
+        "expiresAt",
+        "maxAttempts",
+        "status"
+      ],
+      "properties": {
+        "protocolVersion": {
+          "$ref": "common.schema.json#/$defs/ProtocolVersion"
+        },
+        "invitationId": {
+          "$ref": "common.schema.json#/$defs/OpaqueId"
+        },
+        "roomName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "code": {
+          "$ref": "common.schema.json#/$defs/PairingCode"
+        },
+        "expiresAt": {
+          "$ref": "common.schema.json#/$defs/Timestamp"
+        },
+        "maxAttempts": {
+          "const": 5
+        },
+        "status": {
+          "const": "open"
+        }
+      },
+      "additionalProperties": true
+    },
+    "ConsolePendingClaim": {
+      "type": "object",
+      "required": [
+        "claimId",
+        "invitationId",
+        "roomName",
+        "verificationNumber",
+        "publicKeyThumbprintSha256",
+        "status",
+        "expiresAt"
+      ],
+      "properties": {
+        "claimId": {
+          "$ref": "common.schema.json#/$defs/OpaqueId"
+        },
+        "invitationId": {
+          "$ref": "common.schema.json#/$defs/OpaqueId"
+        },
+        "roomName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "verificationNumber": {
+          "$ref": "common.schema.json#/$defs/VerificationNumber"
+        },
+        "publicKeyThumbprintSha256": {
+          "$ref": "common.schema.json#/$defs/Sha256Hex"
+        },
+        "status": {
+          "const": "pending_console_approval"
+        },
+        "expiresAt": {
+          "$ref": "common.schema.json#/$defs/Timestamp"
+        }
+      },
+      "additionalProperties": true
+    },
+    "ConsolePendingClaimsResponse": {
+      "type": "object",
+      "required": [
+        "protocolVersion",
+        "claims"
+      ],
+      "properties": {
+        "protocolVersion": {
+          "$ref": "common.schema.json#/$defs/ProtocolVersion"
+        },
+        "claims": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ConsolePendingClaim"
+          },
+          "maxItems": 64
+        }
+      },
+      "additionalProperties": true
+    },
+    "PairingDecisionRequest": {
+      "type": "object",
+      "required": [
+        "protocolVersion",
+        "decision",
+        "verificationNumber"
+      ],
+      "properties": {
+        "protocolVersion": {
+          "$ref": "common.schema.json#/$defs/ProtocolVersion"
+        },
+        "decision": {
+          "type": "string",
+          "enum": [
+            "approve",
+            "reject"
+          ]
+        },
+        "verificationNumber": {
+          "$ref": "common.schema.json#/$defs/VerificationNumber"
+        }
+      },
+      "additionalProperties": false
+    },
+    "PairingDecisionResponse": {
+      "type": "object",
+      "required": [
+        "protocolVersion",
+        "claimId",
+        "status",
+        "decidedAt"
+      ],
+      "properties": {
+        "protocolVersion": {
+          "$ref": "common.schema.json#/$defs/ProtocolVersion"
+        },
+        "claimId": {
+          "$ref": "common.schema.json#/$defs/OpaqueId"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "approved",
+            "rejected"
+          ]
+        },
+        "decidedAt": {
+          "$ref": "common.schema.json#/$defs/Timestamp"
+        },
+        "grantId": {
+          "oneOf": [
+            {
+              "$ref": "common.schema.json#/$defs/OpaqueId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": true
+    },
+    "TvPairingSessionRequest": {
+      "type": "object",
+      "required": [
+        "protocolVersion",
+        "requestedRole"
+      ],
+      "properties": {
+        "protocolVersion": {
+          "$ref": "common.schema.json#/$defs/ProtocolVersion"
+        },
+        "requestedRole": {
+          "$ref": "common.schema.json#/$defs/Role"
+        }
+      },
+      "additionalProperties": false
+    },
+    "TvPairingSessionResponse": {
+      "type": "object",
+      "required": [
+        "protocolVersion",
+        "pairingSessionId",
+        "room",
+        "requestedRole",
+        "code",
+        "verificationNumber",
+        "fixedUrl",
+        "expiresAt",
+        "maxAttempts"
+      ],
+      "properties": {
+        "protocolVersion": {
+          "$ref": "common.schema.json#/$defs/ProtocolVersion"
+        },
+        "pairingSessionId": {
+          "$ref": "common.schema.json#/$defs/OpaqueId"
+        },
+        "room": {
+          "type": "object",
+          "required": [
+            "id",
+            "name"
+          ],
+          "properties": {
+            "id": {
+              "$ref": "common.schema.json#/$defs/OpaqueId"
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            }
+          },
+          "additionalProperties": true
+        },
+        "requestedRole": {
+          "$ref": "common.schema.json#/$defs/Role"
+        },
+        "code": {
+          "$ref": "common.schema.json#/$defs/PairingCode"
+        },
+        "verificationNumber": {
+          "$ref": "common.schema.json#/$defs/VerificationNumber"
+        },
+        "fixedUrl": {
+          "$ref": "common.schema.json#/$defs/PublicHttpsUrl"
+        },
+        "expiresAt": {
+          "$ref": "common.schema.json#/$defs/Timestamp"
+        },
+        "maxAttempts": {
+          "const": 5
+        }
+      },
+      "additionalProperties": true
+    },
+    "TvPairingPendingClaim": {
+      "type": "object",
+      "required": [
+        "claimId",
+        "requestedRole",
+        "room",
+        "verificationNumber",
+        "status",
+        "expiresAt"
+      ],
+      "properties": {
+        "claimId": {
+          "$ref": "common.schema.json#/$defs/OpaqueId"
+        },
+        "requestedRole": {
+          "$ref": "common.schema.json#/$defs/Role"
+        },
+        "room": {
+          "type": "object",
+          "required": [
+            "id",
+            "name"
+          ],
+          "properties": {
+            "id": {
+              "$ref": "common.schema.json#/$defs/OpaqueId"
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            }
+          },
+          "additionalProperties": true
+        },
+        "verificationNumber": {
+          "$ref": "common.schema.json#/$defs/VerificationNumber"
+        },
+        "status": {
+          "const": "pending_physical_approval"
+        },
+        "expiresAt": {
+          "$ref": "common.schema.json#/$defs/Timestamp"
+        }
+      },
+      "additionalProperties": true
+    },
+    "TvPairingSessionStatusResponse": {
+      "type": "object",
+      "required": [
+        "protocolVersion",
+        "pairingSessionId",
+        "status",
+        "expiresAt",
+        "claims"
+      ],
+      "properties": {
+        "protocolVersion": {
+          "$ref": "common.schema.json#/$defs/ProtocolVersion"
+        },
+        "pairingSessionId": {
+          "$ref": "common.schema.json#/$defs/OpaqueId"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "open",
+            "consumed",
+            "expired",
+            "cancelled"
+          ]
+        },
+        "expiresAt": {
+          "$ref": "common.schema.json#/$defs/Timestamp"
+        },
+        "claims": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/TvPairingPendingClaim"
+          },
+          "maxItems": 16
+        }
+      },
+      "additionalProperties": true
+    },
+    "TvPairingDecisionRequest": {
+      "type": "object",
+      "required": [
+        "protocolVersion",
+        "decision",
+        "verificationNumber",
+        "physicalRemoteConfirmed",
+        "approvalChannel"
+      ],
+      "properties": {
+        "protocolVersion": {
+          "$ref": "common.schema.json#/$defs/ProtocolVersion"
+        },
+        "decision": {
+          "type": "string",
+          "enum": [
+            "approve",
+            "reject"
+          ]
+        },
+        "verificationNumber": {
+          "$ref": "common.schema.json#/$defs/VerificationNumber"
+        },
+        "physicalRemoteConfirmed": {
+          "const": true
+        },
+        "approvalChannel": {
+          "const": "physical_remote_local_modal"
+        }
+      },
+      "additionalProperties": false
+    },
+    "TvCertificateRenewalChallengeRequest": {
+      "type": "object",
+      "description": "mTLS-only renewal challenge request. Device/room binding is derived from the authenticated TV client certificate; clients MUST NOT supply deviceId, roomId or a certificate fingerprint.",
+      "required": [
+        "protocolVersion",
+        "purpose"
+      ],
+      "properties": {
+        "protocolVersion": {
+          "$ref": "common.schema.json#/$defs/ProtocolVersion"
+        },
+        "purpose": {
+          "const": "tv_renewal"
+        }
+      },
+      "additionalProperties": false
+    },
+    "TvCertificateRenewalChallengeResponse": {
+      "type": "object",
+      "description": "Single-use renewal challenge bound to the authenticated mTLS TV device, current room and authenticated certificate fingerprint. Distinct from unauthenticated tv_claim/browser_claim enrollment challenges.",
+      "required": [
+        "protocolVersion",
+        "challengeId",
+        "nonce",
+        "purpose",
+        "deviceId",
+        "roomId",
+        "authCertificateFingerprintSha256",
+        "expiresAt"
+      ],
+      "properties": {
+        "protocolVersion": {
+          "$ref": "common.schema.json#/$defs/ProtocolVersion"
+        },
+        "challengeId": {
+          "$ref": "common.schema.json#/$defs/OpaqueId"
+        },
+        "nonce": {
+          "$ref": "common.schema.json#/$defs/Nonce"
+        },
+        "purpose": {
+          "const": "tv_renewal"
+        },
+        "deviceId": {
+          "$ref": "common.schema.json#/$defs/OpaqueId"
+        },
+        "roomId": {
+          "$ref": "common.schema.json#/$defs/OpaqueId"
+        },
+        "authCertificateFingerprintSha256": {
+          "$ref": "common.schema.json#/$defs/Sha256Hex"
+        },
+        "expiresAt": {
+          "$ref": "common.schema.json#/$defs/Timestamp"
+        }
+      },
+      "additionalProperties": true
+    },
+    "TvCertificateRenewalRequest": {
+      "type": "object",
+      "required": [
+        "protocolVersion",
+        "challengeId",
+        "clientPublicKey",
+        "proof"
+      ],
+      "properties": {
+        "protocolVersion": {
+          "$ref": "common.schema.json#/$defs/ProtocolVersion"
+        },
+        "challengeId": {
+          "$ref": "common.schema.json#/$defs/OpaqueId"
+        },
+        "clientPublicKey": {
+          "$ref": "common.schema.json#/$defs/PublicKeyJwk"
+        },
+        "proof": {
+          "$ref": "common.schema.json#/$defs/ProofSignature"
+        }
+      },
+      "additionalProperties": false
+    },
+    "TvCertificateRenewalResponse": {
+      "type": "object",
+      "required": [
+        "protocolVersion",
+        "renewedAt",
+        "enrollment"
+      ],
+      "properties": {
+        "protocolVersion": {
+          "$ref": "common.schema.json#/$defs/ProtocolVersion"
+        },
+        "renewedAt": {
+          "$ref": "common.schema.json#/$defs/Timestamp"
+        },
+        "enrollment": {
+          "$ref": "#/$defs/TvCertificateBundle"
+        }
+      },
+      "additionalProperties": true
+    }
+  }
+}

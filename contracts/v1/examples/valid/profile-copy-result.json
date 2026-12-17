@@ -1,0 +1,23 @@
+{
+  "protocolVersion": "1.0",
+  "sourceDeviceId": "dev_synthetic_living",
+  "targetDeviceId": "dev_synthetic_bedroom",
+  "applied": true,
+  "revision": 19,
+  "etag": "\"masach-profile-v1:19:owner\"",
+  "fields": [
+    "order",
+    "hidden"
+  ],
+  "copiedPackageIds": [
+    "com.example.synthetic.gallery"
+  ],
+  "missingFromTargetPackageIds": [
+    "com.example.synthetic.settings",
+    "com.example.synthetic.player"
+  ],
+  "preservedTargetOnlyPackageIds": [
+    "com.example.synthetic.maps",
+    "com.example.synthetic.music"
+  ]
+}

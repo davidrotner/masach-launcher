@@ -1,0 +1,18 @@
+{
+  "type": "command",
+  "protocolVersion": "1.0",
+  "connectionId": "conn_synthetic_0001",
+  "targetInstanceId": "instance_synthetic_0001",
+  "issuedAt": "2026-12-16T10:00:00Z",
+  "requestId": "req_synthetic_link_0002",
+  "sequence": 4,
+  "expiresAt": "2026-12-16T10:00:10Z",
+  "role": "guest_share",
+  "grantId": "grant_synthetic_guest_001",
+  "action": "openLink",
+  "params": {
+    "url": "https://media.example.com/videos/synthetic.mp4",
+    "openMode": "auto",
+    "approvalMode": "tv_physical_per_item"
+  }
+}

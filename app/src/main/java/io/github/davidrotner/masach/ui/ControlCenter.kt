@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -36,6 +37,9 @@ import io.github.davidrotner.masach.data.SystemMetrics
 
 private val PanelEase = CubicBezierEasing(0.2f, 0.75f, 0.2f, 1f)
 
+internal const val ControlColumns = 5
+internal const val ControlCardCount = 11
+
 data class ControlCard(
     val label: String,
     val value: String,
@@ -44,9 +48,10 @@ data class ControlCard(
 )
 
 /**
- * MENU panel. Same glass as the dock, five cards, one action per card.
- * Everything on it is either read-only or our own state; see SystemMetrics for
- * what is deliberately not attempted.
+ * MENU panel. Same glass as the dock, one action per card. Everything on it is
+ * either read-only or our own state; see SystemMetrics for what is deliberately
+ * not attempted. The grid wraps the appended pairing card into a third row
+ * without moving the original ten card indexes.
  */
 @Composable
 fun ControlCenter(
@@ -85,7 +90,7 @@ fun ControlCenter(
                 .align(Alignment.BottomCenter)
                 .padding(bottom = d.px(115f))
                 .fillMaxWidth()
-                .height(d.px(452f))
+                .height(d.px(700f))
                 .padding(horizontal = d.px(104f))
                 .graphicsLayer { translationY = (1f - appear) * with(density) { d.px(40f).toPx() } }
                 .shadow(elevation = d.px(24f), shape = shape, clip = false)
@@ -133,16 +138,25 @@ fun ControlCenter(
                     )
                 }
                 Spacer(Modifier.height(d.px(34f)))
-                Row(
-                    Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(d.px(20f)),
+                Column(
+                    Modifier.fillMaxWidth().weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(d.px(20f)),
                 ) {
-                    cards.forEachIndexed { index, card ->
-                        ControlTile(
-                            card = card,
-                            focused = index == focusedIndex,
-                            modifier = Modifier.weight(1f),
-                        )
+                    cards.chunked(ControlColumns).forEachIndexed { rowIndex, rowCards ->
+                        Row(
+                            Modifier.fillMaxWidth().weight(1f),
+                            horizontalArrangement = Arrangement.spacedBy(d.px(20f)),
+                        ) {
+                            rowCards.forEachIndexed { columnIndex, card ->
+                                val index = rowIndex * ControlColumns + columnIndex
+                                ControlTile(
+                                    card = card,
+                                    focused = index == focusedIndex,
+                                    modifier = Modifier.weight(1f),
+                                )
+                            }
+                            repeat(ControlColumns - rowCards.size) { Spacer(Modifier.weight(1f)) }
+                        }
                     }
                 }
             }
@@ -166,7 +180,7 @@ private fun ControlTile(card: ControlCard, focused: Boolean, modifier: Modifier 
 
     Column(
         modifier = modifier
-            .height(d.px(300f))
+            .fillMaxHeight()
             .graphicsLayer { scaleX = scale; scaleY = scale }
             .drawBehind {
                 if (focused) {
@@ -304,7 +318,7 @@ object ControlCards {
             label = "זיכרון",
             value = "${snapshot.usedMemMb}",
             detail = "מתוך ${snapshot.totalMemMb} MB",
-            action = "שחרר עומס",
+            action = if (android.os.Build.VERSION.SDK_INT >= 34) "ניהול יישומים" else "שחרר עומס",
         ),
         ControlCard(
             label = "אחסון",
@@ -327,7 +341,7 @@ object ControlCards {
         ControlCard(
             label = "בדיקת שלט",
             value = "$appCount",
-            detail = "אפליקציות בסרגל",
+            detail = "אפליקציות",
             action = "פתח בדיקה",
         ),
     )

@@ -1,0 +1,13 @@
+{
+  "type": "transfer.approval_required",
+  "protocolVersion": "1.0",
+  "connectionId": "conn_synthetic_0001",
+  "targetInstanceId": "instance_synthetic_0001",
+  "requestId": "trappr_synthetic_video_0001",
+  "role": "guest_share",
+  "grantId": "grant_synthetic_guest_001",
+  "approvalMode": "tv_physical_per_item",
+  "mediaType": "video/mp4",
+  "sizeBytes": 2097152,
+  "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+}

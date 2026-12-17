@@ -1,0 +1,13 @@
+{
+  "type": "update.command",
+  "protocolVersion": "1.0",
+  "connectionId": "conn_synthetic_0001",
+  "targetInstanceId": "instance_synthetic_0001",
+  "issuedAt": "2026-12-16T10:00:00Z",
+  "expiresAt": "2026-12-16T10:00:05Z",
+  "role": "room_owner",
+  "requestId": "req_synthetic_upd_0001",
+  "sequence": 7,
+  "action": "check",
+  "params": {}
+}

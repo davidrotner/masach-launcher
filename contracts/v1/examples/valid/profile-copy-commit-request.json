@@ -1,0 +1,14 @@
+{
+  "protocolVersion": "1.0",
+  "sourceDeviceId": "dev_synthetic_living",
+  "sourceEtag": "\"masach-profile-v1:17:owner\"",
+  "fields": [
+    "order",
+    "hidden"
+  ],
+  "confirmed": true,
+  "acknowledgedMissingPackageIds": [
+    "com.example.synthetic.settings",
+    "com.example.synthetic.player"
+  ]
+}

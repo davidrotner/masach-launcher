@@ -1,0 +1,11 @@
+{
+  "type": "hello.reject",
+  "protocolVersion": "1.0",
+  "code": "protocol_version_mismatch",
+  "supportedProtocol": {
+    "min": "1.0",
+    "max": "1.0"
+  },
+  "message": "גרסת הפרוטוקול אינה תואמת. יש לעדכן את מסך ולצמד מחדש במידת הצורך.",
+  "supportCode": "SUP-VER001"
+}

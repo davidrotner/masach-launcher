@@ -1,0 +1,30 @@
+{
+  "type": "hello.ack",
+  "protocolVersion": "1.0",
+  "supportedProtocol": {
+    "min": "1.0",
+    "max": "1.0"
+  },
+  "negotiatedProtocol": "1.0",
+  "connectionId": "conn_synthetic_0001",
+  "deviceId": "dev_synthetic_living",
+  "instanceId": "instance_synthetic_0001",
+  "serverTime": "2026-12-16T10:00:00Z",
+  "heartbeatIntervalMs": 15000,
+  "heartbeatTimeoutMs": 45000,
+  "commandExpiryMs": 2000,
+  "openLinkExpiryMs": 10000,
+  "updateCommandExpiryMs": 5000,
+  "dedupeWindowMs": 600000,
+  "hubCapabilities": {
+    "commandBroker": true,
+    "openLinkRelay": true,
+    "profileEtags": true,
+    "updateCommands": true,
+    "grantRevocation": true,
+    "appCatalog": true,
+    "profileAtomicCommit": true,
+    "localFieldTyping": true,
+    "homeScreenshot": true
+  }
+}

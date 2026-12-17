@@ -1,0 +1,12 @@
+{
+  "protocolVersion": "1.0",
+  "deviceId": "dev_synthetic_living",
+  "requestId": "shot_synthetic_0001",
+  "mimeType": "image/png",
+  "bytes": 68,
+  "width": 1,
+  "height": 1,
+  "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "capturedAt": "2026-12-16T10:00:05Z",
+  "imageBase64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9RYVFHYAAAAASUVORK5CYII="
+}

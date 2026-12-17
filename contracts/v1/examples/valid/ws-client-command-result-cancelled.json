@@ -1,0 +1,13 @@
+{
+  "type": "command.result",
+  "protocolVersion": "1.0",
+  "deviceId": "dev_synthetic_living",
+  "instanceId": "instance_synthetic_0001",
+  "requestId": "req_synthetic_cmd_0003",
+  "sequence": 6,
+  "status": "cancelled",
+  "completedAt": "2026-12-16T10:00:02Z",
+  "duplicate": false,
+  "result": null,
+  "rejection": null
+}

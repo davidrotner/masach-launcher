@@ -1,0 +1,10 @@
+{
+  "protocolVersion": "1.0",
+  "transferId": "transfer_synthetic_0001",
+  "state": "uploading",
+  "receivedBytes": 1048576,
+  "nextOffset": 1048576,
+  "maxChunkBytes": 4194304,
+  "updatedAt": "2026-12-16T10:00:02Z",
+  "expiresAt": "2026-12-16T12:00:00Z"
+}

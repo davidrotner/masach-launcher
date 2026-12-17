@@ -1,0 +1,286 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.masach.invalid/v1/schemas/profile.schema.json",
+  "title": "Masach v1 room profile, ETag concurrency and owner-only room copy (2.1)",
+  "$defs": {
+    "ProfileEtag": {
+      "type": "string",
+      "pattern": "^\"masach-profile-v1:[0-9]+:(owner|family)\"$"
+    },
+    "ProfileOwnerEtag": {
+      "type": "string",
+      "pattern": "^\"masach-profile-v1:[0-9]+:owner\"$"
+    },
+    "ProfileEditableFields": {
+      "type": "object",
+      "required": ["schemaVersion", "selectionMode", "order", "hidden", "wallpaperId", "motionEnabled", "nickname", "roomName"],
+      "properties": {
+        "schemaVersion": {"const": 1},
+        "selectionMode": {"type": "string", "enum": ["all", "selected"]},
+        "order": {
+          "type": "array",
+          "items": {"$ref": "common.schema.json#/$defs/PackageName"},
+          "uniqueItems": true,
+          "maxItems": 512
+        },
+        "hidden": {
+          "type": "array",
+          "items": {"$ref": "common.schema.json#/$defs/PackageName"},
+          "uniqueItems": true,
+          "maxItems": 512
+        },
+        "wallpaperId": {"type": "string", "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"},
+        "motionEnabled": {"type": "boolean"},
+        "nickname": {"type": "string", "maxLength": 32, "pattern": "^[^\\u0000-\\u001F\\u007F]*$"},
+        "roomName": {"type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[^\\u0000-\\u001F\\u007F]+$"}
+      },
+      "additionalProperties": false
+    },
+    "ProfileDocument": {
+      "type": "object",
+      "required": [
+        "schemaVersion",
+        "view",
+        "revision",
+        "etag",
+        "selectionMode",
+        "order",
+        "hidden",
+        "wallpaperId",
+        "motionEnabled",
+        "nickname",
+        "roomName"
+      ],
+      "properties": {
+        "schemaVersion": {"const": 1},
+        "view": {"const": "owner"},
+        "revision": {"type": "integer", "minimum": 0},
+        "etag": {"$ref": "#/$defs/ProfileEtag"},
+        "selectionMode": {"type": "string", "enum": ["all", "selected"]},
+        "order": {
+          "type": "array",
+          "items": {"$ref": "common.schema.json#/$defs/PackageName"},
+          "uniqueItems": true,
+          "maxItems": 512
+        },
+        "hidden": {
+          "type": "array",
+          "items": {"$ref": "common.schema.json#/$defs/PackageName"},
+          "uniqueItems": true,
+          "maxItems": 512
+        },
+        "wallpaperId": {"type": "string", "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"},
+        "motionEnabled": {"type": "boolean"},
+        "nickname": {"type": "string", "maxLength": 32, "pattern": "^[^\\u0000-\\u001F\\u007F]*$"},
+        "roomName": {"type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[^\\u0000-\\u001F\\u007F]+$"}
+      },
+      "additionalProperties": true
+    },
+    "ProfileWriteRequest": {
+      "allOf": [
+        {"$ref": "#/$defs/ProfileEditableFields"}
+      ]
+    },
+    "ProfileWriteResult": {
+      "type": "object",
+      "required": ["protocolVersion", "deviceId", "applied", "revision", "etag"],
+      "properties": {
+        "protocolVersion": {"$ref": "common.schema.json#/$defs/ProtocolVersion"},
+        "deviceId": {"$ref": "common.schema.json#/$defs/OpaqueId"},
+        "applied": {"const": true},
+        "revision": {"type": "integer", "minimum": 1},
+        "etag": {"$ref": "#/$defs/ProfileOwnerEtag"}
+      },
+      "additionalProperties": true
+    },
+    "ProfileVisibleApp": {
+      "type": "object",
+      "required": ["packageId", "label"],
+      "properties": {
+        "packageId": {"$ref": "common.schema.json#/$defs/PackageName"},
+        "label": {"type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[^\\u0000-\\u001F\\u007F]+$"}
+      },
+      "additionalProperties": true
+    },
+    "ProfileFamilyView": {
+      "type": "object",
+      "required": ["schemaVersion", "view", "revision", "etag", "visibleApps"],
+      "properties": {
+        "schemaVersion": {"const": 1},
+        "view": {"const": "family_remote"},
+        "revision": {"type": "integer", "minimum": 0},
+        "etag": {"type": "string", "pattern": "^\"masach-profile-v1:[0-9]+:family\"$"},
+        "visibleApps": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/ProfileVisibleApp"},
+          "maxItems": 512
+        }
+      },
+      "additionalProperties": true
+    },
+    "ProfileCopyField": {
+      "type": "string",
+      "enum": ["selectionMode", "order", "hidden", "wallpaperId", "motionEnabled", "roomName", "nickname"]
+    },
+    "ProfileCopyPreviewRequest": {
+      "type": "object",
+      "required": ["protocolVersion", "sourceDeviceId", "fields"],
+      "properties": {
+        "protocolVersion": {"$ref": "common.schema.json#/$defs/ProtocolVersion"},
+        "sourceDeviceId": {"$ref": "common.schema.json#/$defs/OpaqueId"},
+        "fields": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/ProfileCopyField"},
+          "uniqueItems": true,
+          "minItems": 1,
+          "maxItems": 7
+        }
+      },
+      "additionalProperties": false
+    },
+    "ProfileCopyPreviewResponse": {
+      "type": "object",
+      "required": [
+        "protocolVersion",
+        "sourceDeviceId",
+        "targetDeviceId",
+        "sourceRevision",
+        "targetRevision",
+        "sourceEtag",
+        "targetEtag",
+        "fields",
+        "current",
+        "proposed",
+        "changedFields",
+        "sharedPackageIds",
+        "missingFromTargetPackageIds",
+        "preservedTargetOnlyPackageIds",
+        "requiresExplicitConfirmation"
+      ],
+      "properties": {
+        "protocolVersion": {"$ref": "common.schema.json#/$defs/ProtocolVersion"},
+        "sourceDeviceId": {"$ref": "common.schema.json#/$defs/OpaqueId"},
+        "targetDeviceId": {"$ref": "common.schema.json#/$defs/OpaqueId"},
+        "sourceRevision": {"type": "integer", "minimum": 0},
+        "targetRevision": {"type": "integer", "minimum": 0},
+        "sourceEtag": {"$ref": "#/$defs/ProfileOwnerEtag"},
+        "targetEtag": {"$ref": "#/$defs/ProfileOwnerEtag"},
+        "fields": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/ProfileCopyField"},
+          "uniqueItems": true,
+          "minItems": 1,
+          "maxItems": 7
+        },
+        "current": {"$ref": "#/$defs/ProfileEditableFields"},
+        "proposed": {"$ref": "#/$defs/ProfileEditableFields"},
+        "changedFields": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/ProfileCopyField"},
+          "uniqueItems": true,
+          "maxItems": 7
+        },
+        "sharedPackageIds": {
+          "type": "array",
+          "items": {"$ref": "common.schema.json#/$defs/PackageName"},
+          "uniqueItems": true,
+          "maxItems": 512
+        },
+        "missingFromTargetPackageIds": {
+          "type": "array",
+          "items": {"$ref": "common.schema.json#/$defs/PackageName"},
+          "uniqueItems": true,
+          "maxItems": 512
+        },
+        "preservedTargetOnlyPackageIds": {
+          "type": "array",
+          "items": {"$ref": "common.schema.json#/$defs/PackageName"},
+          "uniqueItems": true,
+          "maxItems": 512
+        },
+        "requiresExplicitConfirmation": {"const": true}
+      },
+      "additionalProperties": true
+    },
+    "ProfileCopyCommitRequest": {
+      "type": "object",
+      "required": [
+        "protocolVersion",
+        "sourceDeviceId",
+        "sourceEtag",
+        "fields",
+        "confirmed",
+        "acknowledgedMissingPackageIds"
+      ],
+      "properties": {
+        "protocolVersion": {"$ref": "common.schema.json#/$defs/ProtocolVersion"},
+        "sourceDeviceId": {"$ref": "common.schema.json#/$defs/OpaqueId"},
+        "sourceEtag": {"$ref": "#/$defs/ProfileOwnerEtag"},
+        "fields": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/ProfileCopyField"},
+          "uniqueItems": true,
+          "minItems": 1,
+          "maxItems": 7
+        },
+        "confirmed": {"const": true},
+        "acknowledgedMissingPackageIds": {
+          "type": "array",
+          "items": {"$ref": "common.schema.json#/$defs/PackageName"},
+          "uniqueItems": true,
+          "maxItems": 512
+        }
+      },
+      "additionalProperties": false
+    },
+    "ProfileCopyResult": {
+      "type": "object",
+      "required": [
+        "protocolVersion",
+        "sourceDeviceId",
+        "targetDeviceId",
+        "applied",
+        "revision",
+        "etag",
+        "fields",
+        "copiedPackageIds",
+        "missingFromTargetPackageIds",
+        "preservedTargetOnlyPackageIds"
+      ],
+      "properties": {
+        "protocolVersion": {"$ref": "common.schema.json#/$defs/ProtocolVersion"},
+        "sourceDeviceId": {"$ref": "common.schema.json#/$defs/OpaqueId"},
+        "targetDeviceId": {"$ref": "common.schema.json#/$defs/OpaqueId"},
+        "applied": {"const": true},
+        "revision": {"type": "integer", "minimum": 1},
+        "etag": {"$ref": "#/$defs/ProfileOwnerEtag"},
+        "fields": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/ProfileCopyField"},
+          "uniqueItems": true,
+          "minItems": 1,
+          "maxItems": 7
+        },
+        "copiedPackageIds": {
+          "type": "array",
+          "items": {"$ref": "common.schema.json#/$defs/PackageName"},
+          "uniqueItems": true,
+          "maxItems": 512
+        },
+        "missingFromTargetPackageIds": {
+          "type": "array",
+          "items": {"$ref": "common.schema.json#/$defs/PackageName"},
+          "uniqueItems": true,
+          "maxItems": 512
+        },
+        "preservedTargetOnlyPackageIds": {
+          "type": "array",
+          "items": {"$ref": "common.schema.json#/$defs/PackageName"},
+          "uniqueItems": true,
+          "maxItems": 512
+        }
+      },
+      "additionalProperties": true
+    }
+  }
+}

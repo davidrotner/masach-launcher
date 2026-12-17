@@ -1,0 +1,27 @@
+{
+  "name": "מסך · שלט",
+  "short_name": "מסך",
+  "description": "שלט ביתי למסך — צימוד מאובטח, ניווט, קישורים ועדכונים.",
+  "lang": "he",
+  "dir": "rtl",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#26242A",
+  "theme_color": "#26242A",
+  "icons": [
+    {
+      "src": "/assets/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

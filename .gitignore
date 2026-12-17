@@ -1,5 +1,6 @@
 # Android / Gradle
 .gradle/
+/.kotlin/
 build/
 local.properties
 *.iml
@@ -9,7 +10,6 @@ captures/
 .cxx/
 *.apk
 *.aab
-!docs/**/*.apk
 # OS
 .DS_Store
 # Node (design tooling)
@@ -24,4 +24,10 @@ build/
 
 # signing
 *.jks
+*.p12
+*.P12
 keystore.properties
+
+# Local deployment evidence, device snapshots and handoff
+/.codex/phase0/
+/.codex/task-handoff.md

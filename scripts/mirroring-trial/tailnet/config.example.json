@@ -1,0 +1,21 @@
+{
+  "schema": "masach-tailnet-trial/v1",
+  "explicit_opt_in": false,
+  "nuc_host": "nuc.tailnet.ts.net",
+  "bind_port": 8454,
+  "tailnet_ip": "100.101.102.103",
+  "lan_ip": "192.168.1.20",
+  "approved_peers": [
+    {
+      "label": "iphone",
+      "address": "100.101.102.104",
+      "network": "tailnet"
+    },
+    {
+      "label": "tv",
+      "address": "192.168.1.50",
+      "network": "lan"
+    }
+  ],
+  "lifetime_seconds": 900
+}

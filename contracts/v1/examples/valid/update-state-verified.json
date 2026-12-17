@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "revision": 9,
+  "updatedAt": "2026-12-17T10:00:00Z",
+  "installPolicy": "tv_physical_remote_only",
+  "installed": {
+    "versionName": "1.2.0",
+    "versionCode": 3,
+    "channel": "stable",
+    "gitRevision": "abcdef0"
+  },
+  "autoUpdate": {
+    "mode": "manual",
+    "updatedAt": "2026-12-16T10:00:00Z"
+  },
+  "lastCheck": {
+    "status": "succeeded",
+    "checkedAt": "2026-12-17T10:00:00Z",
+    "errorCode": null
+  },
+  "availableUpdate": null,
+  "download": {
+    "status": "none",
+    "bytesDownloaded": 0,
+    "totalBytes": null,
+    "verifiedSha256": null,
+    "startedAt": null,
+    "completedAt": null,
+    "errorCode": null
+  },
+  "install": {
+    "status": "verified",
+    "approvalPolicy": "tv_physical_remote_only",
+    "requestedVersionCode": 3,
+    "approvedAt": "2026-12-16T10:00:10Z",
+    "installerOpenedAt": "2026-12-16T10:00:10Z",
+    "verifiedVersionCode": 3,
+    "verifiedAt": "2026-12-17T10:00:00Z",
+    "errorCode": null
+  },
+  "verification": {
+    "status": "verified",
+    "expectedVersionCode": 3,
+    "reportedVersionCode": 3,
+    "verifiedAt": "2026-12-17T10:00:00Z"
+  }
+}

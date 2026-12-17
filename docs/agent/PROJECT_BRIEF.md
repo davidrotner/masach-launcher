@@ -39,6 +39,6 @@ Replace the stock Android TV launcher on a Xiaomi Mi Box S (Android 9, 2GB RAM, 
 
 ## References
 
-- Visual language: `~/Documents/FreeKtuviot/design/brand-book.html`, `brand-sketches-v2.html`, `brand-sketches-v3.html`
-- Second reference: `~/Documents/scrapis-tv` (landing page styles)
-- Mockups from the first design pass: `~/.t3/scratch/2026-12-11-apk-usb-3370c9e5/mockups/`
+- Visual language: local brand reference files `brand-book.html`, `brand-sketches-v2.html`, `brand-sketches-v3.html` (outside this repo)
+- Second reference: local `scrapis-tv` landing-page project (outside this repo)
+- Mockups from the first design pass: local scratch `mockups/` directory (outside this repo; not tracked)

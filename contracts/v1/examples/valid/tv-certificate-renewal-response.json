@@ -1,0 +1,15 @@
+{
+  "protocolVersion": "1.0",
+  "renewedAt": "2026-12-16T10:00:02Z",
+  "enrollment": {
+    "deviceId": "dev_synthetic_living",
+    "roomId": "room_synthetic_living",
+    "roomName": "סלון לדוגמה",
+    "certificateChainPem": [
+      "-----BEGIN CERTIFICATE-----\nU1lOVEhFVElDLU5PVC1BLVJFQUwtQ0VSVA==\n-----END CERTIFICATE-----"
+    ],
+    "certificateFingerprintSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "notBefore": "2026-12-16T10:00:00Z",
+    "notAfter": "2026-12-17T10:00:00Z"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "type": "screenshot.request",
+  "protocolVersion": "1.0",
+  "connectionId": "conn_synthetic_0001",
+  "targetInstanceId": "instance_synthetic_0001",
+  "requestId": "shot_synthetic_0001",
+  "issuedAt": "2026-12-16T10:00:00Z",
+  "expiresAt": "2026-12-16T10:00:30Z",
+  "role": "family_remote",
+  "grantId": "grant_synthetic_owner_001",
+  "approvalMode": "physical_remote_per_capture",
+  "captureScope": "masach_home_window",
+  "format": "png",
+  "maxBytes": 4194304
+}

@@ -1,0 +1,62 @@
+{
+  "type": "state",
+  "protocolVersion": "1.0",
+  "deviceId": "dev_synthetic_living",
+  "instanceId": "instance_synthetic_0001",
+  "state": {
+    "stateRevision": 20,
+    "reportedAt": "2026-12-16T10:00:10Z",
+    "foreground": "external_app",
+    "remote": {
+      "status": "paused",
+      "acceptingCommands": false,
+      "reason": "home_not_foreground"
+    },
+    "playback": {
+      "status": "handed_off_to_app",
+      "route": "external_browser",
+      "requestId": "req_synthetic_link_0002",
+      "errorCode": null,
+      "firstFrameAt": null,
+      "updatedAt": "2026-12-16T10:00:10Z"
+    },
+    "localApproval": {
+      "active": false,
+      "kind": null
+    },
+    "profileRevision": 20,
+    "capabilities": {
+      "supportedActions": [
+        "nav.left",
+        "nav.right",
+        "nav.up",
+        "nav.down",
+        "select",
+        "back",
+        "openApp",
+        "openLink",
+        "stopPlayback"
+      ],
+      "link": {
+        "serviceAppRouting": true,
+        "builtInPlayer": true,
+        "externalBrowser": true,
+        "headPreflight": true,
+        "rangePreflight": true
+      },
+      "updates": {
+        "supported": true,
+        "modes": [
+          "manual",
+          "check_notify",
+          "check_auto_download"
+        ],
+        "tvOnlyInstallApproval": true
+      },
+      "profile": {
+        "etag": true,
+        "revision": true
+      }
+    }
+  }
+}

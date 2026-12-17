@@ -1,0 +1,11 @@
+{
+  "protocolVersion": "1.0",
+  "deviceId": "dev_synthetic_living",
+  "requestId": "shot_synthetic_0001",
+  "status": "pending_approval",
+  "acceptedAt": "2026-12-16T10:00:00Z",
+  "expiresAt": "2026-12-16T10:00:30Z",
+  "completedAt": null,
+  "image": null,
+  "rejection": null
+}

@@ -1,0 +1,123 @@
+name: Android checks
+
+"on":
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-checks-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Tests, lint and unsigned release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
+      PYTHONUNBUFFERED: "1"
+      TMPDIR: /tmp
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up full JDK 21
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: "3.13"
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f # v6.3.0
+        with:
+          node-version: "24"
+
+      - name: Set up Android SDK 34
+        uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
+        with:
+          packages: "platforms;android-34 build-tools;34.0.0"
+
+      - name: Install pinned Python dependencies
+        shell: bash
+        run: bash scripts/ci/setup-python.sh
+
+      - name: Verify CI toolchain
+        shell: bash
+        run: bash scripts/ci/verify-environment.sh
+
+      - name: Guard CI inputs and wrapper
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -e keystore.properties ] || [ -e local.properties ]; then
+            echo "keystore.properties and local.properties must not exist in CI" >&2
+            exit 1
+          fi
+          echo "498495120a03b9a6ab5d155f5de3c8f0d986a449153702fb80fc80e134484f17  gradle/wrapper/gradle-wrapper.jar" | sha256sum -c -
+
+      - name: Validate contracts offline
+        shell: bash
+        run: python3 -B contracts/validate.py
+
+      - name: Run contract unit tests
+        shell: bash
+        run: python3 -B -m unittest discover -s contracts/tests -v
+
+      - name: Run hub unit tests
+        shell: bash
+        run: python3 -B -m unittest discover -s hub/tests -t . -v
+
+      - name: Run remote JS unit tests
+        shell: bash
+        run: npm --prefix remote run test:unit
+
+      - name: Verify offline checks left a clean source tree
+        shell: bash
+        run: bash scripts/ci/assert-clean-tree.sh
+
+      - name: Run unit tests
+        run: scripts/build-local.sh :app:testDebugUnitTest --max-workers=1 --no-daemon
+
+      - name: Run Android lint
+        run: scripts/build-local.sh :app:lintDebug --max-workers=1 --no-daemon
+
+      - name: Build release without signing
+        run: scripts/build-local.sh :app:assembleRelease --max-workers=1 --no-daemon
+
+      - name: Verify unsigned release artifact (not signed approval)
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -e keystore.properties ]; then
+            echo "keystore.properties must not exist after build" >&2
+            exit 1
+          fi
+          if [ -e local.properties ]; then
+            echo "local.properties must not exist in CI" >&2
+            exit 1
+          fi
+          mapfile -t apks < <(find app/build/outputs/apk/release -maxdepth 1 -type f -name '*.apk' -print)
+          if [ "${#apks[@]}" -ne 1 ]; then
+            echo "Expected exactly one release APK, found ${#apks[@]}" >&2
+            exit 1
+          fi
+          apk="${apks[0]}"
+          echo "Release artifact: $apk"
+          sha256sum "$apk"
+          # Unsigned CI only: validates ZIP structure, manifest identity,
+          # SDK/HOME, source-matched assets and the asset allowlist; the signing
+          # tool must report a valid unsigned artifact or the step fails. A
+          # signed approval uses the separate pinned-certificate gate.
+          python3 -B scripts/release-check.py --ci-unsigned --repo . "$apk"

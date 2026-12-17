@@ -1,0 +1,19 @@
+{
+  "protocolVersion": "1.0",
+  "deviceId": "dev_synthetic_living",
+  "availability": "available",
+  "catalog": {
+    "revision": 3,
+    "reportedAt": "2026-12-16T10:00:00Z",
+    "visibleApps": [
+      {
+        "packageId": "com.example.synthetic.settings",
+        "label": "הגדרות"
+      },
+      {
+        "packageId": "com.example.synthetic.player",
+        "label": "נגן"
+      }
+    ]
+  }
+}

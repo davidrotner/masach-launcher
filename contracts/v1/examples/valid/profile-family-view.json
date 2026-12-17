@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "view": "family_remote",
+  "revision": 17,
+  "etag": "\"masach-profile-v1:17:family\"",
+  "visibleApps": [
+    {
+      "packageId": "com.example.synthetic.settings",
+      "label": "הגדרות לדוגמה"
+    },
+    {
+      "packageId": "com.example.synthetic.player",
+      "label": "נגן לדוגמה"
+    }
+  ]
+}

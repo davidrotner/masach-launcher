@@ -1,0 +1,11 @@
+{
+  "name": "masach-remote",
+  "private": true,
+  "type": "module",
+  "description": "Masach Remote static browser interface (served same-origin by the hub).",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs && node tests/browser-check.mjs",
+    "test:unit": "node --test tests/*.test.mjs",
+    "test:browser": "node tests/browser-check.mjs"
+  }
+}

@@ -1,0 +1,452 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.masach.invalid/v1/schemas/common.schema.json",
+  "title": "Masach v1 common definitions",
+  "$defs": {
+    "ProtocolVersion": {
+      "type": "string",
+      "const": "1.0"
+    },
+    "ProtocolVersionRange": {
+      "type": "object",
+      "required": [
+        "min",
+        "max"
+      ],
+      "properties": {
+        "min": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+$"
+        },
+        "max": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+$"
+        }
+      },
+      "additionalProperties": true
+    },
+    "Timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "minLength": 20,
+      "maxLength": 40
+    },
+    "SemverString": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(-[0-9A-Za-z.-]{1,32})?$",
+      "maxLength": 64
+    },
+    "OpaqueId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{7,127}$"
+    },
+    "RequestId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{7,127}$"
+    },
+    "Sha256Hex": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "Base64Url": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]+={0,2}$",
+      "minLength": 16,
+      "maxLength": 2048
+    },
+    "PairingCode": {
+      "type": "string",
+      "pattern": "^[0-9]{8}$"
+    },
+    "VerificationNumber": {
+      "type": "string",
+      "pattern": "^[0-9]{6}$"
+    },
+    "SupportCode": {
+      "type": "string",
+      "pattern": "^SUP-[A-Z0-9]{6}$"
+    },
+    "PublicKeyJwk": {
+      "type": "object",
+      "required": [
+        "kty",
+        "crv",
+        "x",
+        "y"
+      ],
+      "properties": {
+        "kty": {
+          "const": "EC"
+        },
+        "crv": {
+          "const": "P-256"
+        },
+        "x": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{43}$"
+        },
+        "y": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{43}$"
+        },
+        "use": {
+          "type": "string",
+          "const": "sig"
+        },
+        "alg": {
+          "type": "string",
+          "const": "ES256"
+        },
+        "ext": {
+          "type": "boolean",
+          "const": true
+        },
+        "key_ops": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "const": "verify"
+          },
+          "minItems": 1,
+          "maxItems": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "ProofSignature": {
+      "type": "object",
+      "required": [
+        "alg",
+        "signature"
+      ],
+      "properties": {
+        "alg": {
+          "const": "ES256"
+        },
+        "signature": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{86}$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "CertificatePem": {
+      "type": "string",
+      "pattern": "^-----BEGIN CERTIFICATE-----\\n[A-Za-z0-9+/=\\s]+-----END CERTIFICATE-----$",
+      "minLength": 64,
+      "maxLength": 16384
+    },
+    "CertificateChainPem": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/CertificatePem"
+      },
+      "minItems": 1,
+      "maxItems": 4
+    },
+    "PublicHttpsUrl": {
+      "type": "string",
+      "pattern": "^https://",
+      "minLength": 9,
+      "maxLength": 4096
+    },
+    "PackageName": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+$",
+      "minLength": 3,
+      "maxLength": 255
+    },
+    "Channel": {
+      "type": "string",
+      "enum": [
+        "stable",
+        "beta",
+        "debug"
+      ]
+    },
+    "DeviceVersionInfo": {
+      "type": "object",
+      "required": [
+        "versionName",
+        "versionCode",
+        "channel"
+      ],
+      "properties": {
+        "versionName": {
+          "$ref": "#/$defs/SemverString"
+        },
+        "versionCode": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2100000000
+        },
+        "channel": {
+          "$ref": "#/$defs/Channel"
+        },
+        "gitRevision": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{7,40}$"
+            },
+            {
+              "type": "string",
+              "const": "unknown"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": true
+    },
+    "CommandAction": {
+      "type": "string",
+      "enum": [
+        "nav.left",
+        "nav.right",
+        "nav.up",
+        "nav.down",
+        "select",
+        "back",
+        "openApp",
+        "openLink",
+        "stopPlayback",
+        "field.type"
+      ]
+    },
+    "LocalFieldToken": {
+      "description": "Closed, non-secret Masach-owned Home field identifier; never a password, IME or system field.",
+      "type": "string",
+      "enum": ["nickname"]
+    },
+    "LocalFieldFocus": {
+      "type": "object",
+      "required": ["token", "focusId"],
+      "properties": {
+        "token": {"$ref": "#/$defs/LocalFieldToken"},
+        "focusId": {"$ref": "#/$defs/OpaqueId"}
+      },
+      "additionalProperties": false
+    },
+    "LinkHandler": {
+      "type": "string",
+      "enum": [
+        "service_app",
+        "built_in_player",
+        "external_browser"
+      ]
+    },
+    "LinkFailureCode": {
+      "type": "string",
+      "enum": [
+        "invalid_url",
+        "forbidden_target",
+        "no_browser_available",
+        "player_unsupported_format",
+        "signed_token_external_handoff_requires_approval",
+        "preflight_timeout",
+        "network_unavailable",
+        "not_foreground",
+        "approval_modal_active",
+        "approval_rejected",
+        "approval_expired",
+        "handoff_not_controllable",
+        "no_media_evidence",
+        "device_busy"
+      ]
+    },
+    "UpdateMode": {
+      "type": "string",
+      "enum": [
+        "manual",
+        "check_notify",
+        "check_auto_download"
+      ]
+    },
+    "Role": {
+      "type": "string",
+      "enum": [
+        "room_owner",
+        "family_remote",
+        "guest_share"
+      ]
+    },
+    "Permission": {
+      "type": "string",
+      "enum": [
+        "device.read",
+        "remote.control",
+        "remote.open_app",
+        "apps.list_visible",
+        "link.share",
+        "profile.read",
+        "profile.write",
+        "grant.read",
+        "grant.revoke",
+        "update.read",
+        "update.request",
+        "transfer.create"
+      ]
+    },
+    "DeviceCapabilities": {
+      "type": "object",
+      "required": [
+        "supportedActions",
+        "link",
+        "updates",
+        "profile"
+      ],
+      "properties": {
+        "supportedActions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CommandAction"
+          },
+          "uniqueItems": true,
+          "minItems": 8,
+          "contains": {
+            "const": "openLink"
+          }
+        },
+        "link": {
+          "type": "object",
+          "required": [
+            "serviceAppRouting",
+            "builtInPlayer",
+            "externalBrowser",
+            "headPreflight",
+            "rangePreflight"
+          ],
+          "properties": {
+            "serviceAppRouting": {
+              "type": "boolean"
+            },
+            "builtInPlayer": {
+              "type": "boolean"
+            },
+            "externalBrowser": {
+              "type": "boolean"
+            },
+            "headPreflight": {
+              "type": "boolean"
+            },
+            "rangePreflight": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": true
+        },
+        "updates": {
+          "type": "object",
+          "required": [
+            "supported",
+            "modes",
+            "tvOnlyInstallApproval"
+          ],
+          "properties": {
+            "supported": {
+              "type": "boolean"
+            },
+            "modes": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/UpdateMode"
+              },
+              "uniqueItems": true,
+              "minItems": 1
+            },
+            "tvOnlyInstallApproval": {
+              "const": true
+            }
+          },
+          "additionalProperties": true
+        },
+        "profile": {
+          "type": "object",
+          "required": [
+            "etag",
+            "revision"
+          ],
+          "properties": {
+            "etag": {
+              "type": "boolean"
+            },
+            "revision": {
+              "type": "boolean"
+            },
+            "atomicCommit": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": true
+        },
+        "localFieldTyping": {
+          "type": "object",
+          "required": ["supported", "fieldTokens", "maxTextLength"],
+          "properties": {
+            "supported": {"type": "boolean"},
+            "fieldTokens": {
+              "type": "array",
+              "items": {"$ref": "#/$defs/LocalFieldToken"},
+              "uniqueItems": true,
+              "maxItems": 8
+            },
+            "maxTextLength": {"type": "integer", "minimum": 1, "maximum": 32}
+          },
+          "additionalProperties": true
+        },
+        "homeScreenshot": {
+          "type": "object",
+          "required": [
+            "supported",
+            "format",
+            "maxBytes",
+            "maxWidth",
+            "maxHeight",
+            "requiresPhysicalApprovalPerCapture",
+            "homeWindowOnly"
+          ],
+          "properties": {
+            "supported": {"type": "boolean"},
+            "format": {"const": "png"},
+            "maxBytes": {"type": "integer", "minimum": 1, "maximum": 4194304},
+            "maxWidth": {"type": "integer", "minimum": 1, "maximum": 4096},
+            "maxHeight": {"type": "integer", "minimum": 1, "maximum": 4096},
+            "requiresPhysicalApprovalPerCapture": {"const": true},
+            "homeWindowOnly": {"const": true}
+          },
+          "additionalProperties": true
+        },
+        "transfers": {
+          "description": "TV-reported 2.2 receiver/player capability. JPEG/PNG requires supported=true and images=true; MP4 video additionally requires explicit supported=true and video=true. Missing/false video fails closed for images-only TVs; absence of transfers fails closed for all media.",
+          "type": "object",
+          "required": ["supported", "images"],
+          "properties": {
+            "supported": {"type": "boolean"},
+            "images": {"type": "boolean"},
+            "video": {"type": "boolean"}
+          },
+          "additionalProperties": true
+        }
+      },
+      "additionalProperties": true
+    },
+    "ForegroundState": {
+      "type": "string",
+      "enum": [
+        "home",
+        "external_app",
+        "builtin_player",
+        "approval_modal",
+        "screen_off",
+        "unknown"
+      ]
+    },
+    "Nonce": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{43}$"
+    }
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "protocolVersion": "1.0",
+  "device": {
+    "id": "dev_synthetic_living",
+    "roomId": "room_synthetic_living",
+    "name": "סלון לדוגמה",
+    "versions": null,
+    "lastSeen": "2026-12-16T09:00:00Z",
+    "availability": "unavailable",
+    "state": null,
+    "capabilities": {
+      "supportedActions": [
+        "nav.left",
+        "nav.right",
+        "nav.up",
+        "nav.down",
+        "select",
+        "back",
+        "openApp",
+        "openLink",
+        "stopPlayback"
+      ],
+      "link": {
+        "serviceAppRouting": true,
+        "builtInPlayer": true,
+        "externalBrowser": true,
+        "headPreflight": true,
+        "rangePreflight": true
+      },
+      "updates": {
+        "supported": true,
+        "modes": [
+          "manual",
+          "check_notify",
+          "check_auto_download"
+        ],
+        "tvOnlyInstallApproval": true
+      },
+      "profile": {
+        "etag": true,
+        "revision": true
+      }
+    },
+    "revision": 0,
+    "access": {
+      "grantId": "grant_synthetic_owner_001",
+      "role": "room_owner"
+    }
+  }
+}

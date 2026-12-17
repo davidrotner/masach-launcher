@@ -1,0 +1,1115 @@
+{
+  "version": "1.0",
+  "fixtures": [
+    {
+      "file": "examples/valid/pairing-challenge-request.json",
+      "schema": "schemas/pairing.schema.json#/$defs/PairingChallengeRequest",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/pairing-challenge-response.json",
+      "schema": "schemas/pairing.schema.json#/$defs/PairingChallengeResponse",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/console-invitation-request.json",
+      "schema": "schemas/pairing.schema.json#/$defs/ConsoleInvitationRequest",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/console-invitation-response.json",
+      "schema": "schemas/pairing.schema.json#/$defs/ConsoleInvitationResponse",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/pairing-claim-tv-request.json",
+      "schema": "schemas/pairing.schema.json#/$defs/PairingClaimRequest",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/pairing-claim-browser-request.json",
+      "schema": "schemas/pairing.schema.json#/$defs/PairingClaimRequest",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/pairing-claim-pending-tv.json",
+      "schema": "schemas/pairing.schema.json#/$defs/PairingClaimPendingResponse",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/pairing-claim-pending-browser.json",
+      "schema": "schemas/pairing.schema.json#/$defs/PairingClaimPendingResponse",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/pairing-claim-status-approved-tv.json",
+      "schema": "schemas/pairing.schema.json#/$defs/PairingClaimStatusResponse",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/pairing-claim-status-approved-browser.json",
+      "schema": "schemas/pairing.schema.json#/$defs/PairingClaimStatusResponse",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/pairing-claim-status-pending.json",
+      "schema": "schemas/pairing.schema.json#/$defs/PairingClaimStatusResponse",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/pairing-claim-status-rejected.json",
+      "schema": "schemas/pairing.schema.json#/$defs/PairingClaimStatusResponse",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/console-pending-claims-response.json",
+      "schema": "schemas/pairing.schema.json#/$defs/ConsolePendingClaimsResponse",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/pairing-decision-request-console.json",
+      "schema": "schemas/pairing.schema.json#/$defs/PairingDecisionRequest",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/pairing-decision-response.json",
+      "schema": "schemas/pairing.schema.json#/$defs/PairingDecisionResponse",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/tv-pairing-session-request.json",
+      "schema": "schemas/pairing.schema.json#/$defs/TvPairingSessionRequest",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/tv-pairing-session-response.json",
+      "schema": "schemas/pairing.schema.json#/$defs/TvPairingSessionResponse",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/tv-pairing-session-status-response.json",
+      "schema": "schemas/pairing.schema.json#/$defs/TvPairingSessionStatusResponse",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/tv-pairing-decision-request.json",
+      "schema": "schemas/pairing.schema.json#/$defs/TvPairingDecisionRequest",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/tv-certificate-renewal-challenge-request.json",
+      "schema": "schemas/pairing.schema.json#/$defs/TvCertificateRenewalChallengeRequest",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/tv-certificate-renewal-challenge-response.json",
+      "schema": "schemas/pairing.schema.json#/$defs/TvCertificateRenewalChallengeResponse",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/tv-certificate-renewal-request.json",
+      "schema": "schemas/pairing.schema.json#/$defs/TvCertificateRenewalRequest",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/tv-certificate-renewal-response.json",
+      "schema": "schemas/pairing.schema.json#/$defs/TvCertificateRenewalResponse",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/session-response.json",
+      "schema": "schemas/session.schema.json#/$defs/SessionResponse",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/session-logout-response.json",
+      "schema": "schemas/session.schema.json#/$defs/SessionLogoutResponse",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/grant-summary-owner.json",
+      "schema": "schemas/grant.schema.json#/$defs/GrantSummary",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/grant-summary-family.json",
+      "schema": "schemas/grant.schema.json#/$defs/GrantSummary",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/grant-summary-guest.json",
+      "schema": "schemas/grant.schema.json#/$defs/GrantSummary",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/grants-list-response.json",
+      "schema": "schemas/grant.schema.json#/$defs/GrantsListResponse",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/grant-revocation-response.json",
+      "schema": "schemas/grant.schema.json#/$defs/GrantRevocationResponse",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/console-device-revoke-response.json",
+      "schema": "schemas/grant.schema.json#/$defs/ConsoleDeviceRevokeResponse",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/device-list-response.json",
+      "schema": "schemas/device.schema.json#/$defs/DeviceListResponse",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/device-response.json",
+      "schema": "schemas/device.schema.json#/$defs/DeviceResponse",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/device-response-approval-modal.json",
+      "schema": "schemas/device.schema.json#/$defs/DeviceResponse",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/device-response-playing.json",
+      "schema": "schemas/device.schema.json#/$defs/DeviceResponse",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/device-response-handed-off.json",
+      "schema": "schemas/device.schema.json#/$defs/DeviceResponse",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/device-response-unavailable.json",
+      "schema": "schemas/device.schema.json#/$defs/DeviceResponse",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/command-request-nav.json",
+      "schema": "schemas/command.schema.json#/$defs/CommandRequest",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/command-request-openapp.json",
+      "schema": "schemas/command.schema.json#/$defs/CommandRequest",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/command-request-openlink.json",
+      "schema": "schemas/command.schema.json#/$defs/CommandRequest",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/command-request-stop.json",
+      "schema": "schemas/command.schema.json#/$defs/CommandRequest",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/command-receipt-openlink.json",
+      "schema": "schemas/command.schema.json#/$defs/CommandReceiptResponse",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/command-status-applied-openlink.json",
+      "schema": "schemas/command.schema.json#/$defs/CommandStatusResponse",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/command-status-handedoff.json",
+      "schema": "schemas/command.schema.json#/$defs/CommandStatusResponse",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/command-status-pending.json",
+      "schema": "schemas/command.schema.json#/$defs/CommandStatusResponse",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/command-status-rejected.json",
+      "schema": "schemas/command.schema.json#/$defs/CommandStatusResponse",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/command-status-unknown.json",
+      "schema": "schemas/command.schema.json#/$defs/CommandStatusResponse",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/profile-document-owner.json",
+      "schema": "schemas/profile.schema.json#/$defs/ProfileDocument",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/profile-family-view.json",
+      "schema": "schemas/profile.schema.json#/$defs/ProfileFamilyView",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/profile-write-request.json",
+      "schema": "schemas/profile.schema.json#/$defs/ProfileWriteRequest",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/profile-write-result.json",
+      "schema": "schemas/profile.schema.json#/$defs/ProfileWriteResult",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/profile-conflict-error.json",
+      "schema": "schemas/error.schema.json#/$defs/ProfileConflictErrorResponse",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/update-state-downloaded.json",
+      "schema": "schemas/update.schema.json#/$defs/UpdateState",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/update-state-verified.json",
+      "schema": "schemas/update.schema.json#/$defs/UpdateState",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/update-state-awaiting-report.json",
+      "schema": "schemas/update.schema.json#/$defs/UpdateState",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/update-command-request-check.json",
+      "schema": "schemas/update.schema.json#/$defs/UpdateCommandRequest",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/update-command-request-setmode.json",
+      "schema": "schemas/update.schema.json#/$defs/UpdateCommandRequest",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/update-command-request-download.json",
+      "schema": "schemas/update.schema.json#/$defs/UpdateCommandRequest",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/update-command-receipt.json",
+      "schema": "schemas/update.schema.json#/$defs/UpdateCommandReceipt",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/update-command-status-acknowledged.json",
+      "schema": "schemas/update.schema.json#/$defs/UpdateCommandStatus",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/update-state-response.json",
+      "schema": "schemas/update.schema.json#/$defs/UpdateStateResponse",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/link-open-params.json",
+      "schema": "schemas/link.schema.json#/$defs/OpenLinkParams",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/audit-record.json",
+      "schema": "schemas/audit.schema.json#/$defs/AuditRecord",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/error-not-found.json",
+      "schema": "schemas/error.schema.json#/$defs/ErrorResponse",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/error-session-expired.json",
+      "schema": "schemas/error.schema.json#/$defs/ErrorResponse",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/error-rate-limited.json",
+      "schema": "schemas/error.schema.json#/$defs/ErrorResponse",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/error-device-unavailable.json",
+      "schema": "schemas/error.schema.json#/$defs/ErrorResponse",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/transfer-create-request-image.json",
+      "schema": "schemas/transfer.schema.json#/$defs/TransferCreateRequest",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/transfer-create-request-video.json",
+      "schema": "schemas/transfer.schema.json#/$defs/TransferCreateRequest",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/transfer-create-response.json",
+      "schema": "schemas/transfer.schema.json#/$defs/TransferCreateResponse",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/transfer-chunk-response.json",
+      "schema": "schemas/transfer.schema.json#/$defs/TransferChunkResponse",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/transfer-cancel-response.json",
+      "schema": "schemas/transfer.schema.json#/$defs/TransferCancelResponse",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/transfer-receipt.json",
+      "schema": "schemas/transfer.schema.json#/$defs/TransferReceipt",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/transfer-complete-request.json",
+      "schema": "schemas/transfer.schema.json#/$defs/TransferCompleteRequest",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/transfer-complete-response.json",
+      "schema": "schemas/transfer.schema.json#/$defs/TransferCompleteResponse",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/transfer-status-response.json",
+      "schema": "schemas/transfer.schema.json#/$defs/TransferStatusResponse",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/ws-client-hello.json",
+      "schema": "schemas/ws-client.schema.json",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/ws-client-state-home.json",
+      "schema": "schemas/ws-client.schema.json",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/ws-client-state-approval-modal.json",
+      "schema": "schemas/ws-client.schema.json",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/ws-client-state-playing.json",
+      "schema": "schemas/ws-client.schema.json",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/ws-client-state-handed-off.json",
+      "schema": "schemas/ws-client.schema.json",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/ws-client-heartbeat.json",
+      "schema": "schemas/ws-client.schema.json",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/ws-client-command-result-applied.json",
+      "schema": "schemas/ws-client.schema.json",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/ws-client-command-result-rejected.json",
+      "schema": "schemas/ws-client.schema.json",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/ws-client-command-result-cancelled.json",
+      "schema": "schemas/ws-client.schema.json",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/ws-client-update-result-applied.json",
+      "schema": "schemas/ws-client.schema.json",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/ws-client-update-result-rejected.json",
+      "schema": "schemas/ws-client.schema.json",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/ws-client-update-state.json",
+      "schema": "schemas/ws-client.schema.json",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/ws-client-error.json",
+      "schema": "schemas/ws-client.schema.json",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/ws-server-hello-ack.json",
+      "schema": "schemas/ws-server.schema.json",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/ws-server-hello-reject.json",
+      "schema": "schemas/ws-server.schema.json",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/ws-server-heartbeat-ack.json",
+      "schema": "schemas/ws-server.schema.json",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/ws-server-command-nav.json",
+      "schema": "schemas/ws-server.schema.json",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/ws-server-command-openapp.json",
+      "schema": "schemas/ws-server.schema.json",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/ws-server-command-openlink-owner.json",
+      "schema": "schemas/ws-server.schema.json",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/ws-server-command-openlink-guest.json",
+      "schema": "schemas/ws-server.schema.json",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/ws-server-command-stop.json",
+      "schema": "schemas/ws-server.schema.json",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/ws-server-command-cancel.json",
+      "schema": "schemas/ws-server.schema.json",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/ws-server-update-command-check.json",
+      "schema": "schemas/ws-server.schema.json",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/ws-server-update-command-setmode.json",
+      "schema": "schemas/ws-server.schema.json",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/ws-server-pairing-pending.json",
+      "schema": "schemas/ws-server.schema.json",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/ws-server-revoked.json",
+      "schema": "schemas/ws-server.schema.json",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/ws-server-error.json",
+      "schema": "schemas/ws-server.schema.json",
+      "expectValid": true
+    },
+    {
+      "file": "examples/invalid/pairing-claim-private-jwk.json",
+      "schema": "schemas/pairing.schema.json#/$defs/PairingClaimRequest",
+      "expectValid": false
+    },
+    {
+      "file": "examples/invalid/pairing-claim-bad-code.json",
+      "schema": "schemas/pairing.schema.json#/$defs/PairingClaimRequest",
+      "expectValid": false
+    },
+    {
+      "file": "examples/invalid/pairing-claim-pending-kind-status-mismatch.json",
+      "schema": "schemas/pairing.schema.json#/$defs/PairingClaimPendingResponse",
+      "expectValid": false
+    },
+    {
+      "file": "examples/invalid/console-invitation-bad-maxattempts.json",
+      "schema": "schemas/pairing.schema.json#/$defs/ConsoleInvitationResponse",
+      "expectValid": false
+    },
+    {
+      "file": "examples/invalid/tv-pairing-decision-network-approval.json",
+      "schema": "schemas/pairing.schema.json#/$defs/TvPairingDecisionRequest",
+      "expectValid": false
+    },
+    {
+      "file": "examples/invalid/tv-pairing-session-secret-in-url.json",
+      "schema": "schemas/pairing.schema.json#/$defs/TvPairingSessionResponse",
+      "expectValid": false
+    },
+    {
+      "file": "examples/invalid/tv-certificate-renewal-challenge-request-wrong-purpose.json",
+      "schema": "schemas/pairing.schema.json#/$defs/TvCertificateRenewalChallengeRequest",
+      "expectValid": false
+    },
+    {
+      "file": "examples/invalid/tv-certificate-renewal-challenge-request-device-spoof.json",
+      "schema": "schemas/pairing.schema.json#/$defs/TvCertificateRenewalChallengeRequest",
+      "expectValid": false
+    },
+    {
+      "file": "examples/invalid/tv-certificate-renewal-challenge-response-wrong-purpose.json",
+      "schema": "schemas/pairing.schema.json#/$defs/TvCertificateRenewalChallengeResponse",
+      "expectValid": false
+    },
+    {
+      "file": "examples/invalid/tv-certificate-renewal-challenge-response-bad-nonce.json",
+      "schema": "schemas/pairing.schema.json#/$defs/TvCertificateRenewalChallengeResponse",
+      "expectValid": false
+    },
+    {
+      "file": "examples/invalid/session-response-no-csrf.json",
+      "schema": "schemas/session.schema.json#/$defs/SessionResponse",
+      "expectValid": false
+    },
+    {
+      "file": "examples/invalid/grant-summary-bad-permissions.json",
+      "schema": "schemas/grant.schema.json#/$defs/GrantSummary",
+      "expectValid": false
+    },
+    {
+      "file": "examples/invalid/device-state-playing-external.json",
+      "schema": "schemas/device.schema.json#/$defs/DeviceState",
+      "expectValid": false
+    },
+    {
+      "file": "examples/invalid/device-state-playing-no-firstframe.json",
+      "schema": "schemas/device.schema.json#/$defs/DeviceState",
+      "expectValid": false
+    },
+    {
+      "file": "examples/invalid/device-state-modal-accepting.json",
+      "schema": "schemas/device.schema.json#/$defs/DeviceState",
+      "expectValid": false
+    },
+    {
+      "file": "examples/invalid/device-state-paused-active.json",
+      "schema": "schemas/device.schema.json#/$defs/DeviceState",
+      "expectValid": false
+    },
+    {
+      "file": "examples/invalid/command-request-unknown-action.json",
+      "schema": "schemas/command.schema.json#/$defs/CommandRequest",
+      "expectValid": false
+    },
+    {
+      "file": "examples/invalid/command-request-openapp-extra-param.json",
+      "schema": "schemas/command.schema.json#/$defs/CommandRequest",
+      "expectValid": false
+    },
+    {
+      "file": "examples/invalid/command-request-openlink-http.json",
+      "schema": "schemas/command.schema.json#/$defs/CommandRequest",
+      "expectValid": false
+    },
+    {
+      "file": "examples/invalid/command-request-openlink-userinfo.json",
+      "schema": "schemas/command.schema.json#/$defs/CommandRequest",
+      "expectValid": false
+    },
+    {
+      "file": "examples/invalid/command-request-openlink-nonstandard-port.json",
+      "schema": "schemas/command.schema.json#/$defs/CommandRequest",
+      "expectValid": false
+    },
+    {
+      "file": "examples/invalid/command-request-openlink-private-ip.json",
+      "schema": "schemas/command.schema.json#/$defs/CommandRequest",
+      "expectValid": false
+    },
+    {
+      "file": "examples/invalid/command-request-openlink-javascript.json",
+      "schema": "schemas/command.schema.json#/$defs/CommandRequest",
+      "expectValid": false
+    },
+    {
+      "file": "examples/invalid/command-status-applied-no-result.json",
+      "schema": "schemas/command.schema.json#/$defs/CommandStatusResponse",
+      "expectValid": false
+    },
+    {
+      "file": "examples/invalid/command-status-rejected-no-rejection.json",
+      "schema": "schemas/command.schema.json#/$defs/CommandStatusResponse",
+      "expectValid": false
+    },
+    {
+      "file": "examples/invalid/command-status-openlink-no-disposition.json",
+      "schema": "schemas/command.schema.json#/$defs/CommandStatusResponse",
+      "expectValid": false
+    },
+    {
+      "file": "examples/invalid/profile-hidden-not-in-order.json",
+      "schema": "schemas/profile.schema.json#/$defs/ProfileDocument",
+      "expectValid": false
+    },
+    {
+      "file": "examples/invalid/profile-document-weak-etag.json",
+      "schema": "schemas/profile.schema.json#/$defs/ProfileDocument",
+      "expectValid": false
+    },
+    {
+      "file": "examples/invalid/profile-write-request-with-revision.json",
+      "schema": "schemas/profile.schema.json#/$defs/ProfileWriteRequest",
+      "expectValid": false
+    },
+    {
+      "file": "examples/invalid/update-state-verified-mismatch.json",
+      "schema": "schemas/update.schema.json#/$defs/UpdateState",
+      "expectValid": false
+    },
+    {
+      "file": "examples/invalid/update-state-verified-no-report.json",
+      "schema": "schemas/update.schema.json#/$defs/UpdateState",
+      "expectValid": false
+    },
+    {
+      "file": "examples/invalid/update-command-request-install.json",
+      "schema": "schemas/update.schema.json#/$defs/UpdateCommandRequest",
+      "expectValid": false
+    },
+    {
+      "file": "examples/invalid/update-state-response-offline-fresh.json",
+      "schema": "schemas/update.schema.json#/$defs/UpdateStateResponse",
+      "expectValid": false
+    },
+    {
+      "file": "examples/invalid/error-includes-link.json",
+      "schema": "schemas/error.schema.json#/$defs/ErrorResponse",
+      "expectValid": false
+    },
+    {
+      "file": "examples/invalid/audit-record-with-url.json",
+      "schema": "schemas/audit.schema.json#/$defs/AuditRecord",
+      "expectValid": false
+    },
+    {
+      "file": "examples/invalid/transfer-create-image-too-big.json",
+      "schema": "schemas/transfer.schema.json#/$defs/TransferCreateRequest",
+      "expectValid": false
+    },
+    {
+      "file": "examples/invalid/transfer-complete-ready-no-receipt.json",
+      "schema": "schemas/transfer.schema.json#/$defs/TransferCompleteResponse",
+      "expectValid": false
+    },
+    {
+      "file": "examples/invalid/ws-server-transfer-approval-required-video-too-big.json",
+      "schema": "schemas/ws-server.schema.json#/$defs/TransferApprovalRequiredMessage",
+      "expectValid": false
+    },
+    {
+      "file": "examples/invalid/ws-client-state-playing-external.json",
+      "schema": "schemas/ws-client.schema.json",
+      "expectValid": false
+    },
+    {
+      "file": "examples/invalid/ws-client-state-modal-accepting.json",
+      "schema": "schemas/ws-client.schema.json",
+      "expectValid": false
+    },
+    {
+      "file": "examples/invalid/ws-server-command-shell.json",
+      "schema": "schemas/ws-server.schema.json",
+      "expectValid": false
+    },
+    {
+      "file": "examples/invalid/ws-server-command-click-too-long-expiry.json",
+      "schema": "schemas/ws-server.schema.json",
+      "expectValid": false
+    },
+    {
+      "file": "examples/invalid/ws-server-command-openlink-too-long-expiry.json",
+      "schema": "schemas/ws-server.schema.json",
+      "expectValid": false
+    },
+    {
+      "file": "examples/invalid/ws-server-command-openlink-missing-approval.json",
+      "schema": "schemas/ws-server.schema.json",
+      "expectValid": false
+    },
+    {
+      "file": "examples/invalid/ws-server-command-openlink-private-url.json",
+      "schema": "schemas/ws-server.schema.json",
+      "expectValid": false
+    },
+    {
+      "file": "examples/invalid/ws-server-command-sequence-zero.json",
+      "schema": "schemas/ws-server.schema.json",
+      "expectValid": false
+    },
+    {
+      "file": "examples/invalid/ws-server-command-nav-with-params.json",
+      "schema": "schemas/ws-server.schema.json",
+      "expectValid": false
+    },
+    {
+      "file": "examples/invalid/ws-client-command-result-applied-no-result.json",
+      "schema": "schemas/ws-client.schema.json",
+      "expectValid": false
+    },
+    {
+      "file": "examples/valid/pairing-claim-status-consumed.json",
+      "schema": "schemas/pairing.schema.json#/$defs/PairingClaimStatusResponse",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/command-status-cancelled.json",
+      "schema": "schemas/command.schema.json#/$defs/CommandStatusResponse",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/ws-client-app-catalog.json",
+      "schema": "schemas/catalog.schema.json#/$defs/AppCatalogMessage",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/app-catalog-response-available.json",
+      "schema": "schemas/catalog.schema.json#/$defs/AppCatalogResponse",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/app-catalog-response-empty.json",
+      "schema": "schemas/catalog.schema.json#/$defs/AppCatalogResponse",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/app-catalog-response-unknown.json",
+      "schema": "schemas/catalog.schema.json#/$defs/AppCatalogResponse",
+      "expectValid": true
+    },
+    {
+      "file": "examples/invalid/ws-client-app-catalog-duplicate-package.json",
+      "schema": "schemas/catalog.schema.json#/$defs/AppCatalogMessage",
+      "expectValid": false
+    },
+    {
+      "file": "examples/invalid/ws-client-app-catalog-label-control.json",
+      "schema": "schemas/catalog.schema.json#/$defs/AppCatalogMessage",
+      "expectValid": false
+    },
+    {
+      "file": "examples/invalid/ws-client-app-catalog-blank-label.json",
+      "schema": "schemas/catalog.schema.json#/$defs/AppCatalogMessage",
+      "expectValid": false
+    },
+    {
+      "file": "examples/invalid/ws-client-app-catalog-label-too-long.json",
+      "schema": "schemas/catalog.schema.json#/$defs/AppCatalogMessage",
+      "expectValid": false
+    },
+    {
+      "file": "examples/invalid/ws-client-app-catalog-oversized-count.json",
+      "schema": "schemas/catalog.schema.json#/$defs/AppCatalogMessage",
+      "expectValid": false
+    },
+    {
+      "file": "examples/invalid/app-catalog-response-available-null.json",
+      "schema": "schemas/catalog.schema.json#/$defs/AppCatalogResponse",
+      "expectValid": false
+    },
+    {
+      "file": "examples/invalid/app-catalog-response-unknown-with-catalog.json",
+      "schema": "schemas/catalog.schema.json#/$defs/AppCatalogResponse",
+      "expectValid": false
+    },
+    {
+      "file": "examples/invalid/ws-server-command-missing-role.json",
+      "schema": "schemas/ws-server.schema.json",
+      "expectValid": false
+    },
+    {
+      "file": "examples/invalid/ws-server-command-missing-grantid.json",
+      "schema": "schemas/ws-server.schema.json",
+      "expectValid": false
+    },
+    {
+      "file": "examples/invalid/ws-server-command-guest-nav.json",
+      "schema": "schemas/ws-server.schema.json",
+      "expectValid": false
+    },
+    {
+      "file": "examples/invalid/ws-server-command-role-in-params.json",
+      "schema": "schemas/ws-server.schema.json",
+      "expectValid": false
+    },
+    {
+      "file": "examples/invalid/ws-server-update-command-missing-grantid.json",
+      "schema": "schemas/ws-server.schema.json",
+      "expectValid": false
+    },
+    {
+      "file": "examples/valid/ws-server-profile-commit.json",
+      "schema": "schemas/ws-server.schema.json",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/ws-client-profile-result-applied.json",
+      "schema": "schemas/ws-client.schema.json",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/ws-client-profile-result-rejected.json",
+      "schema": "schemas/ws-client.schema.json",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/profile-copy-preview-request.json",
+      "schema": "schemas/profile.schema.json#/$defs/ProfileCopyPreviewRequest",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/profile-copy-preview-response.json",
+      "schema": "schemas/profile.schema.json#/$defs/ProfileCopyPreviewResponse",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/profile-copy-commit-request.json",
+      "schema": "schemas/profile.schema.json#/$defs/ProfileCopyCommitRequest",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/profile-copy-result.json",
+      "schema": "schemas/profile.schema.json#/$defs/ProfileCopyResult",
+      "expectValid": true
+    },
+    {
+      "file": "examples/invalid/profile-copy-preview-request-empty-fields.json",
+      "schema": "schemas/profile.schema.json#/$defs/ProfileCopyPreviewRequest",
+      "expectValid": false
+    },
+    {
+      "file": "examples/invalid/profile-copy-commit-request-unconfirmed.json",
+      "schema": "schemas/profile.schema.json#/$defs/ProfileCopyCommitRequest",
+      "expectValid": false
+    },
+    {
+      "file": "examples/invalid/profile-copy-preview-response-etag-mismatch.json",
+      "schema": "schemas/profile.schema.json#/$defs/ProfileCopyPreviewResponse",
+      "expectValid": false
+    },
+    {
+      "file": "examples/invalid/profile-copy-preview-response-hidden-not-in-order.json",
+      "schema": "schemas/profile.schema.json#/$defs/ProfileCopyPreviewResponse",
+      "expectValid": false
+    },
+    {
+      "file": "examples/invalid/ws-server-profile-commit-etag-mismatch.json",
+      "schema": "schemas/ws-server.schema.json",
+      "expectValid": false
+    },
+    {
+      "file": "examples/invalid/ws-server-profile-commit-too-long-expiry.json",
+      "schema": "schemas/ws-server.schema.json",
+      "expectValid": false
+    },
+    {
+      "file": "examples/invalid/ws-client-profile-result-applied-with-rejection.json",
+      "schema": "schemas/ws-client.schema.json",
+      "expectValid": false
+    },
+    {
+      "file": "examples/invalid/ws-client-profile-result-etag-mismatch.json",
+      "schema": "schemas/ws-client.schema.json",
+      "expectValid": false
+    },
+    {
+      "file": "examples/valid/ws-client-hello-local-2.1.json",
+      "schema": "schemas/ws-client.schema.json",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/ws-client-state-local-field.json",
+      "schema": "schemas/ws-client.schema.json",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/command-request-field-type.json",
+      "schema": "schemas/command.schema.json#/$defs/CommandRequest",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/ws-server-command-field-type.json",
+      "schema": "schemas/ws-server.schema.json",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/ws-client-command-result-field-typed.json",
+      "schema": "schemas/ws-client.schema.json",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/command-status-applied-field-typed.json",
+      "schema": "schemas/command.schema.json#/$defs/CommandStatusResponse",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/screenshot-request.json",
+      "schema": "schemas/screenshot.schema.json#/$defs/ScreenshotRequest",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/screenshot-receipt.json",
+      "schema": "schemas/screenshot.schema.json#/$defs/ScreenshotReceiptResponse",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/screenshot-status-pending.json",
+      "schema": "schemas/screenshot.schema.json#/$defs/ScreenshotStatusResponse",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/screenshot-status-ready.json",
+      "schema": "schemas/screenshot.schema.json#/$defs/ScreenshotStatusResponse",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/screenshot-status-rejected.json",
+      "schema": "schemas/screenshot.schema.json#/$defs/ScreenshotStatusResponse",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/screenshot-content.json",
+      "schema": "schemas/screenshot.schema.json#/$defs/ScreenshotContentResponse",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/screenshot-upload-request.json",
+      "schema": "schemas/screenshot.schema.json#/$defs/ScreenshotUploadRequest",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/screenshot-upload-response.json",
+      "schema": "schemas/screenshot.schema.json#/$defs/ScreenshotUploadResponse",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/ws-server-screenshot-request.json",
+      "schema": "schemas/ws-server.schema.json",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/ws-client-screenshot-result-rejected.json",
+      "schema": "schemas/ws-client.schema.json",
+      "expectValid": true
+    },
+    {
+      "file": "examples/invalid/command-request-field-type-bad-token.json",
+      "schema": "schemas/command.schema.json#/$defs/CommandRequest",
+      "expectValid": false
+    },
+    {
+      "file": "examples/invalid/command-request-field-type-control-char.json",
+      "schema": "schemas/command.schema.json#/$defs/CommandRequest",
+      "expectValid": false
+    },
+    {
+      "file": "examples/invalid/command-request-field-type-extra-param.json",
+      "schema": "schemas/command.schema.json#/$defs/CommandRequest",
+      "expectValid": false
+    },
+    {
+      "file": "examples/invalid/ws-server-command-field-type-family-role.json",
+      "schema": "schemas/ws-server.schema.json",
+      "expectValid": false
+    },
+    {
+      "file": "examples/invalid/ws-server-command-field-type-too-long-expiry.json",
+      "schema": "schemas/ws-server.schema.json",
+      "expectValid": false
+    },
+    {
+      "file": "examples/invalid/device-state-local-field-while-paused.json",
+      "schema": "schemas/ws-client.schema.json",
+      "expectValid": false
+    },
+    {
+      "file": "examples/invalid/ws-server-screenshot-request-family-role.json",
+      "schema": "schemas/ws-server.schema.json",
+      "expectValid": false
+    },
+    {
+      "file": "examples/invalid/ws-server-screenshot-request-too-long-expiry.json",
+      "schema": "schemas/ws-server.schema.json",
+      "expectValid": false
+    },
+    {
+      "file": "examples/invalid/ws-client-screenshot-result-rejected-without-rejection.json",
+      "schema": "schemas/ws-client.schema.json",
+      "expectValid": false
+    },
+    {
+      "file": "examples/invalid/screenshot-status-ready-without-image.json",
+      "schema": "schemas/screenshot.schema.json#/$defs/ScreenshotStatusResponse",
+      "expectValid": false
+    },
+    {
+      "file": "examples/invalid/screenshot-upload-request-hash-mismatch.json",
+      "schema": "schemas/screenshot.schema.json#/$defs/ScreenshotUploadRequest",
+      "expectValid": false
+    },
+    {
+      "file": "examples/invalid/screenshot-upload-request-external-app.json",
+      "schema": "schemas/screenshot.schema.json#/$defs/ScreenshotUploadRequest",
+      "expectValid": false
+    },
+    {
+      "file": "examples/invalid/screenshot-content-bad-hash.json",
+      "schema": "schemas/screenshot.schema.json#/$defs/ScreenshotContentResponse",
+      "expectValid": false
+    },
+    {
+      "file": "examples/valid/ws-client-profile-result-applied-duplicate.json",
+      "schema": "schemas/ws-client.schema.json",
+      "expectValid": true
+    },
+    {
+      "file": "examples/invalid/ws-client-profile-result-duplicate-rejected.json",
+      "schema": "schemas/ws-client.schema.json",
+      "expectValid": false
+    },
+    {
+      "file": "examples/valid/ws-server-transfer-ready.json",
+      "schema": "schemas/ws-server.schema.json#/$defs/TransferReadyMessage",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/ws-server-transfer-approval-required.json",
+      "schema": "schemas/ws-server.schema.json#/$defs/TransferApprovalRequiredMessage",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/ws-server-transfer-approval-required-video.json",
+      "schema": "schemas/ws-server.schema.json#/$defs/TransferApprovalRequiredMessage",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/ws-server-transfer-ready-video.json",
+      "schema": "schemas/ws-server.schema.json#/$defs/TransferReadyMessage",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/transfer-guest-approval-decision-request.json",
+      "schema": "schemas/transfer.schema.json#/$defs/TransferGuestApprovalDecisionRequest",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/transfer-guest-approval-decision-response.json",
+      "schema": "schemas/transfer.schema.json#/$defs/TransferGuestApprovalDecisionResponse",
+      "expectValid": true
+    },
+    {
+      "file": "examples/valid/ws-client-hello-transfers-2.2.json",
+      "schema": "schemas/ws-client.schema.json",
+      "expectValid": true
+    }
+  ]
+}

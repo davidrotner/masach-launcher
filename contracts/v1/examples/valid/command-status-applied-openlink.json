@@ -1,0 +1,16 @@
+{
+  "protocolVersion": "1.0",
+  "deviceId": "dev_synthetic_living",
+  "requestId": "req_synthetic_link_0001",
+  "action": "openLink",
+  "status": "applied",
+  "acceptedAt": "2026-12-16T10:00:00Z",
+  "expiresAt": "2026-12-16T10:00:10Z",
+  "completedAt": "2026-12-16T10:00:02Z",
+  "result": {
+    "outcome": "link_opened",
+    "disposition": "built_in_player_opening",
+    "handedOff": false
+  },
+  "rejection": null
+}

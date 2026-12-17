@@ -1,0 +1,78 @@
+{
+  "protocolVersion": "1.0",
+  "deviceId": "dev_synthetic_living",
+  "grants": [
+    {
+      "grantId": "grant_synthetic_owner_001",
+      "deviceId": "dev_synthetic_living",
+      "room": {
+        "id": "room_synthetic_living",
+        "name": "סלון לדוגמה"
+      },
+      "role": "room_owner",
+      "permissions": [
+        "device.read",
+        "remote.control",
+        "remote.open_app",
+        "link.share",
+        "profile.read",
+        "profile.write",
+        "grant.read",
+        "grant.revoke",
+        "update.read",
+        "update.request",
+        "transfer.create"
+      ],
+      "scope": {
+        "kind": "room"
+      },
+      "status": "active",
+      "createdAt": "2026-12-16T10:00:00Z",
+      "expiresAt": null,
+      "revokedAt": null
+    },
+    {
+      "grantId": "grant_synthetic_family_001",
+      "deviceId": "dev_synthetic_living",
+      "room": {
+        "id": "room_synthetic_living",
+        "name": "סלון לדוגמה"
+      },
+      "role": "family_remote",
+      "permissions": [
+        "device.read",
+        "remote.control",
+        "remote.open_app",
+        "apps.list_visible"
+      ],
+      "scope": {
+        "kind": "room"
+      },
+      "status": "active",
+      "createdAt": "2026-12-16T10:00:00Z",
+      "expiresAt": null,
+      "revokedAt": null
+    },
+    {
+      "grantId": "grant_synthetic_guest_001",
+      "deviceId": "dev_synthetic_living",
+      "room": {
+        "id": "room_synthetic_living",
+        "name": "סלון לדוגמה"
+      },
+      "role": "guest_share",
+      "permissions": [
+        "link.share"
+      ],
+      "scope": {
+        "kind": "single_link_item",
+        "remainingItems": 1,
+        "requiresTvApprovalPerItem": true
+      },
+      "status": "active",
+      "createdAt": "2026-12-16T10:00:00Z",
+      "expiresAt": "2026-12-16T11:00:00Z",
+      "revokedAt": null
+    }
+  ]
+}

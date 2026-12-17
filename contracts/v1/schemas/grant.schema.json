@@ -1,0 +1,106 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.masach.invalid/v1/schemas/grant.schema.json",
+  "title": "Masach v1 room grants and revocation",
+  "$defs": {
+    "GrantScope": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["kind"],
+          "properties": {
+            "kind": {"const": "room"}
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": ["kind", "remainingItems", "requiresTvApprovalPerItem"],
+          "properties": {
+            "kind": {"const": "single_link_item"},
+            "remainingItems": {"type": "integer", "minimum": 0, "maximum": 1},
+            "requiresTvApprovalPerItem": {"const": true}
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "GrantSummary": {
+      "type": "object",
+      "required": ["grantId", "deviceId", "room", "role", "permissions", "scope", "status", "createdAt", "expiresAt", "revokedAt"],
+      "properties": {
+        "grantId": {"$ref": "common.schema.json#/$defs/OpaqueId"},
+        "deviceId": {"$ref": "common.schema.json#/$defs/OpaqueId"},
+        "room": {
+          "type": "object",
+          "required": ["id", "name"],
+          "properties": {
+            "id": {"$ref": "common.schema.json#/$defs/OpaqueId"},
+            "name": {"type": "string", "minLength": 1, "maxLength": 64}
+          },
+          "additionalProperties": true
+        },
+        "role": {"$ref": "common.schema.json#/$defs/Role"},
+        "permissions": {
+          "type": "array",
+          "items": {"$ref": "common.schema.json#/$defs/Permission"},
+          "uniqueItems": true,
+          "minItems": 1
+        },
+        "scope": {"$ref": "#/$defs/GrantScope"},
+        "status": {"type": "string", "enum": ["active", "revoked"]},
+        "createdAt": {"$ref": "common.schema.json#/$defs/Timestamp"},
+        "expiresAt": {
+          "oneOf": [
+            {"$ref": "common.schema.json#/$defs/Timestamp"},
+            {"type": "null"}
+          ]
+        },
+        "revokedAt": {
+          "oneOf": [
+            {"$ref": "common.schema.json#/$defs/Timestamp"},
+            {"type": "null"}
+          ]
+        }
+      },
+      "additionalProperties": true
+    },
+    "GrantsListResponse": {
+      "type": "object",
+      "required": ["protocolVersion", "deviceId", "grants"],
+      "properties": {
+        "protocolVersion": {"$ref": "common.schema.json#/$defs/ProtocolVersion"},
+        "deviceId": {"$ref": "common.schema.json#/$defs/OpaqueId"},
+        "grants": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/GrantSummary"},
+          "maxItems": 128
+        }
+      },
+      "additionalProperties": true
+    },
+    "GrantRevocationResponse": {
+      "type": "object",
+      "required": ["protocolVersion", "grantId", "deviceId", "status", "revokedAt"],
+      "properties": {
+        "protocolVersion": {"$ref": "common.schema.json#/$defs/ProtocolVersion"},
+        "grantId": {"$ref": "common.schema.json#/$defs/OpaqueId"},
+        "deviceId": {"$ref": "common.schema.json#/$defs/OpaqueId"},
+        "status": {"const": "revoked"},
+        "revokedAt": {"$ref": "common.schema.json#/$defs/Timestamp"}
+      },
+      "additionalProperties": true
+    },
+    "ConsoleDeviceRevokeResponse": {
+      "type": "object",
+      "required": ["protocolVersion", "deviceId", "status", "revokedAt"],
+      "properties": {
+        "protocolVersion": {"$ref": "common.schema.json#/$defs/ProtocolVersion"},
+        "deviceId": {"$ref": "common.schema.json#/$defs/OpaqueId"},
+        "status": {"const": "revoked"},
+        "revokedAt": {"$ref": "common.schema.json#/$defs/Timestamp"}
+      },
+      "additionalProperties": true
+    }
+  }
+}

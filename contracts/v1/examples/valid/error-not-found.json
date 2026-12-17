@@ -1,0 +1,8 @@
+{
+  "error": {
+    "code": "not_found",
+    "message": "החדר או המשאב אינם זמינים. יש לרענן את הרשימה.",
+    "supportCode": "SUP-N0T000",
+    "retryable": false
+  }
+}

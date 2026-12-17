@@ -1,0 +1,344 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.masach.invalid/v1/schemas/update.schema.json",
+  "title": "Masach v1 owner-only per-room update state and commands",
+  "$defs": {
+    "UpdateErrorCode": {
+      "type": "string",
+      "enum": [
+        "network_unavailable",
+        "no_space",
+        "verification_failed",
+        "wrong_channel",
+        "cancelled",
+        "server_error",
+        "not_supported",
+        "signature_mismatch",
+        "version_not_higher",
+        "verification_timeout"
+      ]
+    },
+    "UpdateRejectionCode": {
+      "type": "string",
+      "enum": [
+        "update_busy",
+        "download_not_needed",
+        "update_unavailable",
+        "mode_invalid",
+        "not_supported",
+        "approval_modal_active",
+        "control_paused",
+        "expired",
+        "stale_instance",
+        "out_of_order",
+        "cancelled"
+      ]
+    },
+    "UpdateState": {
+      "type": "object",
+      "required": [
+        "schemaVersion",
+        "revision",
+        "updatedAt",
+        "installed",
+        "autoUpdate",
+        "lastCheck",
+        "availableUpdate",
+        "download",
+        "install",
+        "verification",
+        "installPolicy"
+      ],
+      "properties": {
+        "schemaVersion": {"const": 1},
+        "revision": {"type": "integer", "minimum": 0},
+        "updatedAt": {"$ref": "common.schema.json#/$defs/Timestamp"},
+        "installPolicy": {"const": "tv_physical_remote_only"},
+        "installed": {"$ref": "common.schema.json#/$defs/DeviceVersionInfo"},
+        "autoUpdate": {
+          "type": "object",
+          "required": ["mode", "updatedAt"],
+          "properties": {
+            "mode": {"$ref": "common.schema.json#/$defs/UpdateMode"},
+            "updatedAt": {"$ref": "common.schema.json#/$defs/Timestamp"}
+          },
+          "additionalProperties": true
+        },
+        "lastCheck": {
+          "type": "object",
+          "required": ["status", "checkedAt", "errorCode"],
+          "properties": {
+            "status": {"type": "string", "enum": ["never", "in_progress", "succeeded", "failed"]},
+            "checkedAt": {
+              "oneOf": [
+                {"$ref": "common.schema.json#/$defs/Timestamp"},
+                {"type": "null"}
+              ]
+            },
+            "errorCode": {
+              "oneOf": [
+                {"$ref": "#/$defs/UpdateErrorCode"},
+                {"type": "null"}
+              ]
+            }
+          },
+          "additionalProperties": true
+        },
+        "availableUpdate": {
+          "oneOf": [
+            {"type": "null"},
+            {
+              "type": "object",
+              "required": ["versionName", "versionCode", "channel", "sizeBytes", "releaseTag"],
+              "properties": {
+                "versionName": {"$ref": "common.schema.json#/$defs/SemverString"},
+                "versionCode": {"type": "integer", "minimum": 1, "maximum": 2100000000},
+                "channel": {"const": "stable"},
+                "sizeBytes": {"type": "integer", "minimum": 1, "maximum": 524288000},
+                "releaseTag": {"type": "string", "pattern": "^tv-v[0-9]+\\.[0-9]+\\.[0-9]+$", "maxLength": 64}
+              },
+              "additionalProperties": true
+            }
+          ]
+        },
+        "download": {
+          "type": "object",
+          "required": [
+            "status",
+            "bytesDownloaded",
+            "totalBytes",
+            "verifiedSha256",
+            "startedAt",
+            "completedAt",
+            "errorCode"
+          ],
+          "properties": {
+            "status": {"type": "string", "enum": ["none", "downloading", "verifying", "ready", "failed", "cancelled"]},
+            "bytesDownloaded": {"type": "integer", "minimum": 0, "maximum": 524288000},
+            "totalBytes": {
+              "oneOf": [
+                {"type": "integer", "minimum": 1, "maximum": 524288000},
+                {"type": "null"}
+              ]
+            },
+            "verifiedSha256": {
+              "oneOf": [
+                {"$ref": "common.schema.json#/$defs/Sha256Hex"},
+                {"type": "null"}
+              ]
+            },
+            "startedAt": {
+              "oneOf": [
+                {"$ref": "common.schema.json#/$defs/Timestamp"},
+                {"type": "null"}
+              ]
+            },
+            "completedAt": {
+              "oneOf": [
+                {"$ref": "common.schema.json#/$defs/Timestamp"},
+                {"type": "null"}
+              ]
+            },
+            "errorCode": {
+              "oneOf": [
+                {"$ref": "#/$defs/UpdateErrorCode"},
+                {"type": "null"}
+              ]
+            }
+          },
+          "additionalProperties": true
+        },
+        "install": {
+          "type": "object",
+          "required": [
+            "status",
+            "approvalPolicy",
+            "requestedVersionCode",
+            "approvedAt",
+            "installerOpenedAt",
+            "verifiedVersionCode",
+            "verifiedAt",
+            "errorCode"
+          ],
+          "properties": {
+            "status": {
+              "type": "string",
+              "enum": [
+                "idle",
+                "approval_available",
+                "awaiting_tv_approval",
+                "installing",
+                "installed_unverified",
+                "verified",
+                "failed"
+              ]
+            },
+            "approvalPolicy": {"const": "tv_physical_remote_only"},
+            "requestedVersionCode": {
+              "oneOf": [
+                {"type": "integer", "minimum": 1, "maximum": 2100000000},
+                {"type": "null"}
+              ]
+            },
+            "approvedAt": {
+              "oneOf": [
+                {"$ref": "common.schema.json#/$defs/Timestamp"},
+                {"type": "null"}
+              ]
+            },
+            "installerOpenedAt": {
+              "oneOf": [
+                {"$ref": "common.schema.json#/$defs/Timestamp"},
+                {"type": "null"}
+              ]
+            },
+            "verifiedVersionCode": {
+              "oneOf": [
+                {"type": "integer", "minimum": 1, "maximum": 2100000000},
+                {"type": "null"}
+              ]
+            },
+            "verifiedAt": {
+              "oneOf": [
+                {"$ref": "common.schema.json#/$defs/Timestamp"},
+                {"type": "null"}
+              ]
+            },
+            "errorCode": {
+              "oneOf": [
+                {"$ref": "#/$defs/UpdateErrorCode"},
+                {"type": "null"}
+              ]
+            }
+          },
+          "additionalProperties": true
+        },
+        "verification": {
+          "type": "object",
+          "required": ["status", "expectedVersionCode", "reportedVersionCode", "verifiedAt"],
+          "properties": {
+            "status": {"type": "string", "enum": ["unverified", "awaiting_report", "verified"]},
+            "expectedVersionCode": {
+              "oneOf": [
+                {"type": "integer", "minimum": 1, "maximum": 2100000000},
+                {"type": "null"}
+              ]
+            },
+            "reportedVersionCode": {
+              "oneOf": [
+                {"type": "integer", "minimum": 1, "maximum": 2100000000},
+                {"type": "null"}
+              ]
+            },
+            "verifiedAt": {
+              "oneOf": [
+                {"$ref": "common.schema.json#/$defs/Timestamp"},
+                {"type": "null"}
+              ]
+            }
+          },
+          "additionalProperties": true
+        }
+      },
+      "additionalProperties": true
+    },
+    "UpdateCommandRequest": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["protocolVersion", "requestId", "action"],
+          "properties": {
+            "protocolVersion": {"$ref": "common.schema.json#/$defs/ProtocolVersion"},
+            "requestId": {"$ref": "common.schema.json#/$defs/RequestId"},
+            "action": {"const": "check"}
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": ["protocolVersion", "requestId", "action", "mode"],
+          "properties": {
+            "protocolVersion": {"$ref": "common.schema.json#/$defs/ProtocolVersion"},
+            "requestId": {"$ref": "common.schema.json#/$defs/RequestId"},
+            "action": {"const": "setMode"},
+            "mode": {"$ref": "common.schema.json#/$defs/UpdateMode"}
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": ["protocolVersion", "requestId", "action"],
+          "properties": {
+            "protocolVersion": {"$ref": "common.schema.json#/$defs/ProtocolVersion"},
+            "requestId": {"$ref": "common.schema.json#/$defs/RequestId"},
+            "action": {"const": "requestDownload"}
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "UpdateCommandReceipt": {
+      "type": "object",
+      "required": ["protocolVersion", "deviceId", "requestId", "action", "status", "duplicate", "acceptedAt", "expiresAt"],
+      "properties": {
+        "protocolVersion": {"$ref": "common.schema.json#/$defs/ProtocolVersion"},
+        "deviceId": {"$ref": "common.schema.json#/$defs/OpaqueId"},
+        "requestId": {"$ref": "common.schema.json#/$defs/RequestId"},
+        "action": {"type": "string", "enum": ["check", "setMode", "requestDownload"]},
+        "status": {"const": "accepted"},
+        "duplicate": {"type": "boolean"},
+        "acceptedAt": {"$ref": "common.schema.json#/$defs/Timestamp"},
+        "expiresAt": {"$ref": "common.schema.json#/$defs/Timestamp"}
+      },
+      "additionalProperties": true
+    },
+    "UpdateCommandStatus": {
+      "type": "object",
+      "required": ["protocolVersion", "deviceId", "requestId", "action", "status", "acceptedAt", "completedAt", "rejectionCode"],
+      "properties": {
+        "protocolVersion": {"$ref": "common.schema.json#/$defs/ProtocolVersion"},
+        "deviceId": {"$ref": "common.schema.json#/$defs/OpaqueId"},
+        "requestId": {"$ref": "common.schema.json#/$defs/RequestId"},
+        "action": {"type": "string", "enum": ["check", "setMode", "requestDownload"]},
+        "status": {"type": "string", "enum": ["pending", "acknowledged", "rejected", "expired", "cancelled", "unknown"]},
+        "acceptedAt": {"$ref": "common.schema.json#/$defs/Timestamp"},
+        "completedAt": {
+          "oneOf": [
+            {"$ref": "common.schema.json#/$defs/Timestamp"},
+            {"type": "null"}
+          ]
+        },
+        "rejectionCode": {
+          "oneOf": [
+            {"$ref": "#/$defs/UpdateRejectionCode"},
+            {"type": "null"}
+          ]
+        }
+      },
+      "additionalProperties": true
+    },
+    "UpdateStateResponse": {
+      "type": "object",
+      "required": ["protocolVersion", "deviceId", "availability", "lastSeen", "stale", "state"],
+      "properties": {
+        "protocolVersion": {"$ref": "common.schema.json#/$defs/ProtocolVersion"},
+        "deviceId": {"$ref": "common.schema.json#/$defs/OpaqueId"},
+        "availability": {"type": "string", "enum": ["online", "unavailable"]},
+        "lastSeen": {
+          "oneOf": [
+            {"$ref": "common.schema.json#/$defs/Timestamp"},
+            {"type": "null"}
+          ]
+        },
+        "stale": {"type": "boolean"},
+        "state": {
+          "oneOf": [
+            {"$ref": "#/$defs/UpdateState"},
+            {"type": "null"}
+          ]
+        }
+      },
+      "additionalProperties": true
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "protocolVersion": "1.0",
+  "pairingSessionId": "pairing_synthetic_0001",
+  "status": "open",
+  "expiresAt": "2026-12-16T10:00:10Z",
+  "claims": [
+    {
+      "claimId": "claim_synthetic_browser_0001",
+      "requestedRole": "family_remote",
+      "room": {
+        "id": "room_synthetic_living",
+        "name": "סלון לדוגמה"
+      },
+      "verificationNumber": "307914",
+      "status": "pending_physical_approval",
+      "expiresAt": "2026-12-16T10:00:10Z"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "protocolVersion": "1.0",
+  "pairingSessionId": "pairing_synthetic_0001",
+  "room": {
+    "id": "room_synthetic_living",
+    "name": "סלון לדוגמה"
+  },
+  "requestedRole": "family_remote",
+  "code": "48291357",
+  "verificationNumber": "307914",
+  "fixedUrl": "https://hub.example.com/pair",
+  "expiresAt": "2026-12-16T10:00:10Z",
+  "maxAttempts": 5
+}

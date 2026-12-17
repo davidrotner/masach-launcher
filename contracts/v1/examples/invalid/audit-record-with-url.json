@@ -1,0 +1,7 @@
+{
+  "occurredAt": "2026-12-16T10:00:00Z",
+  "actionId": "act_synthetic_0002",
+  "actionType": "open_link.result",
+  "result": "ok",
+  "url": "https://media.example.com/private"
+}

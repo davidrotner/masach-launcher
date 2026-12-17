@@ -25,4 +25,5 @@ data class AppEntry(
     val activityName: String,
     val label: String,
     val glyph: String,
+    val systemSettings: Boolean = false,
 )

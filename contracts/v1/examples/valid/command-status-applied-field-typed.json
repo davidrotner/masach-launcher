@@ -1,0 +1,16 @@
+{
+  "protocolVersion": "1.0",
+  "deviceId": "dev_synthetic_living",
+  "requestId": "req_synthetic_field_0001",
+  "action": "field.type",
+  "status": "applied",
+  "acceptedAt": "2026-12-16T10:00:00Z",
+  "expiresAt": "2026-12-16T10:00:02Z",
+  "completedAt": "2026-12-16T10:00:00.250Z",
+  "result": {
+    "outcome": "field_typed",
+    "disposition": null,
+    "handedOff": false
+  },
+  "rejection": null
+}

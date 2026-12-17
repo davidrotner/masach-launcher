@@ -1,0 +1,19 @@
+{
+  "type": "transfer.ready",
+  "protocolVersion": "1.0",
+  "connectionId": "conn_synthetic_0001",
+  "targetInstanceId": "instance_synthetic_0001",
+  "deviceId": "dev_synthetic_living",
+  "roomId": "room_synthetic_0001",
+  "requesterRole": "room_owner",
+  "receipt": {
+    "receiptId": "receipt_synthetic_video_0001",
+    "transferId": "transfer_synthetic_video_0001",
+    "targetDeviceId": "dev_synthetic_living",
+    "mediaType": "video/mp4",
+    "sizeBytes": 2097152,
+    "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "readyAt": "2026-12-16T10:00:02Z",
+    "expiresAt": "2026-12-16T10:15:02Z"
+  }
+}

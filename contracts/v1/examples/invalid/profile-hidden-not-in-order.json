@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "view": "owner",
+  "revision": 17,
+  "etag": "\"masach-profile-v1:17:owner\"",
+  "selectionMode": "all",
+  "order": [
+    "com.example.synthetic.settings",
+    "com.example.synthetic.player",
+    "com.example.synthetic.gallery",
+    "com.example.synthetic.hidden"
+  ],
+  "hidden": [
+    "com.example.synthetic.notordered"
+  ],
+  "wallpaperId": "wallpaper_synthetic_01",
+  "motionEnabled": false,
+  "nickname": "כינוי בדיקה",
+  "roomName": "סלון לדוגמה"
+}

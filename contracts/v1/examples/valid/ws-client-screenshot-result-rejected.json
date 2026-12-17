@@ -1,0 +1,14 @@
+{
+  "type": "screenshot.result",
+  "protocolVersion": "1.0",
+  "deviceId": "dev_synthetic_living",
+  "instanceId": "instance_synthetic_0001",
+  "requestId": "shot_synthetic_0001",
+  "status": "rejected",
+  "completedAt": "2026-12-16T10:00:05Z",
+  "duplicate": false,
+  "rejection": {
+    "code": "approval_rejected",
+    "retryable": true
+  }
+}

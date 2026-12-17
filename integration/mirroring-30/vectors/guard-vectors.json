@@ -1,0 +1,379 @@
+{
+  "binding": {
+    "sessionId": "session-a",
+    "ownerId": "owner-1",
+    "roomId": "room-1",
+    "tvDeviceId": "tv-1"
+  },
+  "clock": "local-monotonic-milliseconds",
+  "scenarios": [
+    {
+      "name": "delayed-reply-capped-at-probe-send-time",
+      "steps": [
+        {
+          "op": "start",
+          "atMs": 0,
+          "expect": "start:started"
+        },
+        {
+          "op": "probe",
+          "atMs": 0,
+          "probeId": "p1",
+          "expectFrameB64": "eyJwcm90b2NvbFZlcnNpb24iOiIzLjAiLCJ0eXBlIjoibWlycm9yaW5nLnByb2JlIiwicHJvYmVJZCI6InAxIiwic2Vzc2lvbklkIjoic2Vzc2lvbi1hIiwib3duZXJJZCI6Im93bmVyLTEiLCJyb29tSWQiOiJyb29tLTEiLCJwYXJ0eSI6InR2IiwiZGV2aWNlSWQiOiJ0di0xIiwic2VxdWVuY2UiOjF9",
+          "expect": "probe:prepared:1:eyJwcm90b2NvbFZlcnNpb24iOiIzLjAiLCJ0eXBlIjoibWlycm9yaW5nLnByb2JlIiwicHJvYmVJZCI6InAxIiwic2Vzc2lvbklkIjoic2Vzc2lvbi1hIiwib3duZXJJZCI6Im93bmVyLTEiLCJyb29tSWQiOiJyb29tLTEiLCJwYXJ0eSI6InR2IiwiZGV2aWNlSWQiOiJ0di0xIiwic2VxdWVuY2UiOjF9"
+        },
+        {
+          "op": "decision",
+          "atMs": 3000,
+          "frameB64": "eyJwcm90b2NvbFZlcnNpb24iOiIzLjAiLCJ0eXBlIjoibWlycm9yaW5nLmRlY2lzaW9uIiwicHJvYmVJZCI6InAxIiwic2Vzc2lvbklkIjoic2Vzc2lvbi1hIiwib3duZXJJZCI6Im93bmVyLTEiLCJyb29tSWQiOiJyb29tLTEiLCJwYXJ0eSI6InR2IiwiZGV2aWNlSWQiOiJ0di0xIiwic3RhdGUiOiJhY3RpdmUiLCJhbGxvd2VkIjp0cnVlLCJyZWFzb24iOiJhY3RpdmUiLCJzZXF1ZW5jZSI6MSwidmFsaWRGb3JNaWxsaXMiOjUwMDAsImNoZWNrSW50ZXJ2YWxNaWxsaXMiOjEwMDAsImZyZXNobmVzc1dhc092ZXJkdWUiOmZhbHNlLCJzdG9wTG9jYWwiOmZhbHNlLCJjbGVhckZyYW1lIjpmYWxzZSwic3RvcENhcHR1cmUiOmZhbHNlLCJhdXRvUmVzdGFydCI6ZmFsc2V9",
+          "expect": "decision:accepted:1:5000"
+        },
+        {
+          "op": "media",
+          "atMs": 4999,
+          "expect": "media:true:stopped=false:reason=none"
+        },
+        {
+          "op": "media",
+          "atMs": 5000,
+          "expect": "media:false:stopped=true:reason=authorization_timeout"
+        },
+        {
+          "op": "probe",
+          "atMs": 5100,
+          "probeId": "p2",
+          "expect": "probe:rejected:ALREADY_STOPPED"
+        }
+      ]
+    },
+    {
+      "name": "lost-replies-continuous-frames-and-old-reply",
+      "steps": [
+        {
+          "op": "start",
+          "atMs": 0,
+          "expect": "start:started"
+        },
+        {
+          "op": "probe",
+          "atMs": 0,
+          "probeId": "p1",
+          "expectFrameB64": "eyJwcm90b2NvbFZlcnNpb24iOiIzLjAiLCJ0eXBlIjoibWlycm9yaW5nLnByb2JlIiwicHJvYmVJZCI6InAxIiwic2Vzc2lvbklkIjoic2Vzc2lvbi1hIiwib3duZXJJZCI6Im93bmVyLTEiLCJyb29tSWQiOiJyb29tLTEiLCJwYXJ0eSI6InR2IiwiZGV2aWNlSWQiOiJ0di0xIiwic2VxdWVuY2UiOjF9",
+          "expect": "probe:prepared:1:eyJwcm90b2NvbFZlcnNpb24iOiIzLjAiLCJ0eXBlIjoibWlycm9yaW5nLnByb2JlIiwicHJvYmVJZCI6InAxIiwic2Vzc2lvbklkIjoic2Vzc2lvbi1hIiwib3duZXJJZCI6Im93bmVyLTEiLCJyb29tSWQiOiJyb29tLTEiLCJwYXJ0eSI6InR2IiwiZGV2aWNlSWQiOiJ0di0xIiwic2VxdWVuY2UiOjF9"
+        },
+        {
+          "op": "decision",
+          "atMs": 250,
+          "frameB64": "eyJwcm90b2NvbFZlcnNpb24iOiIzLjAiLCJ0eXBlIjoibWlycm9yaW5nLmRlY2lzaW9uIiwicHJvYmVJZCI6InAxIiwic2Vzc2lvbklkIjoic2Vzc2lvbi1hIiwib3duZXJJZCI6Im93bmVyLTEiLCJyb29tSWQiOiJyb29tLTEiLCJwYXJ0eSI6InR2IiwiZGV2aWNlSWQiOiJ0di0xIiwic3RhdGUiOiJhY3RpdmUiLCJhbGxvd2VkIjp0cnVlLCJyZWFzb24iOiJhY3RpdmUiLCJzZXF1ZW5jZSI6MSwidmFsaWRGb3JNaWxsaXMiOjUwMDAsImNoZWNrSW50ZXJ2YWxNaWxsaXMiOjEwMDAsImZyZXNobmVzc1dhc092ZXJkdWUiOmZhbHNlLCJzdG9wTG9jYWwiOmZhbHNlLCJjbGVhckZyYW1lIjpmYWxzZSwic3RvcENhcHR1cmUiOmZhbHNlLCJhdXRvUmVzdGFydCI6ZmFsc2V9",
+          "expect": "decision:accepted:1:5000"
+        },
+        {
+          "op": "probe",
+          "atMs": 1000,
+          "probeId": "p2",
+          "expectFrameB64": "eyJwcm90b2NvbFZlcnNpb24iOiIzLjAiLCJ0eXBlIjoibWlycm9yaW5nLnByb2JlIiwicHJvYmVJZCI6InAyIiwic2Vzc2lvbklkIjoic2Vzc2lvbi1hIiwib3duZXJJZCI6Im93bmVyLTEiLCJyb29tSWQiOiJyb29tLTEiLCJwYXJ0eSI6InR2IiwiZGV2aWNlSWQiOiJ0di0xIiwic2VxdWVuY2UiOjJ9",
+          "expect": "probe:prepared:2:eyJwcm90b2NvbFZlcnNpb24iOiIzLjAiLCJ0eXBlIjoibWlycm9yaW5nLnByb2JlIiwicHJvYmVJZCI6InAyIiwic2Vzc2lvbklkIjoic2Vzc2lvbi1hIiwib3duZXJJZCI6Im93bmVyLTEiLCJyb29tSWQiOiJyb29tLTEiLCJwYXJ0eSI6InR2IiwiZGV2aWNlSWQiOiJ0di0xIiwic2VxdWVuY2UiOjJ9"
+        },
+        {
+          "op": "probe",
+          "atMs": 2000,
+          "probeId": "p3",
+          "expectFrameB64": "eyJwcm90b2NvbFZlcnNpb24iOiIzLjAiLCJ0eXBlIjoibWlycm9yaW5nLnByb2JlIiwicHJvYmVJZCI6InAzIiwic2Vzc2lvbklkIjoic2Vzc2lvbi1hIiwib3duZXJJZCI6Im93bmVyLTEiLCJyb29tSWQiOiJyb29tLTEiLCJwYXJ0eSI6InR2IiwiZGV2aWNlSWQiOiJ0di0xIiwic2VxdWVuY2UiOjN9",
+          "expect": "probe:prepared:3:eyJwcm90b2NvbFZlcnNpb24iOiIzLjAiLCJ0eXBlIjoibWlycm9yaW5nLnByb2JlIiwicHJvYmVJZCI6InAzIiwic2Vzc2lvbklkIjoic2Vzc2lvbi1hIiwib3duZXJJZCI6Im93bmVyLTEiLCJyb29tSWQiOiJyb29tLTEiLCJwYXJ0eSI6InR2IiwiZGV2aWNlSWQiOiJ0di0xIiwic2VxdWVuY2UiOjN9"
+        },
+        {
+          "op": "decision",
+          "atMs": 4500,
+          "frameB64": "eyJwcm90b2NvbFZlcnNpb24iOiIzLjAiLCJ0eXBlIjoibWlycm9yaW5nLmRlY2lzaW9uIiwicHJvYmVJZCI6InAyIiwic2Vzc2lvbklkIjoic2Vzc2lvbi1hIiwib3duZXJJZCI6Im93bmVyLTEiLCJyb29tSWQiOiJyb29tLTEiLCJwYXJ0eSI6InR2IiwiZGV2aWNlSWQiOiJ0di0xIiwic3RhdGUiOiJhY3RpdmUiLCJhbGxvd2VkIjp0cnVlLCJyZWFzb24iOiJhY3RpdmUiLCJzZXF1ZW5jZSI6MiwidmFsaWRGb3JNaWxsaXMiOjUwMDAsImNoZWNrSW50ZXJ2YWxNaWxsaXMiOjEwMDAsImZyZXNobmVzc1dhc092ZXJkdWUiOmZhbHNlLCJzdG9wTG9jYWwiOmZhbHNlLCJjbGVhckZyYW1lIjpmYWxzZSwic3RvcENhcHR1cmUiOmZhbHNlLCJhdXRvUmVzdGFydCI6ZmFsc2V9",
+          "expect": "decision:rejected:STALE_PROBE"
+        },
+        {
+          "op": "decision",
+          "atMs": 4600,
+          "frameB64": "eyJwcm90b2NvbFZlcnNpb24iOiIzLjAiLCJ0eXBlIjoibWlycm9yaW5nLmRlY2lzaW9uIiwicHJvYmVJZCI6InAxIiwic2Vzc2lvbklkIjoic2Vzc2lvbi1hIiwib3duZXJJZCI6Im93bmVyLTEiLCJyb29tSWQiOiJyb29tLTEiLCJwYXJ0eSI6InR2IiwiZGV2aWNlSWQiOiJ0di0xIiwic3RhdGUiOiJhY3RpdmUiLCJhbGxvd2VkIjp0cnVlLCJyZWFzb24iOiJhY3RpdmUiLCJzZXF1ZW5jZSI6MSwidmFsaWRGb3JNaWxsaXMiOjUwMDAsImNoZWNrSW50ZXJ2YWxNaWxsaXMiOjEwMDAsImZyZXNobmVzc1dhc092ZXJkdWUiOmZhbHNlLCJzdG9wTG9jYWwiOmZhbHNlLCJjbGVhckZyYW1lIjpmYWxzZSwic3RvcENhcHR1cmUiOmZhbHNlLCJhdXRvUmVzdGFydCI6ZmFsc2V9",
+          "expect": "decision:rejected:STALE_SEQUENCE"
+        },
+        {
+          "op": "media",
+          "atMs": 1500,
+          "expect": "media:true:stopped=false:reason=none"
+        },
+        {
+          "op": "media",
+          "atMs": 4999,
+          "expect": "media:true:stopped=false:reason=none"
+        },
+        {
+          "op": "media",
+          "atMs": 5000,
+          "expect": "media:false:stopped=true:reason=authorization_timeout"
+        },
+        {
+          "op": "probe",
+          "atMs": 5100,
+          "probeId": "p4",
+          "expect": "probe:rejected:ALREADY_STOPPED"
+        }
+      ]
+    },
+    {
+      "name": "revocation-latches-immediately",
+      "steps": [
+        {
+          "op": "start",
+          "atMs": 0,
+          "expect": "start:started"
+        },
+        {
+          "op": "probe",
+          "atMs": 0,
+          "probeId": "p1",
+          "expectFrameB64": "eyJwcm90b2NvbFZlcnNpb24iOiIzLjAiLCJ0eXBlIjoibWlycm9yaW5nLnByb2JlIiwicHJvYmVJZCI6InAxIiwic2Vzc2lvbklkIjoic2Vzc2lvbi1hIiwib3duZXJJZCI6Im93bmVyLTEiLCJyb29tSWQiOiJyb29tLTEiLCJwYXJ0eSI6InR2IiwiZGV2aWNlSWQiOiJ0di0xIiwic2VxdWVuY2UiOjF9",
+          "expect": "probe:prepared:1:eyJwcm90b2NvbFZlcnNpb24iOiIzLjAiLCJ0eXBlIjoibWlycm9yaW5nLnByb2JlIiwicHJvYmVJZCI6InAxIiwic2Vzc2lvbklkIjoic2Vzc2lvbi1hIiwib3duZXJJZCI6Im93bmVyLTEiLCJyb29tSWQiOiJyb29tLTEiLCJwYXJ0eSI6InR2IiwiZGV2aWNlSWQiOiJ0di0xIiwic2VxdWVuY2UiOjF9"
+        },
+        {
+          "op": "decision",
+          "atMs": 100,
+          "frameB64": "eyJwcm90b2NvbFZlcnNpb24iOiIzLjAiLCJ0eXBlIjoibWlycm9yaW5nLmRlY2lzaW9uIiwicHJvYmVJZCI6InAxIiwic2Vzc2lvbklkIjoic2Vzc2lvbi1hIiwib3duZXJJZCI6Im93bmVyLTEiLCJyb29tSWQiOiJyb29tLTEiLCJwYXJ0eSI6InR2IiwiZGV2aWNlSWQiOiJ0di0xIiwic3RhdGUiOiJhY3RpdmUiLCJhbGxvd2VkIjp0cnVlLCJyZWFzb24iOiJhY3RpdmUiLCJzZXF1ZW5jZSI6MSwidmFsaWRGb3JNaWxsaXMiOjUwMDAsImNoZWNrSW50ZXJ2YWxNaWxsaXMiOjEwMDAsImZyZXNobmVzc1dhc092ZXJkdWUiOmZhbHNlLCJzdG9wTG9jYWwiOmZhbHNlLCJjbGVhckZyYW1lIjpmYWxzZSwic3RvcENhcHR1cmUiOmZhbHNlLCJhdXRvUmVzdGFydCI6ZmFsc2V9",
+          "expect": "decision:accepted:1:5000"
+        },
+        {
+          "op": "probe",
+          "atMs": 1000,
+          "probeId": "p2",
+          "expectFrameB64": "eyJwcm90b2NvbFZlcnNpb24iOiIzLjAiLCJ0eXBlIjoibWlycm9yaW5nLnByb2JlIiwicHJvYmVJZCI6InAyIiwic2Vzc2lvbklkIjoic2Vzc2lvbi1hIiwib3duZXJJZCI6Im93bmVyLTEiLCJyb29tSWQiOiJyb29tLTEiLCJwYXJ0eSI6InR2IiwiZGV2aWNlSWQiOiJ0di0xIiwic2VxdWVuY2UiOjJ9",
+          "expect": "probe:prepared:2:eyJwcm90b2NvbFZlcnNpb24iOiIzLjAiLCJ0eXBlIjoibWlycm9yaW5nLnByb2JlIiwicHJvYmVJZCI6InAyIiwic2Vzc2lvbklkIjoic2Vzc2lvbi1hIiwib3duZXJJZCI6Im93bmVyLTEiLCJyb29tSWQiOiJyb29tLTEiLCJwYXJ0eSI6InR2IiwiZGV2aWNlSWQiOiJ0di0xIiwic2VxdWVuY2UiOjJ9"
+        },
+        {
+          "op": "decision",
+          "atMs": 1200,
+          "frameB64": "eyJwcm90b2NvbFZlcnNpb24iOiIzLjAiLCJ0eXBlIjoibWlycm9yaW5nLmRlY2lzaW9uIiwicHJvYmVJZCI6InAyIiwic2Vzc2lvbklkIjoic2Vzc2lvbi1hIiwib3duZXJJZCI6Im93bmVyLTEiLCJyb29tSWQiOiJyb29tLTEiLCJwYXJ0eSI6InR2IiwiZGV2aWNlSWQiOiJ0di0xIiwic3RhdGUiOiJzdG9wcGVkIiwiYWxsb3dlZCI6ZmFsc2UsInJlYXNvbiI6ImF1dGhvcml6YXRpb25fcmV2b2tlZCIsInNlcXVlbmNlIjoyLCJ2YWxpZEZvck1pbGxpcyI6MCwiY2hlY2tJbnRlcnZhbE1pbGxpcyI6MTAwMCwiZnJlc2huZXNzV2FzT3ZlcmR1ZSI6ZmFsc2UsInN0b3BMb2NhbCI6dHJ1ZSwiY2xlYXJGcmFtZSI6dHJ1ZSwic3RvcENhcHR1cmUiOnRydWUsImF1dG9SZXN0YXJ0IjpmYWxzZX0=",
+          "expect": "decision:stopped:authorization_revoked"
+        },
+        {
+          "op": "media",
+          "atMs": 1300,
+          "expect": "media:false:stopped=true:reason=authorization_revoked"
+        },
+        {
+          "op": "decision",
+          "atMs": 1400,
+          "frameB64": "eyJwcm90b2NvbFZlcnNpb24iOiIzLjAiLCJ0eXBlIjoibWlycm9yaW5nLmRlY2lzaW9uIiwicHJvYmVJZCI6InAyIiwic2Vzc2lvbklkIjoic2Vzc2lvbi1hIiwib3duZXJJZCI6Im93bmVyLTEiLCJyb29tSWQiOiJyb29tLTEiLCJwYXJ0eSI6InR2IiwiZGV2aWNlSWQiOiJ0di0xIiwic3RhdGUiOiJhY3RpdmUiLCJhbGxvd2VkIjp0cnVlLCJyZWFzb24iOiJhY3RpdmUiLCJzZXF1ZW5jZSI6MywidmFsaWRGb3JNaWxsaXMiOjUwMDAsImNoZWNrSW50ZXJ2YWxNaWxsaXMiOjEwMDAsImZyZXNobmVzc1dhc092ZXJkdWUiOmZhbHNlLCJzdG9wTG9jYWwiOmZhbHNlLCJjbGVhckZyYW1lIjpmYWxzZSwic3RvcENhcHR1cmUiOmZhbHNlLCJhdXRvUmVzdGFydCI6ZmFsc2V9",
+          "expect": "decision:rejected:ALREADY_STOPPED"
+        },
+        {
+          "op": "probe",
+          "atMs": 1500,
+          "probeId": "p3",
+          "expect": "probe:rejected:ALREADY_STOPPED"
+        }
+      ]
+    },
+    {
+      "name": "wrong-identity-does-not-consume-pending-or-extend",
+      "steps": [
+        {
+          "op": "start",
+          "atMs": 0,
+          "expect": "start:started"
+        },
+        {
+          "op": "probe",
+          "atMs": 0,
+          "probeId": "p1",
+          "expectFrameB64": "eyJwcm90b2NvbFZlcnNpb24iOiIzLjAiLCJ0eXBlIjoibWlycm9yaW5nLnByb2JlIiwicHJvYmVJZCI6InAxIiwic2Vzc2lvbklkIjoic2Vzc2lvbi1hIiwib3duZXJJZCI6Im93bmVyLTEiLCJyb29tSWQiOiJyb29tLTEiLCJwYXJ0eSI6InR2IiwiZGV2aWNlSWQiOiJ0di0xIiwic2VxdWVuY2UiOjF9",
+          "expect": "probe:prepared:1:eyJwcm90b2NvbFZlcnNpb24iOiIzLjAiLCJ0eXBlIjoibWlycm9yaW5nLnByb2JlIiwicHJvYmVJZCI6InAxIiwic2Vzc2lvbklkIjoic2Vzc2lvbi1hIiwib3duZXJJZCI6Im93bmVyLTEiLCJyb29tSWQiOiJyb29tLTEiLCJwYXJ0eSI6InR2IiwiZGV2aWNlSWQiOiJ0di0xIiwic2VxdWVuY2UiOjF9"
+        },
+        {
+          "op": "decision",
+          "atMs": 100,
+          "frameB64": "eyJwcm90b2NvbFZlcnNpb24iOiIzLjAiLCJ0eXBlIjoibWlycm9yaW5nLmRlY2lzaW9uIiwicHJvYmVJZCI6InAxIiwic2Vzc2lvbklkIjoic2Vzc2lvbi1hIiwib3duZXJJZCI6Im93bmVyLTEiLCJyb29tSWQiOiJyb29tLTIiLCJwYXJ0eSI6InR2IiwiZGV2aWNlSWQiOiJ0di0xIiwic3RhdGUiOiJhY3RpdmUiLCJhbGxvd2VkIjp0cnVlLCJyZWFzb24iOiJhY3RpdmUiLCJzZXF1ZW5jZSI6MSwidmFsaWRGb3JNaWxsaXMiOjUwMDAsImNoZWNrSW50ZXJ2YWxNaWxsaXMiOjEwMDAsImZyZXNobmVzc1dhc092ZXJkdWUiOmZhbHNlLCJzdG9wTG9jYWwiOmZhbHNlLCJjbGVhckZyYW1lIjpmYWxzZSwic3RvcENhcHR1cmUiOmZhbHNlLCJhdXRvUmVzdGFydCI6ZmFsc2V9",
+          "expect": "decision:rejected:WRONG_ROOM"
+        },
+        {
+          "op": "decision",
+          "atMs": 200,
+          "frameB64": "eyJwcm90b2NvbFZlcnNpb24iOiIzLjAiLCJ0eXBlIjoibWlycm9yaW5nLmRlY2lzaW9uIiwicHJvYmVJZCI6InAxIiwic2Vzc2lvbklkIjoic2Vzc2lvbi1hIiwib3duZXJJZCI6Im93bmVyLTEiLCJyb29tSWQiOiJyb29tLTEiLCJwYXJ0eSI6InR2IiwiZGV2aWNlSWQiOiJ0di0xIiwic3RhdGUiOiJhY3RpdmUiLCJhbGxvd2VkIjp0cnVlLCJyZWFzb24iOiJhY3RpdmUiLCJzZXF1ZW5jZSI6MSwidmFsaWRGb3JNaWxsaXMiOjUwMDAsImNoZWNrSW50ZXJ2YWxNaWxsaXMiOjEwMDAsImZyZXNobmVzc1dhc092ZXJkdWUiOmZhbHNlLCJzdG9wTG9jYWwiOmZhbHNlLCJjbGVhckZyYW1lIjpmYWxzZSwic3RvcENhcHR1cmUiOmZhbHNlLCJhdXRvUmVzdGFydCI6ZmFsc2V9",
+          "expect": "decision:accepted:1:5000"
+        },
+        {
+          "op": "probe",
+          "atMs": 1000,
+          "probeId": "p2",
+          "expectFrameB64": "eyJwcm90b2NvbFZlcnNpb24iOiIzLjAiLCJ0eXBlIjoibWlycm9yaW5nLnByb2JlIiwicHJvYmVJZCI6InAyIiwic2Vzc2lvbklkIjoic2Vzc2lvbi1hIiwib3duZXJJZCI6Im93bmVyLTEiLCJyb29tSWQiOiJyb29tLTEiLCJwYXJ0eSI6InR2IiwiZGV2aWNlSWQiOiJ0di0xIiwic2VxdWVuY2UiOjJ9",
+          "expect": "probe:prepared:2:eyJwcm90b2NvbFZlcnNpb24iOiIzLjAiLCJ0eXBlIjoibWlycm9yaW5nLnByb2JlIiwicHJvYmVJZCI6InAyIiwic2Vzc2lvbklkIjoic2Vzc2lvbi1hIiwib3duZXJJZCI6Im93bmVyLTEiLCJyb29tSWQiOiJyb29tLTEiLCJwYXJ0eSI6InR2IiwiZGV2aWNlSWQiOiJ0di0xIiwic2VxdWVuY2UiOjJ9"
+        },
+        {
+          "op": "decision",
+          "atMs": 1100,
+          "frameB64": "eyJwcm90b2NvbFZlcnNpb24iOiIzLjAiLCJ0eXBlIjoibWlycm9yaW5nLmRlY2lzaW9uIiwicHJvYmVJZCI6InAyIiwic2Vzc2lvbklkIjoic2Vzc2lvbi1hIiwib3duZXJJZCI6Im93bmVyLTIiLCJyb29tSWQiOiJyb29tLTEiLCJwYXJ0eSI6InR2IiwiZGV2aWNlSWQiOiJ0di0xIiwic3RhdGUiOiJhY3RpdmUiLCJhbGxvd2VkIjp0cnVlLCJyZWFzb24iOiJhY3RpdmUiLCJzZXF1ZW5jZSI6MiwidmFsaWRGb3JNaWxsaXMiOjUwMDAsImNoZWNrSW50ZXJ2YWxNaWxsaXMiOjEwMDAsImZyZXNobmVzc1dhc092ZXJkdWUiOmZhbHNlLCJzdG9wTG9jYWwiOmZhbHNlLCJjbGVhckZyYW1lIjpmYWxzZSwic3RvcENhcHR1cmUiOmZhbHNlLCJhdXRvUmVzdGFydCI6ZmFsc2V9",
+          "expect": "decision:rejected:WRONG_OWNER"
+        },
+        {
+          "op": "decision",
+          "atMs": 1200,
+          "frameB64": "eyJwcm90b2NvbFZlcnNpb24iOiIzLjAiLCJ0eXBlIjoibWlycm9yaW5nLmRlY2lzaW9uIiwicHJvYmVJZCI6InAyIiwic2Vzc2lvbklkIjoic2Vzc2lvbi1hIiwib3duZXJJZCI6Im93bmVyLTEiLCJyb29tSWQiOiJyb29tLTEiLCJwYXJ0eSI6InR2IiwiZGV2aWNlSWQiOiJ0di0yIiwic3RhdGUiOiJhY3RpdmUiLCJhbGxvd2VkIjp0cnVlLCJyZWFzb24iOiJhY3RpdmUiLCJzZXF1ZW5jZSI6MiwidmFsaWRGb3JNaWxsaXMiOjUwMDAsImNoZWNrSW50ZXJ2YWxNaWxsaXMiOjEwMDAsImZyZXNobmVzc1dhc092ZXJkdWUiOmZhbHNlLCJzdG9wTG9jYWwiOmZhbHNlLCJjbGVhckZyYW1lIjpmYWxzZSwic3RvcENhcHR1cmUiOmZhbHNlLCJhdXRvUmVzdGFydCI6ZmFsc2V9",
+          "expect": "decision:rejected:WRONG_DEVICE"
+        },
+        {
+          "op": "decision",
+          "atMs": 1300,
+          "frameB64": "eyJwcm90b2NvbFZlcnNpb24iOiIzLjAiLCJ0eXBlIjoibWlycm9yaW5nLmRlY2lzaW9uIiwicHJvYmVJZCI6InAyIiwic2Vzc2lvbklkIjoic2Vzc2lvbi1hIiwib3duZXJJZCI6Im93bmVyLTEiLCJyb29tSWQiOiJyb29tLTEiLCJwYXJ0eSI6ImlvcyIsImRldmljZUlkIjoidHYtMSIsInN0YXRlIjoiYWN0aXZlIiwiYWxsb3dlZCI6dHJ1ZSwicmVhc29uIjoiYWN0aXZlIiwic2VxdWVuY2UiOjIsInZhbGlkRm9yTWlsbGlzIjo1MDAwLCJjaGVja0ludGVydmFsTWlsbGlzIjoxMDAwLCJmcmVzaG5lc3NXYXNPdmVyZHVlIjpmYWxzZSwic3RvcExvY2FsIjpmYWxzZSwiY2xlYXJGcmFtZSI6ZmFsc2UsInN0b3BDYXB0dXJlIjpmYWxzZSwiYXV0b1Jlc3RhcnQiOmZhbHNlfQ==",
+          "expect": "decision:rejected:WRONG_PARTY"
+        },
+        {
+          "op": "decision",
+          "atMs": 1400,
+          "frameB64": "eyJwcm90b2NvbFZlcnNpb24iOiIzLjAiLCJ0eXBlIjoibWlycm9yaW5nLmRlY2lzaW9uIiwicHJvYmVJZCI6InAyIiwic2Vzc2lvbklkIjoic2Vzc2lvbi1iIiwib3duZXJJZCI6Im93bmVyLTEiLCJyb29tSWQiOiJyb29tLTEiLCJwYXJ0eSI6InR2IiwiZGV2aWNlSWQiOiJ0di0xIiwic3RhdGUiOiJhY3RpdmUiLCJhbGxvd2VkIjp0cnVlLCJyZWFzb24iOiJhY3RpdmUiLCJzZXF1ZW5jZSI6MiwidmFsaWRGb3JNaWxsaXMiOjUwMDAsImNoZWNrSW50ZXJ2YWxNaWxsaXMiOjEwMDAsImZyZXNobmVzc1dhc092ZXJkdWUiOmZhbHNlLCJzdG9wTG9jYWwiOmZhbHNlLCJjbGVhckZyYW1lIjpmYWxzZSwic3RvcENhcHR1cmUiOmZhbHNlLCJhdXRvUmVzdGFydCI6ZmFsc2V9",
+          "expect": "decision:rejected:WRONG_SESSION"
+        },
+        {
+          "op": "decision",
+          "atMs": 1500,
+          "frameB64": "eyJwcm90b2NvbFZlcnNpb24iOiIzLjAiLCJ0eXBlIjoibWlycm9yaW5nLmRlY2lzaW9uIiwicHJvYmVJZCI6InAyIiwic2Vzc2lvbklkIjoic2Vzc2lvbi1hIiwib3duZXJJZCI6Im93bmVyLTEiLCJyb29tSWQiOiJyb29tLTEiLCJwYXJ0eSI6InR2IiwiZGV2aWNlSWQiOiJ0di0xIiwic3RhdGUiOiJhY3RpdmUiLCJhbGxvd2VkIjp0cnVlLCJyZWFzb24iOiJhY3RpdmUiLCJzZXF1ZW5jZSI6MiwidmFsaWRGb3JNaWxsaXMiOjUwMDAsImNoZWNrSW50ZXJ2YWxNaWxsaXMiOjEwMDAsImZyZXNobmVzc1dhc092ZXJkdWUiOmZhbHNlLCJzdG9wTG9jYWwiOmZhbHNlLCJjbGVhckZyYW1lIjpmYWxzZSwic3RvcENhcHR1cmUiOmZhbHNlLCJhdXRvUmVzdGFydCI6ZmFsc2V9",
+          "expect": "decision:accepted:2:6000"
+        },
+        {
+          "op": "decision",
+          "atMs": 1600,
+          "frameB64": "eyJwcm90b2NvbFZlcnNpb24iOiIzLjAiLCJ0eXBlIjoibWlycm9yaW5nLmRlY2lzaW9uIiwicHJvYmVJZCI6InAyIiwic2Vzc2lvbklkIjoic2Vzc2lvbi1hIiwib3duZXJJZCI6Im93bmVyLTEiLCJyb29tSWQiOiJyb29tLTEiLCJwYXJ0eSI6InR2IiwiZGV2aWNlSWQiOiJ0di0xIiwic3RhdGUiOiJhY3RpdmUiLCJhbGxvd2VkIjp0cnVlLCJyZWFzb24iOiJhY3RpdmUiLCJzZXF1ZW5jZSI6MiwidmFsaWRGb3JNaWxsaXMiOjUwMDAsImNoZWNrSW50ZXJ2YWxNaWxsaXMiOjEwMDAsImZyZXNobmVzc1dhc092ZXJkdWUiOmZhbHNlLCJzdG9wTG9jYWwiOmZhbHNlLCJjbGVhckZyYW1lIjpmYWxzZSwic3RvcENhcHR1cmUiOmZhbHNlLCJhdXRvUmVzdGFydCI6ZmFsc2V9",
+          "expect": "decision:rejected:STALE_SEQUENCE"
+        },
+        {
+          "op": "media",
+          "atMs": 5999,
+          "expect": "media:true:stopped=false:reason=none"
+        },
+        {
+          "op": "media",
+          "atMs": 6000,
+          "expect": "media:false:stopped=true:reason=authorization_timeout"
+        }
+      ]
+    },
+    {
+      "name": "expired-delayed-reply-stops-and-latches",
+      "steps": [
+        {
+          "op": "start",
+          "atMs": 0,
+          "expect": "start:started"
+        },
+        {
+          "op": "probe",
+          "atMs": 0,
+          "probeId": "p1",
+          "expectFrameB64": "eyJwcm90b2NvbFZlcnNpb24iOiIzLjAiLCJ0eXBlIjoibWlycm9yaW5nLnByb2JlIiwicHJvYmVJZCI6InAxIiwic2Vzc2lvbklkIjoic2Vzc2lvbi1hIiwib3duZXJJZCI6Im93bmVyLTEiLCJyb29tSWQiOiJyb29tLTEiLCJwYXJ0eSI6InR2IiwiZGV2aWNlSWQiOiJ0di0xIiwic2VxdWVuY2UiOjF9",
+          "expect": "probe:prepared:1:eyJwcm90b2NvbFZlcnNpb24iOiIzLjAiLCJ0eXBlIjoibWlycm9yaW5nLnByb2JlIiwicHJvYmVJZCI6InAxIiwic2Vzc2lvbklkIjoic2Vzc2lvbi1hIiwib3duZXJJZCI6Im93bmVyLTEiLCJyb29tSWQiOiJyb29tLTEiLCJwYXJ0eSI6InR2IiwiZGV2aWNlSWQiOiJ0di0xIiwic2VxdWVuY2UiOjF9"
+        },
+        {
+          "op": "decision",
+          "atMs": 5000,
+          "frameB64": "eyJwcm90b2NvbFZlcnNpb24iOiIzLjAiLCJ0eXBlIjoibWlycm9yaW5nLmRlY2lzaW9uIiwicHJvYmVJZCI6InAxIiwic2Vzc2lvbklkIjoic2Vzc2lvbi1hIiwib3duZXJJZCI6Im93bmVyLTEiLCJyb29tSWQiOiJyb29tLTEiLCJwYXJ0eSI6InR2IiwiZGV2aWNlSWQiOiJ0di0xIiwic3RhdGUiOiJhY3RpdmUiLCJhbGxvd2VkIjp0cnVlLCJyZWFzb24iOiJhY3RpdmUiLCJzZXF1ZW5jZSI6MSwidmFsaWRGb3JNaWxsaXMiOjUwMDAsImNoZWNrSW50ZXJ2YWxNaWxsaXMiOjEwMDAsImZyZXNobmVzc1dhc092ZXJkdWUiOmZhbHNlLCJzdG9wTG9jYWwiOmZhbHNlLCJjbGVhckZyYW1lIjpmYWxzZSwic3RvcENhcHR1cmUiOmZhbHNlLCJhdXRvUmVzdGFydCI6ZmFsc2V9",
+          "expect": "decision:stopped:authorization_timeout"
+        },
+        {
+          "op": "media",
+          "atMs": 5001,
+          "expect": "media:false:stopped=true:reason=authorization_timeout"
+        },
+        {
+          "op": "probe",
+          "atMs": 5002,
+          "probeId": "p2",
+          "expect": "probe:rejected:ALREADY_STOPPED"
+        }
+      ]
+    },
+    {
+      "name": "lost-everything-initial-timeout",
+      "steps": [
+        {
+          "op": "start",
+          "atMs": 0,
+          "expect": "start:started"
+        },
+        {
+          "op": "probe",
+          "atMs": 0,
+          "probeId": "p1",
+          "expectFrameB64": "eyJwcm90b2NvbFZlcnNpb24iOiIzLjAiLCJ0eXBlIjoibWlycm9yaW5nLnByb2JlIiwicHJvYmVJZCI6InAxIiwic2Vzc2lvbklkIjoic2Vzc2lvbi1hIiwib3duZXJJZCI6Im93bmVyLTEiLCJyb29tSWQiOiJyb29tLTEiLCJwYXJ0eSI6InR2IiwiZGV2aWNlSWQiOiJ0di0xIiwic2VxdWVuY2UiOjF9",
+          "expect": "probe:prepared:1:eyJwcm90b2NvbFZlcnNpb24iOiIzLjAiLCJ0eXBlIjoibWlycm9yaW5nLnByb2JlIiwicHJvYmVJZCI6InAxIiwic2Vzc2lvbklkIjoic2Vzc2lvbi1hIiwib3duZXJJZCI6Im93bmVyLTEiLCJyb29tSWQiOiJyb29tLTEiLCJwYXJ0eSI6InR2IiwiZGV2aWNlSWQiOiJ0di0xIiwic2VxdWVuY2UiOjF9"
+        },
+        {
+          "op": "media",
+          "atMs": 4999,
+          "expect": "media:false:stopped=false:reason=none"
+        },
+        {
+          "op": "media",
+          "atMs": 5000,
+          "expect": "media:false:stopped=true:reason=authorization_timeout"
+        },
+        {
+          "op": "decision",
+          "atMs": 5001,
+          "frameB64": "eyJwcm90b2NvbFZlcnNpb24iOiIzLjAiLCJ0eXBlIjoibWlycm9yaW5nLmRlY2lzaW9uIiwicHJvYmVJZCI6InAxIiwic2Vzc2lvbklkIjoic2Vzc2lvbi1hIiwib3duZXJJZCI6Im93bmVyLTEiLCJyb29tSWQiOiJyb29tLTEiLCJwYXJ0eSI6InR2IiwiZGV2aWNlSWQiOiJ0di0xIiwic3RhdGUiOiJhY3RpdmUiLCJhbGxvd2VkIjp0cnVlLCJyZWFzb24iOiJhY3RpdmUiLCJzZXF1ZW5jZSI6MSwidmFsaWRGb3JNaWxsaXMiOjUwMDAsImNoZWNrSW50ZXJ2YWxNaWxsaXMiOjEwMDAsImZyZXNobmVzc1dhc092ZXJkdWUiOmZhbHNlLCJzdG9wTG9jYWwiOmZhbHNlLCJjbGVhckZyYW1lIjpmYWxzZSwic3RvcENhcHR1cmUiOmZhbHNlLCJhdXRvUmVzdGFydCI6ZmFsc2V9",
+          "expect": "decision:rejected:ALREADY_STOPPED"
+        }
+      ]
+    },
+    {
+      "name": "old-probe-id-with-newer-sequence-is-stale-probe",
+      "steps": [
+        {
+          "op": "start",
+          "atMs": 0,
+          "expect": "start:started"
+        },
+        {
+          "op": "probe",
+          "atMs": 0,
+          "probeId": "p1",
+          "expectFrameB64": "eyJwcm90b2NvbFZlcnNpb24iOiIzLjAiLCJ0eXBlIjoibWlycm9yaW5nLnByb2JlIiwicHJvYmVJZCI6InAxIiwic2Vzc2lvbklkIjoic2Vzc2lvbi1hIiwib3duZXJJZCI6Im93bmVyLTEiLCJyb29tSWQiOiJyb29tLTEiLCJwYXJ0eSI6InR2IiwiZGV2aWNlSWQiOiJ0di0xIiwic2VxdWVuY2UiOjF9",
+          "expect": "probe:prepared:1:eyJwcm90b2NvbFZlcnNpb24iOiIzLjAiLCJ0eXBlIjoibWlycm9yaW5nLnByb2JlIiwicHJvYmVJZCI6InAxIiwic2Vzc2lvbklkIjoic2Vzc2lvbi1hIiwib3duZXJJZCI6Im93bmVyLTEiLCJyb29tSWQiOiJyb29tLTEiLCJwYXJ0eSI6InR2IiwiZGV2aWNlSWQiOiJ0di0xIiwic2VxdWVuY2UiOjF9"
+        },
+        {
+          "op": "decision",
+          "atMs": 100,
+          "frameB64": "eyJwcm90b2NvbFZlcnNpb24iOiIzLjAiLCJ0eXBlIjoibWlycm9yaW5nLmRlY2lzaW9uIiwicHJvYmVJZCI6InAxIiwic2Vzc2lvbklkIjoic2Vzc2lvbi1hIiwib3duZXJJZCI6Im93bmVyLTEiLCJyb29tSWQiOiJyb29tLTEiLCJwYXJ0eSI6InR2IiwiZGV2aWNlSWQiOiJ0di0xIiwic3RhdGUiOiJhY3RpdmUiLCJhbGxvd2VkIjp0cnVlLCJyZWFzb24iOiJhY3RpdmUiLCJzZXF1ZW5jZSI6MSwidmFsaWRGb3JNaWxsaXMiOjUwMDAsImNoZWNrSW50ZXJ2YWxNaWxsaXMiOjEwMDAsImZyZXNobmVzc1dhc092ZXJkdWUiOmZhbHNlLCJzdG9wTG9jYWwiOmZhbHNlLCJjbGVhckZyYW1lIjpmYWxzZSwic3RvcENhcHR1cmUiOmZhbHNlLCJhdXRvUmVzdGFydCI6ZmFsc2V9",
+          "expect": "decision:accepted:1:5000"
+        },
+        {
+          "op": "probe",
+          "atMs": 1000,
+          "probeId": "p2",
+          "expectFrameB64": "eyJwcm90b2NvbFZlcnNpb24iOiIzLjAiLCJ0eXBlIjoibWlycm9yaW5nLnByb2JlIiwicHJvYmVJZCI6InAyIiwic2Vzc2lvbklkIjoic2Vzc2lvbi1hIiwib3duZXJJZCI6Im93bmVyLTEiLCJyb29tSWQiOiJyb29tLTEiLCJwYXJ0eSI6InR2IiwiZGV2aWNlSWQiOiJ0di0xIiwic2VxdWVuY2UiOjJ9",
+          "expect": "probe:prepared:2:eyJwcm90b2NvbFZlcnNpb24iOiIzLjAiLCJ0eXBlIjoibWlycm9yaW5nLnByb2JlIiwicHJvYmVJZCI6InAyIiwic2Vzc2lvbklkIjoic2Vzc2lvbi1hIiwib3duZXJJZCI6Im93bmVyLTEiLCJyb29tSWQiOiJyb29tLTEiLCJwYXJ0eSI6InR2IiwiZGV2aWNlSWQiOiJ0di0xIiwic2VxdWVuY2UiOjJ9"
+        },
+        {
+          "op": "decision",
+          "atMs": 1100,
+          "frameB64": "eyJwcm90b2NvbFZlcnNpb24iOiIzLjAiLCJ0eXBlIjoibWlycm9yaW5nLmRlY2lzaW9uIiwicHJvYmVJZCI6InAyIiwic2Vzc2lvbklkIjoic2Vzc2lvbi1hIiwib3duZXJJZCI6Im93bmVyLTEiLCJyb29tSWQiOiJyb29tLTEiLCJwYXJ0eSI6InR2IiwiZGV2aWNlSWQiOiJ0di0xIiwic3RhdGUiOiJhY3RpdmUiLCJhbGxvd2VkIjp0cnVlLCJyZWFzb24iOiJhY3RpdmUiLCJzZXF1ZW5jZSI6MiwidmFsaWRGb3JNaWxsaXMiOjUwMDAsImNoZWNrSW50ZXJ2YWxNaWxsaXMiOjEwMDAsImZyZXNobmVzc1dhc092ZXJkdWUiOmZhbHNlLCJzdG9wTG9jYWwiOmZhbHNlLCJjbGVhckZyYW1lIjpmYWxzZSwic3RvcENhcHR1cmUiOmZhbHNlLCJhdXRvUmVzdGFydCI6ZmFsc2V9",
+          "expect": "decision:accepted:2:6000"
+        },
+        {
+          "op": "decision",
+          "atMs": 1200,
+          "frameB64": "eyJwcm90b2NvbFZlcnNpb24iOiIzLjAiLCJ0eXBlIjoibWlycm9yaW5nLmRlY2lzaW9uIiwicHJvYmVJZCI6InAxIiwic2Vzc2lvbklkIjoic2Vzc2lvbi1hIiwib3duZXJJZCI6Im93bmVyLTEiLCJyb29tSWQiOiJyb29tLTEiLCJwYXJ0eSI6InR2IiwiZGV2aWNlSWQiOiJ0di0xIiwic3RhdGUiOiJhY3RpdmUiLCJhbGxvd2VkIjp0cnVlLCJyZWFzb24iOiJhY3RpdmUiLCJzZXF1ZW5jZSI6MywidmFsaWRGb3JNaWxsaXMiOjUwMDAsImNoZWNrSW50ZXJ2YWxNaWxsaXMiOjEwMDAsImZyZXNobmVzc1dhc092ZXJkdWUiOmZhbHNlLCJzdG9wTG9jYWwiOmZhbHNlLCJjbGVhckZyYW1lIjpmYWxzZSwic3RvcENhcHR1cmUiOmZhbHNlLCJhdXRvUmVzdGFydCI6ZmFsc2V9",
+          "expect": "decision:rejected:STALE_PROBE"
+        },
+        {
+          "op": "media",
+          "atMs": 1300,
+          "expect": "media:true:stopped=false:reason=none"
+        },
+        {
+          "op": "media",
+          "atMs": 5999,
+          "expect": "media:true:stopped=false:reason=none"
+        },
+        {
+          "op": "media",
+          "atMs": 6000,
+          "expect": "media:false:stopped=true:reason=authorization_timeout"
+        }
+      ]
+    }
+  ]
+}

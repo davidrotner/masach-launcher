@@ -1,0 +1,8 @@
+{
+  "error": {
+    "code": "session_expired",
+    "message": "פג תוקף החיבור. יש להזדהות מחדש באישור פיזי בטלוויזיה.",
+    "supportCode": "SUP-EXP001",
+    "retryable": false
+  }
+}
