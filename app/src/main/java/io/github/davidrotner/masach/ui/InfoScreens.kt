@@ -100,11 +100,12 @@ internal fun licenseAssetForTab(tab: Int): String? = when (tab) {
 internal fun Modifier.panelSurface(d: Design, radius: Dp): Modifier = drawBehind {
     val radiusPx = radius.toPx()
     drawRoundRect(
-        color = Color(0xE61C1922),
+        // Quiet glass over the blurred wallpaper backdrop.
+        color = Color(0x14FFFFFF),
         cornerRadius = CornerRadius(radiusPx),
     )
     drawRoundRect(
-        color = Color(0x33F6E5D4),
+        color = Color(0x1FF6E5D4),
         cornerRadius = CornerRadius(radiusPx),
         style = Stroke(d.stroke(1f)),
     )
@@ -150,45 +151,30 @@ internal fun AboutOverlay(
             pairingStatus = pairingStatus,
         )
     }
-    Box(modifier.fillMaxSize().background(Color(0xFF141217)), contentAlignment = Alignment.Center) {
-        Column(
-            Modifier
-                .fillMaxWidth()
-                .padding(horizontal = d.px(150f))
-                .panelSurface(d, d.px(48f))
-                .padding(horizontal = d.px(72f), vertical = d.px(64f))
-        ) {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                T(
-                    text = "אודות",
-                    color = Palette.Text,
-                    style = TextStyle(fontFamily = HebrewFont, fontSize = d.sp(56f), fontWeight = FontWeight.Light),
-                )
-                Spacer(Modifier.weight(1f))
-                T(
-                    text = "הגדרות",
-                    color = Palette.HintText.copy(alpha = 0.6f),
-                    style = TextStyle(fontFamily = HebrewFont, fontSize = d.sp(24f)),
-                )
-            }
-            Spacer(Modifier.height(d.px(44f)))
-            val storage = snapshot?.let {
-                String.format(java.util.Locale.US, "%.1f GB", it.freeStorageGb)
-            } ?: "—"
-            val memory = snapshot?.let {
-                String.format(java.util.Locale.US, "%.1f GB", (it.totalMemMb - it.usedMemMb).coerceAtLeast(0) / 1024f)
-            } ?: "—"
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(d.px(40f))) {
-                AboutTile("גרסה", info.versionName, Modifier.weight(1f), ltr = true)
-                AboutTile("חיבור לשרת הבית", info.pairingStatus, Modifier.weight(1f))
-            }
-            Spacer(Modifier.height(d.px(22f)))
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(d.px(40f))) {
+    val storage = snapshot?.let {
+        String.format(java.util.Locale.US, "%.1f GB", it.freeStorageGb)
+    } ?: "—"
+    val memory = snapshot?.let {
+        String.format(java.util.Locale.US, "%.1f GB", (it.totalMemMb - it.usedMemMb).coerceAtLeast(0) / 1024f)
+    } ?: "—"
+    ScreenFrame(
+        title = "אודות",
+        crumb = "הגדרות",
+        modifier = modifier,
+        list = {
+            ScreenRow(SettingsIcon.Remote, AboutEntry.RemoteTest.label, focusedEntry == AboutEntry.RemoteTest)
+            ScreenRow(SettingsIcon.Move, AboutEntry.Motion.label, focusedEntry == AboutEntry.Motion,
+                status = if (motionEnabled) "פעילה" else "כבויה")
+            ScreenRow(SettingsIcon.Doc, AboutEntry.Credits.label, focusedEntry == AboutEntry.Credits)
+        },
+        stage = {
+            StageHeader("אודות", "מסך ${info.versionName}", info.pairingStatus)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(d.px(24f))) {
                 AboutTile("אחסון פנוי", storage, Modifier.weight(1f), ltr = true)
                 AboutTile("זיכרון פנוי", memory, Modifier.weight(1f), ltr = true)
             }
             info.warning?.let { warning ->
-                Spacer(Modifier.height(d.px(18f)))
+                Spacer(Modifier.height(d.px(22f)))
                 T(
                     text = warning,
                     color = Palette.HintText.copy(alpha = 0.7f),
@@ -196,14 +182,8 @@ internal fun AboutOverlay(
                     modifier = Modifier.semantics { contentDescription = warning },
                 )
             }
-            Spacer(Modifier.height(d.px(50f)))
-            Row(horizontalArrangement = Arrangement.spacedBy(d.px(24f))) {
-                AboutEntry.entries.forEach { entry ->
-                    AboutPill(aboutEntryLabel(entry, motionEnabled), entry == focusedEntry)
-                }
-            }
-        }
-    }
+        },
+    )
 }
 
 @Composable
@@ -323,127 +303,34 @@ internal fun CreditsOverlay(
         result.onSuccess { document = it }.onFailure { failed = true }
     }
 
-    Box(modifier.fillMaxSize().background(Color(0xFA0C0A11))) {
-        Column(
-            Modifier
-                .fillMaxSize()
-                .padding(horizontal = d.px(104f), vertical = d.px(54f))
-        ) {
-            Row(
-                Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                T(
-                    text = "קרדיטים ורישיונות",
-                    color = Palette.Text,
-                    style = TextStyle(
-                        fontFamily = HebrewFont,
-                        fontSize = d.sp(46f),
-                        fontWeight = FontWeight.Medium,
-                    ),
-                )
-                T(
-                    text = "BACK חזרה · ← → בחירה · ↑ ↓ גלילה",
-                    color = Palette.HintText.copy(alpha = 0.68f),
-                    style = TextStyle(fontFamily = HebrewFont, fontSize = d.sp(19f)),
-                )
+    ScreenFrame(
+        title = "רישיונות",
+        crumb = "אודות",
+        modifier = modifier,
+        list = {
+            CREDITS_TABS.forEachIndexed { index, label ->
+                ScreenRow(if (index == 0) SettingsIcon.Open else SettingsIcon.Doc, label, index == tab)
             }
-            Spacer(Modifier.height(d.px(14f)))
-
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .panelSurface(d, d.px(24f))
-                    .padding(horizontal = d.px(28f), vertical = d.px(16f)),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Column {
-                    T(
-                        text = CREDIT_LINE,
-                        color = Palette.Text,
-                        style = TextStyle(
-                            fontFamily = HebrewFont,
-                            fontSize = d.sp(35f),
-                            fontWeight = FontWeight.Medium,
-                        ),
-                        modifier = Modifier.semantics { contentDescription = CREDIT_LINE },
-                    )
-                    Spacer(Modifier.height(d.px(4f)))
-                    T(
-                        text = "לפי רישיון הפרויקט · הקרדיט נפרד מהכינוי האישי",
-                        color = Palette.HintText.copy(alpha = 0.7f),
-                        style = TextStyle(fontFamily = HebrewFont, fontSize = d.sp(19f)),
-                    )
-                }
-                Column(horizontalAlignment = Alignment.End) {
-                    T(
-                        text = REPOSITORY_URL,
-                        color = Palette.Champagne,
-                        style = TextStyle(
-                            fontFamily = HebrewFont,
-                            fontSize = d.sp(23f),
-                            fontWeight = FontWeight.Medium,
-                        ),
-                        modifier = Modifier.semantics { contentDescription = "מאגר GitHub: $REPOSITORY_URL" },
-                    )
-                    T(
-                        text = "מאגר הפרויקט",
-                        color = Palette.HintText.copy(alpha = 0.65f),
-                        style = TextStyle(fontFamily = HebrewFont, fontSize = d.sp(18f)),
-                    )
-                }
-            }
-            Spacer(Modifier.height(d.px(14f)))
-
-            Row(
-                Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(d.px(14f)),
-            ) {
-                CREDITS_TABS.forEachIndexed { index, label ->
-                    val focused = index == tab
-                    Box(
-                        Modifier
-                            .weight(1f)
-                            .height(d.px(64f))
-                            .panelSurface(d, d.px(18f))
-                            .semantics {
-                                contentDescription = label
-                                selected = focused
-                                role = Role.Button
-                            }
-                            .padding(horizontal = d.px(14f)),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        if (focused) {
-                            Box(
-                                Modifier
-                                    .fillMaxSize()
-                                    .background(Color(0x334A3B34), RoundedCornerShape(d.px(18f)))
-                            )
-                        }
-                        T(
-                            text = label,
-                            color = if (focused) Palette.Champagne else Palette.HintText,
-                            textAlign = TextAlign.Center,
-                            style = TextStyle(
-                                fontFamily = HebrewFont,
-                                fontSize = d.sp(26f),
-                                fontWeight = if (focused) FontWeight.Medium else FontWeight.Normal,
-                            ),
-                        )
-                    }
-                }
-            }
-            Spacer(Modifier.height(d.px(14f)))
-
+            Spacer(Modifier.height(d.px(20f)))
+            T(
+                text = CREDIT_LINE,
+                color = Palette.HintText.copy(alpha = 0.7f),
+                style = TextStyle(fontFamily = HebrewFont, fontSize = d.sp(24f)),
+                modifier = Modifier.semantics { contentDescription = CREDIT_LINE },
+            )
+        },
+        stage = {
+            StageHeader(
+                "רישיונות",
+                CREDITS_TABS[tab],
+                if (asset == null) "OK לפתיחה" else "ימינה ושמאלה להחלפה · למעלה ולמטה לגלילה",
+            )
             Box(
                 Modifier
                     .fillMaxWidth()
                     .weight(1f)
                     .clip(RoundedCornerShape(d.px(26f)))
-                    .panelSurface(d, d.px(26f))
+                    .background(Color(0x0DFFFFFF))
             ) {
                 when {
                     asset == null -> Column(
@@ -531,6 +418,6 @@ internal fun CreditsOverlay(
                     }
                 }
             }
-        }
-    }
+        },
+    )
 }

@@ -54,77 +54,13 @@ internal fun GuestLinkApprovalOverlay(
     val body = "בקשת פתיחת קישור מחדר $room · $role · $access. " +
         "אישור פיזי בשלט בלבד: OK לאשר, Back לדחות."
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-        Box(
-            modifier
-                .fillMaxSize()
-                .background(Color(0xF20C0A11))
-                .semantics { contentDescription = body },
-            contentAlignment = Alignment.Center,
-        ) {
-            Column(
-                Modifier
-                    .fillMaxWidth(0.72f)
-                    .panelSurface(d, d.px(30f))
-                    .padding(horizontal = d.px(36f), vertical = d.px(30f)),
-            ) {
-                T(
-                    text = "אישור פתיחת קישור",
-                    color = Palette.Text,
-                    style = TextStyle(
-                        fontFamily = HebrewFont,
-                        fontSize = d.sp(42f),
-                        fontWeight = FontWeight.Medium,
-                    ),
-                )
-                Spacer(Modifier.height(d.px(14f)))
-                Row(
-                    Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(d.px(24f)),
-                ) {
-                    Column(Modifier.weight(1f)) {
-                        LabelValue("חדר", room)
-                        Spacer(Modifier.height(d.px(10f)))
-                        LabelValue("סוג גישה", role)
-                    }
-                    Column(Modifier.weight(1f)) {
-                        LabelValue("מסלול", access)
-                        Spacer(Modifier.height(d.px(10f)))
-                        LabelValue("תוקף", "הבקשה תיפתח רק לאחר אישור בשלט")
-                    }
-                }
-                Spacer(Modifier.height(d.px(18f)))
-                T(
-                    text = "אישור מקומי בלבד · OK לאשר · Back לדחות",
-                    color = Palette.Champagne,
-                    style = TextStyle(
-                        fontFamily = HebrewFont,
-                        fontSize = d.sp(24f),
-                        fontWeight = FontWeight.Medium,
-                    ),
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun LabelValue(label: String, value: String) {
-    val d = LocalDesign.current
-    Column {
-        T(
-            text = label,
-            color = Palette.HintText.copy(alpha = 0.72f),
-            style = TextStyle(fontFamily = HebrewFont, fontSize = d.sp(19f)),
-        )
-        T(
-            text = value,
-            color = Palette.Text,
-            style = TextStyle(
-                fontFamily = HebrewFont,
-                fontSize = d.sp(26f),
-                lineHeight = d.sp(32f),
-                fontWeight = FontWeight.Medium,
-            ),
+        ApprovalPrompt(
+            eyebrow = "מהטלפון · $room",
+            title = "לפתוח את הקישור?",
+            detail = role,
+            accept = "פתיחה",
+            description = body,
+            modifier = modifier,
         )
     }
 }

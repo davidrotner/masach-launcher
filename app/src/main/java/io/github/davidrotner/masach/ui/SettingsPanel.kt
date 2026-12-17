@@ -47,12 +47,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import io.github.davidrotner.masach.data.Wallpapers
 import io.github.davidrotner.masach.model.AppEntry
 
-private val SettingsEase = CubicBezierEasing(0.2f, 0.75f, 0.2f, 1f)
+private val SettingsEase = KitEase
 
-/** Soft green for "all good" states (up to date, connected). */
-private val OkGreen = Color(0xFF9FD6A8)
-
-internal enum class SettingsIcon { Apps, Wallpaper, Greeting, Phone, Updates, About }
+internal enum class SettingsIcon {
+    Apps, Wallpaper, Greeting, Phone, Updates, About,
+    Eye, EyeOff, Check, Close, Download, Move, Keyboard, Doc, Remote, Wave, Plus, Globe, Trash, Back, Open,
+}
 
 /** The six settings, top to bottom. Order is the panel index. */
 internal enum class SettingsEntry(val label: String, val icon: SettingsIcon) {
@@ -109,127 +109,19 @@ internal fun SettingsPanel(
     val focused = SettingsEntry.entries[focusedIndex.coerceIn(0, SettingsEntry.entries.lastIndex)]
 
     Box(modifier.fillMaxSize().graphicsLayer { alpha = appear }) {
-        // Darken the home behind, more on the list side so text stays crisp.
-        Box(
-            Modifier.fillMaxSize().background(
-                // Opaque: the home behind must not show through the list.
-                Brush.linearGradient(
-                    0f to Color(0xFF1C181F),
-                    0.6f to Color(0xFF141217),
-                    1f to Color(0xFF0E0C10),
-                )
-            )
-        )
-        Row(
-            Modifier
-                .fillMaxSize()
-                .padding(horizontal = d.px(120f))
-                .padding(top = d.px(140f), bottom = d.px(100f)),
-            horizontalArrangement = Arrangement.spacedBy(d.px(120f)),
-        ) {
-            // List (start side = right in RTL).
-            Column(Modifier.width(d.px(640f))) {
-                T(
-                    text = "הגדרות",
-                    color = Palette.Eyebrow,
-                    style = TextStyle(fontFamily = HebrewFont, fontSize = d.sp(26f)),
-                )
-                Spacer(Modifier.height(d.px(36f)))
+        ScreenFrame(
+            title = "הגדרות",
+            crumb = null,
+            list = {
                 SettingsEntry.entries.forEach { entry ->
-                    SettingsRow(entry, settingsEntryStatus(entry, preview), entry == focused,
-                        connected = entry == SettingsEntry.Phone && preview.phoneConnected)
-                    Spacer(Modifier.height(d.px(10f)))
+                    ScreenRow(entry.icon, entry.label, entry == focused,
+                        status = settingsEntryStatus(entry, preview),
+                        dot = entry == SettingsEntry.Phone && preview.phoneConnected)
                 }
-            }
-            // Live preview of the focused setting (end side = left).
-            Column(Modifier.weight(1f)) { SettingsStage(focused, preview) }
-        }
-    }
-}
-
-@Composable
-private fun SettingsRow(entry: SettingsEntry, status: String, focused: Boolean, connected: Boolean) {
-    val d = LocalDesign.current
-    val density = LocalDensity.current
-    val radiusPx = with(density) { d.px(34f).toPx() }
-    val scale by animateFloatAsState(
-        targetValue = if (focused) 1.03f else 1f,
-        animationSpec = tween(Motion.DOCK_FOCUS_MS, easing = SettingsEase),
-        label = "row",
-    )
-    val fg = if (focused) Palette.ApplyFg else Palette.Text
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .height(d.px(104f))
-            .graphicsLayer { scaleX = scale; scaleY = scale }
-            .drawBehind {
-                if (focused) {
-                    drawRoundRect(
-                        color = Palette.Focus.copy(alpha = 0.28f),
-                        topLeft = Offset(-6f, -6f),
-                        size = Size(size.width + 12f, size.height + 12f),
-                        cornerRadius = CornerRadius(radiusPx + 6f),
-                        style = Stroke(12f),
-                    )
-                    drawRoundRect(color = Palette.ApplyBg, cornerRadius = CornerRadius(radiusPx))
-                    drawRoundRect(
-                        color = Palette.Focus,
-                        cornerRadius = CornerRadius(radiusPx),
-                        style = Stroke(d.stroke(4f)),
-                    )
-                }
-            }
-            .padding(horizontal = d.px(30f)),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        SettingsGlyph(entry.icon, if (focused) Palette.ApplyFg else Palette.Champagne, Modifier.size(d.px(44f)))
-        Spacer(Modifier.width(d.px(28f)))
-        T(
-            text = entry.label,
-            color = fg,
-            style = TextStyle(
-                fontFamily = HebrewFont,
-                fontSize = d.sp(36f),
-                fontWeight = if (focused) FontWeight.Medium else FontWeight.Light,
-            ),
-        )
-        Spacer(Modifier.weight(1f))
-        if (connected) {
-            Box(Modifier.size(d.px(13f)).clip(CircleShape).background(OkGreen))
-            Spacer(Modifier.width(d.px(10f)))
-        }
-        T(
-            text = status,
-            color = fg.copy(alpha = 0.7f),
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            style = TextStyle(fontFamily = HebrewFont, fontSize = d.sp(25f)),
+            },
+            stage = { SettingsStage(focused, preview) },
         )
     }
-}
-
-@Composable
-private fun StageHeader(eyebrow: String, title: String, body: String, badge: (@Composable () -> Unit)? = null) {
-    val d = LocalDesign.current
-    T(text = eyebrow, color = Palette.Eyebrow, style = TextStyle(fontFamily = HebrewFont, fontSize = d.sp(26f)))
-    Spacer(Modifier.height(d.px(14f)))
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        if (badge != null) {
-            badge()
-            Spacer(Modifier.width(d.px(22f)))
-        }
-        T(
-            text = title,
-            color = Palette.Text,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            style = TextStyle(fontFamily = HebrewFont, fontSize = d.sp(70f), fontWeight = FontWeight.Medium),
-        )
-    }
-    Spacer(Modifier.height(d.px(10f)))
-    T(text = body, color = Palette.HeroBody.copy(alpha = 0.85f), style = TextStyle(fontFamily = HebrewFont, fontSize = d.sp(31f)))
-    Spacer(Modifier.height(d.px(40f)))
 }
 
 @Composable
@@ -276,13 +168,17 @@ private fun SettingsStage(entry: SettingsEntry, p: SettingsPreview) {
             "טלפון",
             p.phoneStatus,
             if (p.phoneConnected) "OK לניהול החיבור" else "OK לחיבור טלפון בסריקת קוד",
-            badge = if (p.phoneConnected) ({ StatusBadge(UpdatesTone.Ok) }) else null,
+            mark = if (p.phoneConnected) MarkTone.Ok else null,
         )
         SettingsEntry.Updates -> StageHeader(
             "עדכונים",
             p.updates.title,
             p.updates.detail,
-            badge = if (p.updates.tone != UpdatesTone.Neutral) ({ StatusBadge(p.updates.tone) }) else null,
+            mark = when (p.updates.tone) {
+                UpdatesTone.Ok -> MarkTone.Ok
+                UpdatesTone.New -> MarkTone.New
+                UpdatesTone.Neutral -> null
+            },
         )
         SettingsEntry.About -> StageHeader("אודות", "מסך ${p.versionName}", "OK לפרטים, בדיקת שלט ורישיונות")
     }
@@ -307,74 +203,3 @@ private fun AppChip(app: AppEntry) {
     }
 }
 
-/** Small round status mark next to a title: check when fine, arrow when an update waits. */
-@Composable
-private fun StatusBadge(tone: UpdatesTone) {
-    val d = LocalDesign.current
-    val color = if (tone == UpdatesTone.New) Palette.Champagne else OkGreen
-    Canvas(Modifier.size(d.px(64f))) {
-        drawCircle(color.copy(alpha = 0.14f))
-        drawCircle(color.copy(alpha = 0.6f), style = Stroke(d.stroke(2f)))
-        val s = size.width
-        val stroke = Stroke(width = s * 0.06f, cap = StrokeCap.Round, join = StrokeJoin.Round)
-        val path = Path()
-        if (tone == UpdatesTone.New) {
-            path.moveTo(s * .5f, s * .28f); path.lineTo(s * .5f, s * .64f)
-            path.moveTo(s * .36f, s * .5f); path.lineTo(s * .5f, s * .64f); path.lineTo(s * .64f, s * .5f)
-            path.moveTo(s * .33f, s * .74f); path.lineTo(s * .67f, s * .74f)
-        } else {
-            path.moveTo(s * .32f, s * .52f); path.lineTo(s * .45f, s * .65f); path.lineTo(s * .69f, s * .38f)
-        }
-        drawPath(path, color, style = stroke)
-    }
-}
-
-/** Thin line icons drawn in code (24-unit grid), no image assets. */
-@Composable
-internal fun SettingsGlyph(icon: SettingsIcon, color: Color, modifier: Modifier) {
-    Canvas(modifier) { drawGlyph(icon, color) }
-}
-
-private fun DrawScope.drawGlyph(icon: SettingsIcon, color: Color) {
-    val u = size.width / 24f
-    val stroke = Stroke(width = 1.7f * u, cap = StrokeCap.Round, join = StrokeJoin.Round)
-    fun rr(x: Float, y: Float, w: Float, h: Float, r: Float) = drawRoundRect(
-        color, Offset(x * u, y * u), Size(w * u, h * u), CornerRadius(r * u), style = stroke,
-    )
-    fun line(vararg pts: Float) {
-        val p = Path()
-        p.moveTo(pts[0] * u, pts[1] * u)
-        var i = 2
-        while (i < pts.size) { p.lineTo(pts[i] * u, pts[i + 1] * u); i += 2 }
-        drawPath(p, color, style = stroke)
-    }
-    when (icon) {
-        SettingsIcon.Apps -> {
-            rr(3f, 3f, 7.5f, 7.5f, 2f); rr(13.5f, 3f, 7.5f, 7.5f, 2f)
-            rr(3f, 13.5f, 7.5f, 7.5f, 2f); rr(13.5f, 13.5f, 7.5f, 7.5f, 2f)
-        }
-        SettingsIcon.Wallpaper -> {
-            rr(3f, 4f, 18f, 16f, 3f)
-            line(3f, 16f, 8f, 11f, 12f, 15f, 15f, 12f, 21f, 18f)
-            drawCircle(color, 1.6f * u, Offset(16f * u, 9f * u), style = stroke)
-        }
-        SettingsIcon.Greeting -> {
-            line(4f, 18f, 20f, 18f)
-            drawArc(color, 180f, 180f, false, Offset(7f * u, 13f * u), Size(10f * u, 10f * u), style = stroke)
-            line(12f, 6f, 12f, 9f); line(5.2f, 9.6f, 7.2f, 11.2f); line(18.8f, 9.6f, 16.8f, 11.2f)
-        }
-        SettingsIcon.Phone -> {
-            rr(7f, 2.5f, 10f, 19f, 2.6f)
-            line(11f, 18.5f, 13f, 18.5f)
-        }
-        SettingsIcon.Updates -> {
-            drawArc(color, -45f, 315f, false, Offset(4f * u, 4f * u), Size(16f * u, 16f * u), style = stroke)
-            line(20f, 4f, 20f, 8.5f, 15.5f, 8.5f)
-        }
-        SettingsIcon.About -> {
-            drawCircle(color, 9f * u, Offset(12f * u, 12f * u), style = stroke)
-            line(12f, 11f, 12f, 16.5f)
-            drawCircle(color, 0.9f * u, Offset(12f * u, 7.8f * u))
-        }
-    }
-}

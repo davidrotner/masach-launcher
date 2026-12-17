@@ -43,50 +43,13 @@ internal fun TransferGuestApprovalOverlay(
     val body = "בקשת אורח להעלות תמונת $media בגודל עד $sizeMb מגה-בייט. " +
         "אישור פיזי בשלט בלבד: OK לאשר פעם אחת, Back לדחות."
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-        Box(
-            modifier
-                .fillMaxSize()
-                .background(Color(0xF20C0A11))
-                .semantics { contentDescription = body },
-            contentAlignment = Alignment.Center,
-        ) {
-            Column(
-                Modifier
-                    .fillMaxWidth(0.72f)
-                    .panelSurface(d, d.px(30f))
-                    .padding(horizontal = d.px(36f), vertical = d.px(30f)),
-            ) {
-                T(
-                    text = "אישור העלאת תמונה מאורח",
-                    color = Palette.Text,
-                    style = TextStyle(
-                        fontFamily = HebrewFont,
-                        fontSize = d.sp(42f),
-                        fontWeight = FontWeight.Medium,
-                    ),
-                )
-                Spacer(Modifier.height(d.px(14f)))
-                T(
-                    text = "האורח מבקש להעביר תמונת $media (עד $sizeMb מגה-בייט) אל מסך הבית. " +
-                        "אישור חד-פעמי בשלט הפיזי בלבד; לא נשמרת העתק קבוע על המסך.",
-                    color = Palette.HintText,
-                    style = TextStyle(
-                        fontFamily = HebrewFont,
-                        fontSize = d.sp(25f),
-                        lineHeight = d.sp(32f),
-                    ),
-                )
-                Spacer(Modifier.height(d.px(18f)))
-                T(
-                    text = "OK לאישור · חזרה לדחייה",
-                    color = Palette.Champagne,
-                    style = TextStyle(
-                        fontFamily = HebrewFont,
-                        fontSize = d.sp(24f),
-                        fontWeight = FontWeight.Medium,
-                    ),
-                )
-            }
-        }
+        ApprovalPrompt(
+            eyebrow = "מהטלפון של אורח",
+            title = "להציג את התמונה?",
+            detail = "התמונה לא נשמרת בטלוויזיה",
+            accept = "הצגה",
+            description = body,
+            modifier = modifier,
+        )
     }
 }

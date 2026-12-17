@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
@@ -243,50 +244,30 @@ internal fun NicknameOverlay(
     val rows = keyboardRows(layout)
     val rowDirection = if (layout == KeyboardLayout.English) LayoutDirection.Ltr else LayoutDirection.Rtl
 
-    Box(modifier.fillMaxSize().background(Color(0xFA0C0A11))) {
+    Box(modifier.fillMaxSize()) {
+        ScreenBackdrop()
         Column(
             Modifier
                 .fillMaxSize()
-                .padding(horizontal = d.px(104f), vertical = d.px(54f))
+                .padding(horizontal = d.px(120f))
+                .padding(top = d.px(110f), bottom = d.px(80f))
         ) {
-            Row(
-                Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Column {
-                    T(
-                        text = "ברכה אישית",
-                        color = Palette.Text,
-                        style = TextStyle(
-                            fontFamily = HebrewFont,
-                            fontSize = d.sp(46f),
-                            fontWeight = FontWeight.Medium,
-                        ),
-                    )
-                    Spacer(Modifier.height(d.px(4f)))
-                    T(
-                        text = "אופציונלי · נשמר מקומית במכשיר בלבד · עד 32 תווים",
-                        color = Palette.HintText.copy(alpha = 0.78f),
-                        style = TextStyle(fontFamily = HebrewFont, fontSize = d.sp(21f)),
-                    )
-                }
-                T(
-                    text = "BACK ביטול · OK בחירה",
-                    color = Palette.HintText.copy(alpha = 0.65f),
-                    style = TextStyle(fontFamily = HebrewFont, fontSize = d.sp(19f)),
-                )
+            Row(Modifier.width(d.px(640f))) {
+                T(text = "ברכה", color = Palette.Eyebrow,
+                    style = TextStyle(fontFamily = HebrewFont, fontSize = d.sp(26f)))
+                Spacer(Modifier.weight(1f))
+                T(text = "הגדרות", color = Palette.Eyebrow.copy(alpha = 0.55f),
+                    style = TextStyle(fontFamily = HebrewFont, fontSize = d.sp(26f)))
             }
             Spacer(Modifier.height(d.px(18f)))
 
             Column(
                 Modifier
                     .fillMaxWidth()
-                    .panelSurface(d, d.px(24f))
-                    .padding(horizontal = d.px(28f), vertical = d.px(14f))
+                    .padding(vertical = d.px(14f))
             ) {
                 T(
-                    text = "הכינוי",
+                    text = "כינוי (רשות)",
                     color = Palette.HintText.copy(alpha = 0.75f),
                     style = TextStyle(fontFamily = HebrewFont, fontSize = d.sp(19f)),
                 )
@@ -312,8 +293,7 @@ internal fun NicknameOverlay(
                     Modifier
                         .weight(0.38f)
                         .fillMaxHeight()
-                        .panelSurface(d, d.px(26f))
-                        .padding(d.px(24f))
+                        .padding(vertical = d.px(10f))
                 ) {
                     T(
                         text = "תצוגה מקדימה",
@@ -326,7 +306,7 @@ internal fun NicknameOverlay(
                     )
                     Spacer(Modifier.height(d.px(4f)))
                     T(
-                        text = "ארבע התקופות · גבולות 05 · 12 · 17 · 22 לפי שעון המכשיר",
+                        text = "כך הברכה תיראה בבית",
                         color = Palette.HintText.copy(alpha = 0.7f),
                         style = TextStyle(fontFamily = HebrewFont, fontSize = d.sp(18f)),
                     )
@@ -473,9 +453,9 @@ private fun ProfileKeyTile(
                 val radiusPx = radius.toPx()
                 drawRoundRect(
                     color = when {
-                        focused -> Color(0xFF4A3B34)
-                        emphasized -> Color(0xCC2E2528)
-                        else -> Color(0x991B1822)
+                        focused -> Palette.ApplyBg
+                        emphasized -> Color(0x26E8BD90)
+                        else -> Color(0x12FFFFFF)
                     },
                     cornerRadius = CornerRadius(radiusPx),
                 )
@@ -483,7 +463,7 @@ private fun ProfileKeyTile(
                     color = when {
                         focused -> Palette.Focus
                         emphasized -> Palette.Champagne.copy(alpha = 0.5f)
-                        else -> Color(0x33FFFFFF)
+                        else -> Color(0x14FFFFFF)
                     },
                     cornerRadius = CornerRadius(radiusPx),
                     style = Stroke(if (focused) d.stroke(4f) else d.stroke(1f)),
@@ -498,7 +478,7 @@ private fun ProfileKeyTile(
     ) {
         T(
             text = label,
-            color = if (focused) Palette.Text else Palette.HintText,
+            color = if (focused) Palette.ApplyFg else Palette.HintText,
             textAlign = TextAlign.Center,
             style = TextStyle(
                 fontFamily = HebrewFont,

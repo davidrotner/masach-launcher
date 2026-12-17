@@ -1,5 +1,7 @@
 package io.github.davidrotner.masach.ui
 
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import android.content.ComponentName
 import android.util.LruCache
 import androidx.compose.foundation.Image
@@ -447,33 +449,59 @@ internal fun <T> moved(items: List<T>, from: Int, to: Int) =
 fun TaskScreen(tasks: List<AppEntry>, running: Set<String>, index: Int, selectedAction: Int) {
     val d = LocalDesign.current
     val pos = index.coerceAtMost(tasks.lastIndex)
-    val start = (pos - 4).coerceAtLeast(0)
-    Column(Modifier.fillMaxSize().background(Palette.Base).padding(d.px(104f))) {
-        T("מעבר בין אפליקציות", TextStyle(fontFamily = HebrewFont, fontSize = d.sp(66f)), color = Palette.Text)
-        T("כאן מופיעות אפליקציות שהמערכת מדווחת עליהן ואלו שנפתחו לאחרונה.",
-            TextStyle(fontFamily = HebrewFont, fontSize = d.sp(30f)), color = Palette.HintText)
-        Spacer(Modifier.height(d.px(32f)))
-        if (tasks.isEmpty()) T("אין כרגע אפליקציות להצגה", TextStyle(fontFamily = HebrewFont, fontSize = d.sp(42f)), color = Palette.Text)
-        tasks.drop(start).take(5).forEachIndexed { offset, app ->
-            val active = start + offset == pos
-            Row(Modifier.fillMaxWidth().height(d.px(116f))
-                .background(if (active) Color(0xFF403849) else Color.Transparent, RoundedCornerShape(d.px(22f)))
-                .padding(horizontal = d.px(26f)), verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(d.px(28f))) {
-                artwork(app, false)?.let { Image(it.image, null, Modifier.size(d.px(76f))) }
-                val style = TextStyle(fontFamily = HebrewFont, fontSize = d.sp(32f))
-                T(app.label, style, Modifier.weight(1f), Palette.Text, 1, TextOverflow.Ellipsis)
-                T(if (app.packageName in running) "תהליך פעיל" else "נפתחה לאחרונה", style, color = Palette.HintText)
-                taskActions(android.os.Build.VERSION.SDK_INT).forEachIndexed { action, label ->
-                    val on = active && selectedAction == action
-                    T(label, style, Modifier.background(if (on) Palette.Champagne else Color.Transparent,
-                        RoundedCornerShape(d.px(16f))).padding(d.px(14f)), if (on) Palette.Base else Palette.Text)
+    val start = (pos - 5).coerceAtLeast(0)
+    val current = tasks.getOrNull(pos)
+    ScreenFrame(
+        title = "אפליקציות פתוחות",
+        crumb = null,
+        list = {
+            if (tasks.isEmpty()) {
+                T("אין כרגע אפליקציות להצגה", TextStyle(fontFamily = HebrewFont, fontSize = d.sp(32f)), color = Palette.HintText)
+            }
+            tasks.drop(start).take(7).forEachIndexed { offset, app ->
+                ScreenRow(
+                    icon = null,
+                    label = app.label,
+                    focused = start + offset == pos,
+                    status = if (app.packageName in running) "פתוחה" else null,
+                    leading = { AppIconSmall(app) },
+                )
+            }
+        },
+        stage = {
+            if (current != null) {
+                StageHeader(
+                    eyebrow = current.label,
+                    title = current.label,
+                    body = "ימינה ושמאלה לבחירת פעולה · OK לאישור",
+                )
+                Box(
+                    Modifier.size(d.px(240f)).clip(RoundedCornerShape(d.px(48f))).background(Color(0x14FFFFFF)),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    artwork(current, false)?.let { Image(it.image, null, Modifier.size(d.px(170f))) }
+                }
+                Spacer(Modifier.height(d.px(40f)))
+                Row(horizontalArrangement = Arrangement.spacedBy(d.px(20f))) {
+                    taskActions(android.os.Build.VERSION.SDK_INT).forEachIndexed { action, label ->
+                        KitPill(label, selectedAction == action)
+                    }
                 }
             }
+        },
+    )
+}
+
+@Composable
+private fun AppIconSmall(app: AppEntry) {
+    val d = LocalDesign.current
+    Box(Modifier.size(d.px(56f)), contentAlignment = Alignment.Center) {
+        val art = artwork(app, false)
+        if (art != null) {
+            Image(art.image, null, Modifier.fillMaxSize())
+        } else {
+            T(app.glyph, TextStyle(fontFamily = HebrewFont, fontSize = d.sp(30f)), color = Palette.Text)
         }
-        Spacer(Modifier.weight(1f))
-        T("↑ ↓ בחירת אפליקציה     ← → בחירת פעולה     OK אישור     חזרה ליציאה",
-            TextStyle(fontFamily = HebrewFont, fontSize = d.sp(28f)), color = Palette.Text)
     }
 }
 
@@ -488,66 +516,64 @@ internal fun homeApps(
 @Composable
 internal fun AppPicker(catalog: List<AppEntry>, state: PickerState, focus: PickerFocus) {
     val d = LocalDesign.current
-    val text = TextStyle(fontFamily = HebrewFont, fontSize = d.sp(34f))
     val focusedApp = if (focus.header == null) focus.appIndex else -1
-    val start = if (focusedApp >= 0) (focusedApp - 5).coerceAtLeast(0) else 0
-    Column(Modifier.fillMaxSize().background(Palette.Base).padding(d.px(92f))) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically) {
-            T("מה יופיע במסך הבית?", text.copy(fontSize = d.sp(58f)), color = Palette.Text)
-            Row(horizontalArrangement = Arrangement.spacedBy(d.px(14f))) {
-                PickerPill(
-                    text = pickerModeLabel(state),
-                    focused = focus.header == PickerHeader.Mode,
-                    style = text,
-                )
-                PickerPill(
-                    text = "שמירה  ·  ${pickerSelectedCount(state, catalog)} מתוך ${catalog.size}",
-                    focused = focus.header == PickerHeader.Save,
-                    style = text,
+    val start = if (focusedApp >= 0) (focusedApp - 6).coerceAtLeast(0) else 0
+    val stageApp = catalog.getOrNull(if (focusedApp >= 0) focusedApp else 0)
+    ScreenFrame(
+        title = "מסך הבית",
+        crumb = "הגדרות",
+        list = {
+            if (catalog.isEmpty()) {
+                T("לא נמצאו אפליקציות לבחירה", TextStyle(fontFamily = HebrewFont, fontSize = d.sp(32f)), color = Palette.HintText)
+            }
+            catalog.drop(start).take(7).forEachIndexed { offset, app ->
+                val selected = pickerIsSelected(state, app.packageName)
+                ScreenRow(
+                    icon = null,
+                    label = app.label,
+                    focused = focus.header == null && focus.appIndex == start + offset,
+                    status = if (selected) "מוצגת" else "מוסתרת",
+                    dim = !selected,
+                    leading = { AppIconSmall(app) },
                 )
             }
-        }
-        Spacer(Modifier.height(d.px(24f)))
-        T(
-            "OK לסימון או להסרה    ·    חץ שמאלה לשמירה    ·    ימינה מהשמירה לבחירת מצב    ·    חזרה לביטול",
-            text,
-            color = Palette.HintText,
-        )
-        Spacer(Modifier.height(d.px(22f)))
-        if (catalog.isEmpty()) {
-            T("לא נמצאו אפליקציות לבחירה", text, color = Palette.HintText)
-        }
-        catalog.drop(start).take(6).forEachIndexed { offset, app ->
-            val appIndex = start + offset
-            val active = focus.header == null && focus.appIndex == appIndex
-            val selected = pickerIsSelected(state, app.packageName)
-            Row(Modifier.fillMaxWidth().height(d.px(112f))
-                .background(if (active) Color(0xFF493E50) else Color.Transparent, RoundedCornerShape(d.px(18f)))
-                .padding(horizontal = d.px(28f)), verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(d.px(26f))) {
-                Box(Modifier.size(d.px(72f))) {
-                    artwork(app, false)?.let { Image(it.image, null, Modifier.fillMaxSize()) }
+        },
+        stage = {
+            val selected = stageApp != null && pickerIsSelected(state, stageApp.packageName)
+            if (stageApp != null && focusedApp >= 0) {
+                StageHeader(
+                    eyebrow = stageApp.label,
+                    title = if (selected) "מוצגת במסך הבית" else "מוסתרת",
+                    body = if (selected) "OK להסתרה" else "OK להצגה במסך הבית",
+                    mark = if (selected) MarkTone.Ok else null,
+                )
+                Box(
+                    Modifier
+                        .size(d.px(240f))
+                        .clip(RoundedCornerShape(d.px(48f)))
+                        .background(Color(0x14FFFFFF))
+                        .graphicsLayer { alpha = if (selected) 1f else 0.4f },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    artwork(stageApp, false)?.let { Image(it.image, null, Modifier.size(d.px(170f))) }
                 }
-                T(app.label, text, Modifier.weight(1f), Palette.Text, 1, TextOverflow.Ellipsis)
-                T(if (selected) "✓  במסך הבית" else "מוסתרת", text,
-                    color = if (selected) Palette.Champagne else Palette.HintText)
+                Spacer(Modifier.height(d.px(40f)))
+            } else {
+                StageHeader(
+                    eyebrow = "מסך הבית",
+                    title = "${pickerSelectedCount(state, catalog)} מתוך ${catalog.size}",
+                    body = "OK לבחירה",
+                )
             }
-        }
-    }
-}
-
-@Composable
-private fun PickerPill(text: String, focused: Boolean, style: TextStyle) {
-    val d = LocalDesign.current
-    T(
-        text,
-        style,
-        Modifier.background(
-            if (focused) Palette.Champagne else Color(0xFF403849),
-            RoundedCornerShape(d.px(18f)),
-        ).padding(d.px(18f)),
-        if (focused) Palette.Base else Palette.Text,
+            T("שמאלה לשמירה", TextStyle(fontFamily = HebrewFont, fontSize = d.sp(24f)),
+                color = Palette.HintText.copy(alpha = 0.7f))
+            Spacer(Modifier.height(d.px(14f)))
+            Row(horizontalArrangement = Arrangement.spacedBy(d.px(20f))) {
+                KitPill(pickerModeLabel(state), focus.header == PickerHeader.Mode)
+                KitPill("שמירה · ${pickerSelectedCount(state, catalog)} מתוך ${catalog.size}",
+                    focus.header == PickerHeader.Save)
+            }
+        },
     )
 }
 

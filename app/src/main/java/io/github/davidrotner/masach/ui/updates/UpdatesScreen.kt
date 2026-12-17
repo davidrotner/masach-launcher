@@ -60,6 +60,13 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import io.github.davidrotner.masach.ui.HebrewFont
+import io.github.davidrotner.masach.ui.KitPill
+import io.github.davidrotner.masach.ui.MarkTone
+import io.github.davidrotner.masach.ui.PromptCard
+import io.github.davidrotner.masach.ui.ScreenFrame
+import io.github.davidrotner.masach.ui.ScreenRow
+import io.github.davidrotner.masach.ui.SettingsIcon
+import io.github.davidrotner.masach.ui.StatusMark
 import io.github.davidrotner.masach.ui.LocalDesign
 import io.github.davidrotner.masach.ui.Palette
 import io.github.davidrotner.masach.ui.T
@@ -192,6 +199,10 @@ internal fun UpdatesScreen(
                         repeatCount = event.nativeKeyEvent.repeatCount,
                         isLongPress = event.nativeKeyEvent.isLongPress,
                     ) ?: return@onPreviewKeyEvent true
+                    updatesListNav(buildUpdatesUi(snapshot, local), local, freshKey)?.let {
+                        local = it
+                        return@onPreviewKeyEvent true
+                    }
                     val outcome = reduceUpdatesKey(snapshot, local, freshKey)
                     local = outcome.local
                     val command = outcome.command
@@ -274,32 +285,62 @@ internal fun UpdatesScreen(
                     true
                 }
         ) {
-            Column(
-                Modifier
-                    .fillMaxSize()
-                    .background(UpdatesBackdrop)
-                    .padding(horizontal = d.px(150f), vertical = d.px(110f))
-            ) {
-                UpdatesHeader(ui)
-                Spacer(Modifier.height(d.px(40f)))
-                UpdatesStatusPanel(
-                    ui = ui,
-                    notesScroll = notesScroll,
-                    notesFocused = local.focusArea == UpdatesFocusArea.NOTES &&
-                        ui.notesText != null,
-                    modifier = Modifier.fillMaxWidth().weight(1f),
-                )
-                Spacer(Modifier.height(d.px(30f)))
-                UpdatesActionsPanel(ui = ui, modifier = Modifier.fillMaxWidth())
-                Spacer(Modifier.height(d.px(36f)))
-                UpdatesModesPanel(ui = ui, modifier = Modifier.fillMaxWidth())
-            }
+            ScreenFrame(
+                title = UPDATES_TITLE,
+                crumb = "הגדרות",
+                list = {
+                    ui.actions.forEach { action ->
+                        ScreenRow(
+                            icon = updatesActionIcon(action.id),
+                            label = action.label,
+                            focused = ui.focusArea == UpdatesFocusArea.ACTIONS && ui.focusedActionId == action.id,
+                            dim = !action.enabled,
+                        )
+                    }
+                    if (ui.modes.isNotEmpty()) {
+                        Spacer(Modifier.height(d.px(18f)))
+                        T(
+                            text = "בדיקה אוטומטית",
+                            color = Palette.Eyebrow.copy(alpha = 0.7f),
+                            style = TextStyle(fontFamily = HebrewFont, fontSize = d.sp(24f)),
+                        )
+                        Spacer(Modifier.height(d.px(12f)))
+                        ui.modes.forEach { item ->
+                            ScreenRow(
+                                icon = if (item.selected) SettingsIcon.Check else null,
+                                label = item.label,
+                                leading = if (item.selected) null else ({
+                                    Spacer(Modifier.width(d.px(42f)))
+                                }),
+                                focused = ui.focusArea == UpdatesFocusArea.MODES && item.focused,
+                                status = if (item.selected) "נבחר" else null,
+                            )
+                        }
+                    }
+                },
+                stage = {
+                    UpdatesStatusPanel(
+                        ui = ui,
+                        notesScroll = notesScroll,
+                        notesFocused = local.focusArea == UpdatesFocusArea.NOTES && ui.notesText != null,
+                        modifier = Modifier.fillMaxWidth().weight(1f),
+                    )
+                },
+            )
             val modal = ui.modal
             if (modal != null) {
                 UpdatesInstallConfirmOverlay(modal)
             }
         }
     }
+}
+
+private fun updatesActionIcon(id: UpdatesActionId): SettingsIcon = when (id) {
+    UpdatesActionId.CHECK_NOW, UpdatesActionId.RETRY -> SettingsIcon.Updates
+    UpdatesActionId.DOWNLOAD, UpdatesActionId.INSTALL_NOW -> SettingsIcon.Download
+    UpdatesActionId.CANCEL, UpdatesActionId.DEFER -> SettingsIcon.Close
+    UpdatesActionId.DELETE -> SettingsIcon.Trash
+    UpdatesActionId.OPEN_INSTALL_PERMISSION, UpdatesActionId.REQUEST_NOTIFICATION_PERMISSION -> SettingsIcon.Open
 }
 
 private fun updatesKeyFor(key: Key): UpdatesKey? = when (key) {
@@ -376,16 +417,25 @@ private fun UpdatesStatusPanel(
             UpdatesMessageBanner(message)
             Spacer(Modifier.height(d.px(16f)))
         }
+        T(text = UPDATES_TITLE, color = Palette.Eyebrow,
+            style = TextStyle(fontFamily = HebrewFont, fontSize = d.sp(26f)))
+        Spacer(Modifier.height(d.px(14f)))
         Row(verticalAlignment = Alignment.CenterVertically) {
-            if (current || available) {
-                UpdatesStatusMark(newVersion = available)
+            val mark = when {
+                available -> MarkTone.New
+                current -> MarkTone.Ok
+                ui.availability is UpdatesAvailability.Failed -> MarkTone.Error
+                else -> null
+            }
+            if (mark != null) {
+                StatusMark(mark)
                 Spacer(Modifier.width(d.px(22f)))
             }
             T(
                 text = ui.statusTitle,
                 color = statusColor,
                 modifier = Modifier.semantics { contentDescription = ui.statusTitle },
-                style = TextStyle(fontFamily = HebrewFont, fontSize = d.sp(70f), fontWeight = FontWeight.Medium),
+                style = TextStyle(fontFamily = HebrewFont, fontSize = d.sp(66f), fontWeight = FontWeight.Medium),
             )
         }
         Spacer(Modifier.height(d.px(12f)))
@@ -713,68 +763,22 @@ private fun UpdatesPill(
 @Composable
 private fun UpdatesInstallConfirmOverlay(modal: UpdatesInstallConfirmation) {
     val d = LocalDesign.current
-    Box(
-        Modifier
-            .fillMaxSize()
-            .background(Color(0xE60C0A11)),
-        contentAlignment = Alignment.Center,
+    PromptCard(
+        eyebrow = modal.versionLine,
+        title = modal.title,
+        modifier = Modifier.semantics(mergeDescendants = true) {
+            contentDescription = "${modal.title}. ${modal.body} ${modal.versionLine}"
+        },
     ) {
-        Column(
-            Modifier
-                .fillMaxWidth(0.68f)
-                .panelSurface(d, d.px(28f))
-                .padding(horizontal = d.px(34f), vertical = d.px(26f))
-                .semantics(mergeDescendants = true) {
-                    contentDescription = "${modal.title}. ${modal.body} ${modal.versionLine}"
-                }
-        ) {
-            T(
-                text = modal.title,
-                color = Palette.Text,
-                style = TextStyle(
-                    fontFamily = HebrewFont,
-                    fontSize = d.sp(38f),
-                    fontWeight = FontWeight.Medium,
-                ),
-            )
-            Spacer(Modifier.height(d.px(8f)))
-            T(
-                text = modal.versionLine,
-                color = Palette.Champagne,
-                style = TextStyle(
-                    fontFamily = HebrewFont,
-                    fontSize = d.sp(23f),
-                    fontWeight = FontWeight.Medium,
-                ),
-            )
-            Spacer(Modifier.height(d.px(10f)))
-            T(
-                text = modal.body,
-                color = Palette.HintText,
-                style = TextStyle(
-                    fontFamily = HebrewFont,
-                    fontSize = d.sp(24f),
-                    lineHeight = d.sp(32f),
-                ),
-            )
-            Spacer(Modifier.height(d.px(18f)))
-            Row(
-                Modifier.fillMaxWidth().height(d.px(96f)),
-                horizontalArrangement = Arrangement.spacedBy(d.px(18f)),
-            ) {
-                UpdatesDialogButton(
-                    label = modal.confirmLabel,
-                    focused = modal.focused == UpdatesDialogFocus.CONFIRM,
-                    emphasized = true,
-                    modifier = Modifier.weight(1f).fillMaxHeight(),
-                )
-                UpdatesDialogButton(
-                    label = modal.cancelLabel,
-                    focused = modal.focused == UpdatesDialogFocus.CANCEL,
-                    emphasized = false,
-                    modifier = Modifier.weight(1f).fillMaxHeight(),
-                )
-            }
+        T(
+            text = modal.body,
+            color = Palette.HeroBody.copy(alpha = 0.85f),
+            style = TextStyle(fontFamily = HebrewFont, fontSize = d.sp(30f), lineHeight = d.sp(40f)),
+        )
+        Spacer(Modifier.height(d.px(36f)))
+        Row(horizontalArrangement = Arrangement.spacedBy(d.px(22f))) {
+            KitPill(modal.confirmLabel, modal.focused == UpdatesDialogFocus.CONFIRM)
+            KitPill(modal.cancelLabel, modal.focused == UpdatesDialogFocus.CANCEL)
         }
     }
 }

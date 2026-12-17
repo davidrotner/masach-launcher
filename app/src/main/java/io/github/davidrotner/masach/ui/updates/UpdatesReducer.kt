@@ -305,3 +305,35 @@ internal fun applyUpdatesCommandOutcome(
     },
     message = updatesMessageForOutcome(command, outcome),
 )
+
+/**
+ * Vertical list navigation (owner-approved layout, 2026-12-17): actions then
+ * modes in one column. Returns null when the key is not handled here, so the
+ * reducer keeps its own behaviour (notes scrolling, modal, OK, Back).
+ */
+internal fun updatesListNav(ui: UpdatesUi, local: UpdatesLocalState, key: UpdatesKey): UpdatesLocalState? {
+    if (ui.modal != null) return null
+    if (ui.focusArea == UpdatesFocusArea.NOTES) {
+        return if (key == UpdatesKey.Right) local.copy(focusArea = UpdatesFocusArea.ACTIONS) else null
+    }
+    if (key == UpdatesKey.Left) {
+        return if (ui.notesText != null) local.copy(focusArea = UpdatesFocusArea.NOTES) else local
+    }
+    if (key == UpdatesKey.Right) return local
+    if (key != UpdatesKey.Up && key != UpdatesKey.Down) return null
+    val actions = ui.actions
+    val modes = ui.modes
+    val total = actions.size + modes.size
+    if (total == 0) return local
+    val current = when (ui.focusArea) {
+        UpdatesFocusArea.ACTIONS ->
+            actions.indexOfFirst { it.id == ui.focusedActionId }.coerceAtLeast(0)
+        else -> actions.size + modes.indexOfFirst { it.mode == ui.focusedMode }.coerceAtLeast(0)
+    }
+    val next = (current + if (key == UpdatesKey.Down) 1 else -1).coerceIn(0, total - 1)
+    return if (next < actions.size) {
+        local.copy(focusArea = UpdatesFocusArea.ACTIONS, focusedActionId = actions[next].id)
+    } else {
+        local.copy(focusArea = UpdatesFocusArea.MODES, focusedMode = modes[next - actions.size].mode)
+    }
+}

@@ -483,6 +483,7 @@ private fun HomeContent() {
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val focusRequester = remember { FocusRequester() }
     val imageStore = remember { ImageStore(context) }
+    var screenBackdrop by remember { mutableStateOf<androidx.compose.ui.graphics.ImageBitmap?>(null) }
     val appsRepository = remember { AppsRepository(context) }
     val metrics = remember { SystemMetrics(context) }
     val settings = remember { Settings(context) }
@@ -2011,6 +2012,12 @@ private fun HomeContent() {
                                 else -> Unit
                             }
                             Overlay.About -> when (event.key) {
+                                Key.DirectionUp -> if (first) {
+                                    aboutEntry = AboutEntry.entries[(aboutEntry.ordinal - 1).coerceAtLeast(0)]
+                                }
+                                Key.DirectionDown -> if (first) {
+                                    aboutEntry = AboutEntry.entries[(aboutEntry.ordinal + 1).coerceAtMost(AboutEntry.entries.lastIndex)]
+                                }
                                 Key.DirectionLeft -> if (first) {
                                     aboutEntry = moveAboutEntryFocus(aboutEntry, NavDirection.Left)
                                 }
@@ -2340,6 +2347,10 @@ private fun HomeContent() {
                     .padding(top = d.px(158f)),
             )
         }
+        LaunchedEffect(saved) {
+            screenBackdrop = imageStore.blurred(Wallpapers.all[saved].background)?.asImageBitmap()
+        }
+        CompositionLocalProvider(LocalScreenBackdrop provides screenBackdrop) {
         if (switching) TaskScreen(tasks, running, switchIndex, taskAction)
         if (choosing) AppPicker(catalog, pickerState, pickerFocus)
 
@@ -2483,6 +2494,7 @@ private fun HomeContent() {
                 modifier = Modifier.fillMaxSize(),
             )
         }
+         }
     }
 }
 

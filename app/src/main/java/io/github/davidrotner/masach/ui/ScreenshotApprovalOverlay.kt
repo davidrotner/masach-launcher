@@ -36,50 +36,13 @@ internal fun ScreenshotApprovalOverlay(
     val body = "בקשת צילום מסך הבית. אישור פיזי חד-פעמי בשלט בלבד: OK לצלם את מסך הבית פעם אחת, Back לדחות. " +
         "לא ייכללו אפליקציות חיצוניות, חלונות מעבר או תוכן מוגן."
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-        Box(
-            modifier
-                .fillMaxSize()
-                .background(Color(0xF20C0A11))
-                .semantics { contentDescription = body },
-            contentAlignment = Alignment.Center,
-        ) {
-            Column(
-                Modifier
-                    .fillMaxWidth(0.72f)
-                    .panelSurface(d, d.px(30f))
-                    .padding(horizontal = d.px(36f), vertical = d.px(30f)),
-            ) {
-                T(
-                    text = "אישור צילום מסך הבית",
-                    color = Palette.Text,
-                    style = TextStyle(
-                        fontFamily = HebrewFont,
-                        fontSize = d.sp(42f),
-                        fontWeight = FontWeight.Medium,
-                    ),
-                )
-                Spacer(Modifier.height(d.px(16f)))
-                T(
-                    text = "הצילום מוגבל לחלון מסך הבית של מסך בלבד. לא ייכללו אפליקציות חיצוניות, חלוניות, " +
-                        "שדות סיסמה או תוכן מוגן.",
-                    color = Palette.HintText,
-                    style = TextStyle(
-                        fontFamily = HebrewFont,
-                        fontSize = d.sp(25f),
-                        lineHeight = d.sp(32f),
-                    ),
-                )
-                Spacer(Modifier.height(d.px(18f)))
-                T(
-                    text = "OK לצילום אחד · חזרה לדחייה",
-                    color = Palette.Champagne,
-                    style = TextStyle(
-                        fontFamily = HebrewFont,
-                        fontSize = d.sp(24f),
-                        fontWeight = FontWeight.Medium,
-                    ),
-                )
-            }
-        }
+        ApprovalPrompt(
+            eyebrow = "מהטלפון",
+            title = "לשלוח צילום של המסך?",
+            detail = "רק מסך הבית מצולם, בלי אפליקציות אחרות",
+            accept = "שליחה",
+            description = body,
+            modifier = modifier,
+        )
     }
 }

@@ -37,50 +37,13 @@ internal fun VideoTransferGuestApprovalOverlay(
     val body = "בקשת אורח להעביר סרטון MP4$sizeText. " +
         "אישור פיזי בשלט בלבד: OK לאשר פעם אחת, Back לדחות."
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-        Box(
-            modifier
-                .fillMaxSize()
-                .background(Color(0xF20C0A11))
-                .semantics { contentDescription = body },
-            contentAlignment = Alignment.Center,
-        ) {
-            Column(
-                Modifier
-                    .fillMaxWidth(0.72f)
-                    .panelSurface(d, d.px(30f))
-                    .padding(horizontal = d.px(36f), vertical = d.px(30f)),
-            ) {
-                T(
-                    text = "אישור העברת סרטון מאורח",
-                    color = Palette.Text,
-                    style = TextStyle(
-                        fontFamily = HebrewFont,
-                        fontSize = d.sp(42f),
-                        fontWeight = FontWeight.Medium,
-                    ),
-                )
-                Spacer(Modifier.height(d.px(14f)))
-                T(
-                    text = "האורח מבקש להעביר סרטון MP4$sizeText אל מסך הבית. " +
-                        "הניגון מתחיל רק לאחר אישור פיזי חד-פעמי בשלט; לא נשמרת העתק קבוע על המסך.",
-                    color = Palette.HintText,
-                    style = TextStyle(
-                        fontFamily = HebrewFont,
-                        fontSize = d.sp(25f),
-                        lineHeight = d.sp(32f),
-                    ),
-                )
-                Spacer(Modifier.height(d.px(18f)))
-                T(
-                    text = "OK לאישור · חזרה לדחייה",
-                    color = Palette.Champagne,
-                    style = TextStyle(
-                        fontFamily = HebrewFont,
-                        fontSize = d.sp(24f),
-                        fontWeight = FontWeight.Medium,
-                    ),
-                )
-            }
-        }
+        ApprovalPrompt(
+            eyebrow = "מהטלפון של אורח",
+            title = "לנגן את הסרטון?",
+            detail = if (sizeMb != null) "סרטון עד $sizeMb מגה-בייט" else "",
+            accept = "ניגון",
+            description = body,
+            modifier = modifier,
+        )
     }
 }

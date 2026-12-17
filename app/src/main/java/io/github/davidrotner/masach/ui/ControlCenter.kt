@@ -258,52 +258,32 @@ fun RemoteTestOverlay(
 ) {
     if (!visible) return
     val d = LocalDesign.current
-    Box(
-        modifier
-            .fillMaxSize()
-            .background(Color(0xFC0A0910))
-    ) {
-        Column(
-            Modifier
-                .fillMaxSize()
-                .padding(horizontal = d.px(104f), vertical = d.px(70f)),
-            verticalArrangement = Arrangement.Center,
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
+    ScreenFrame(
+        title = "בדיקת שלט",
+        crumb = "אודות",
+        modifier = modifier,
+        list = {
             T(
-                text = "בדיקת שלט",
-                color = Palette.HintText.copy(alpha = 0.7f),
-                style = TextStyle(fontFamily = HebrewFont, fontSize = d.sp(24f)),
+                text = "לוחצים על מקש בשלט ורואים כאן מה התקבל. BACK ליציאה.",
+                color = Palette.HintText.copy(alpha = 0.75f),
+                style = TextStyle(fontFamily = HebrewFont, fontSize = d.sp(28f), lineHeight = d.sp(38f)),
             )
-            Spacer(Modifier.height(d.px(18f)))
+        },
+        stage = {
+            StageHeader("בדיקת שלט", "", "")
             T(
-                text = lastKey.ifBlank { "לחץ על מקש" },
+                text = lastKey.ifBlank { "לחצו על מקש" },
                 color = Palette.Text,
-                textAlign = TextAlign.Center,
-                style = TextStyle(
-                    fontFamily = HebrewFont,
-                    fontSize = d.sp(72f),
-                    fontWeight = FontWeight.Medium,
-                ),
+                style = TextStyle(fontFamily = HebrewFont, fontSize = d.sp(120f), fontWeight = FontWeight.Light),
             )
-            Spacer(Modifier.height(d.px(16f)))
+            Spacer(Modifier.height(d.px(20f)))
             T(
                 text = if (lastCode >= 0) "keyCode $lastCode · scanCode $lastScan" else "",
                 color = Palette.Champagne,
-                style = TextStyle(
-                    fontFamily = ClockFont,
-                    fontSize = d.sp(30f),
-                    fontFeatureSettings = "tnum",
-                ),
+                style = TextStyle(fontFamily = ClockFont, fontSize = d.sp(30f), fontFeatureSettings = "tnum"),
             )
-            Spacer(Modifier.height(d.px(40f)))
-            T(
-                text = "BACK לסגירה",
-                color = Palette.HintText.copy(alpha = 0.5f),
-                style = TextStyle(fontFamily = HebrewFont, fontSize = d.sp(20f)),
-            )
-        }
-    }
+        },
+    )
 }
 
 /** Formats the values the panel shows. Kept here so the UI has no logic. */

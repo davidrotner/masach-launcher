@@ -207,7 +207,12 @@ internal class PairingController(
                 _state.value = current.copy(focusAction = next)
                 null
             }
-            PairingKey.Up, PairingKey.Down, PairingKey.Back -> null
+            PairingKey.Up, PairingKey.Down -> {
+                val step = if (key == PairingKey.Down) 1 else -1
+                _state.value = current.copy(focusAction = (focus + step).coerceIn(0, actions.lastIndex))
+                null
+            }
+            PairingKey.Back -> null
             PairingKey.Ok -> {
                 when (actions[focus]) {
                     OverviewAction.CONSOLE_PAIRING -> {

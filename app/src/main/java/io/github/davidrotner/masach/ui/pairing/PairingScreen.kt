@@ -59,6 +59,11 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import io.github.davidrotner.masach.remote.pairing.PairingApprovalHost
 import io.github.davidrotner.masach.ui.HebrewFont
+import io.github.davidrotner.masach.ui.MarkTone
+import io.github.davidrotner.masach.ui.ScreenBackdrop
+import io.github.davidrotner.masach.ui.ScreenRow
+import io.github.davidrotner.masach.ui.SettingsIcon
+import io.github.davidrotner.masach.ui.StageHeader
 import io.github.davidrotner.masach.ui.LocalDesign
 import io.github.davidrotner.masach.ui.Palette
 import io.github.davidrotner.masach.ui.T
@@ -243,7 +248,7 @@ internal fun PairingScreen(
         Box(
             modifier
                 .fillMaxSize()
-                .background(Color(0xFA0C0A11))
+                .background(Color(0xFF141217))
                 .focusRequester(focusRequester)
                 .focusable()
                 .onPreviewKeyEvent { event ->
@@ -261,44 +266,24 @@ internal fun PairingScreen(
                     true
                 }
         ) {
+            ScreenBackdrop()
             Column(
                 Modifier
                     .fillMaxSize()
-                    .padding(horizontal = d.px(104f), vertical = d.px(54f))
+                    .padding(horizontal = d.px(120f))
+                    .padding(top = d.px(110f), bottom = d.px(80f))
             ) {
-                Row(
-                    Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Column(Modifier.weight(1f)) {
-                        T(
-                            text = "צימוד וניהול חיבור",
-                            color = Palette.Text,
-                            style = TextStyle(
-                                fontFamily = HebrewFont,
-                                fontSize = d.sp(46f),
-                                fontWeight = FontWeight.Medium,
-                            ),
-                        )
-                        Spacer(Modifier.height(d.px(4f)))
-                        T(
-                            text = screenSubtitle(state),
-                            color = Palette.HintText.copy(alpha = 0.78f),
-                            style = TextStyle(
-                                fontFamily = HebrewFont,
-                                fontSize = d.sp(21f),
-                            ),
-                        )
-                    }
-                    Spacer(Modifier.width(d.px(18f)))
+                Row(Modifier.width(d.px(640f))) {
+                    T(
+                        text = screenSubtitle(state),
+                        color = Palette.Eyebrow,
+                        style = TextStyle(fontFamily = HebrewFont, fontSize = d.sp(26f)),
+                    )
+                    Spacer(Modifier.weight(1f))
                     T(
                         text = screenHint(state),
-                        color = Palette.HintText.copy(alpha = 0.68f),
-                        style = TextStyle(
-                            fontFamily = HebrewFont,
-                            fontSize = d.sp(19f),
-                        ),
+                        color = Palette.Eyebrow.copy(alpha = 0.55f),
+                        style = TextStyle(fontFamily = HebrewFont, fontSize = d.sp(22f)),
                     )
                 }
                 Spacer(Modifier.height(d.px(16f)))
@@ -330,7 +315,7 @@ internal fun PairingScreen(
 }
 
 private fun screenSubtitle(state: PairingUiState): String = when (state) {
-    is Overview -> "בחרו מה לעשות"
+    is Overview -> "טלפון"
     is ConsoleHost, is ConsoleCode, is ConsoleStarting, is ConsolePending, is ConsoleApproved ->
         "חיבור הטלוויזיה"
     is PhoneRole, is PhoneStarting, is PhoneSession, is PhoneApproval, is PhoneResult ->
@@ -339,7 +324,7 @@ private fun screenSubtitle(state: PairingUiState): String = when (state) {
 }
 
 private fun screenHint(state: PairingUiState): String = when (state) {
-    is Overview -> "← → בחירה · OK פתיחה · BACK סגירה"
+    is Overview -> "הגדרות"
     is ConsoleHost -> "← → ↑ ↓ ניווט · OK הקלדה · BACK ביטול"
     is ConsoleCode -> "← → ↑ ↓ ניווט · OK הקלדת ספרה · BACK חזרה"
     is ConsoleStarting -> "BACK ביטול"
@@ -448,11 +433,11 @@ private fun ActionCard(
             .drawBehind {
                 val radiusPx = radius.toPx()
                 drawRoundRect(
-                    color = if (focused) PairingFocusedSurface else PairingCardSurface,
+                    color = if (focused) Palette.ApplyBg else Color(0x12FFFFFF),
                     cornerRadius = CornerRadius(radiusPx),
                 )
                 drawRoundRect(
-                    color = if (focused) Palette.Focus else Color(0x33FFFFFF),
+                    color = if (focused) Palette.Focus else Color(0x14FFFFFF),
                     cornerRadius = CornerRadius(radiusPx),
                     style = Stroke(if (focused) d.stroke(4f) else d.stroke(1f)),
                 )
@@ -468,7 +453,7 @@ private fun ActionCard(
         Column {
             T(
                 text = title,
-                color = Palette.Text,
+                color = if (focused) Palette.ApplyFg else Palette.Text,
                 style = TextStyle(
                     fontFamily = HebrewFont,
                     fontSize = d.sp(32f),
@@ -478,7 +463,7 @@ private fun ActionCard(
             Spacer(Modifier.height(d.px(8f)))
             T(
                 text = description,
-                color = Palette.HintText,
+                color = if (focused) Palette.ApplyFg.copy(alpha = 0.75f) else Palette.HintText,
                 style = TextStyle(
                     fontFamily = HebrewFont,
                     fontSize = d.sp(21f),
@@ -489,7 +474,7 @@ private fun ActionCard(
         Spacer(Modifier.height(d.px(10f)))
         T(
             text = actionLabel,
-            color = if (focused) Palette.Champagne else Palette.HintText.copy(alpha = 0.72f),
+            color = if (focused) Palette.ApplyFg else Palette.HintText.copy(alpha = 0.72f),
             style = TextStyle(
                 fontFamily = HebrewFont,
                 fontSize = d.sp(21f),
@@ -514,11 +499,11 @@ private fun KeyCap(
             .drawBehind {
                 val radiusPx = radius.toPx()
                 drawRoundRect(
-                    color = if (focused) PairingFocusedSurface else PairingCardSurface,
+                    color = if (focused) Palette.ApplyBg else Color(0x12FFFFFF),
                     cornerRadius = CornerRadius(radiusPx),
                 )
                 drawRoundRect(
-                    color = if (focused) Palette.Focus else Color(0x33FFFFFF),
+                    color = if (focused) Palette.Focus else Color(0x14FFFFFF),
                     cornerRadius = CornerRadius(radiusPx),
                     style = Stroke(if (focused) d.stroke(4f) else d.stroke(1f)),
                 )
@@ -532,7 +517,7 @@ private fun KeyCap(
     ) {
         T(
             text = label,
-            color = Palette.Text,
+            color = if (focused) Palette.ApplyFg else Palette.Text,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             textAlign = TextAlign.Center,
@@ -576,110 +561,42 @@ private fun KeyboardRow(
 @Composable
 private fun OverviewContent(state: Overview) {
     val d = LocalDesign.current
-    Column(
-        Modifier
-            .fillMaxSize()
-            .panelSurface(d, d.px(26f))
-            .padding(horizontal = d.px(30f), vertical = d.px(22f)),
-        verticalArrangement = Arrangement.spacedBy(d.px(14f)),
+    val paired = state.paired
+    val actions = overviewActions(paired)
+    Row(
+        Modifier.fillMaxSize().padding(top = d.px(36f)),
+        horizontalArrangement = Arrangement.spacedBy(d.px(120f)),
     ) {
-        state.message?.let { MessageBanner(it) }
-        if (state.loading) {
-            Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
-                CenteredMessage(
-                    title = "בודקים אם הטלוויזיה מצומדת…",
-                    body = "הבדיקה המקומית אינה פונה לרשת ואינה משנה את מסך הבית.",
-                    modifier = Modifier.fillMaxSize(),
-                )
-            }
-            return@Column
-        }
-        val paired = state.paired
-        Box(
-            Modifier
-                .fillMaxWidth()
-                .weight(1f)
-                .background(PairingMutedSurface, RoundedCornerShape(d.px(20f)))
-                .padding(horizontal = d.px(26f), vertical = d.px(20f))
-        ) {
-            if (paired != null) {
-                Column {
-                    T(
-                        text = "הטלוויזיה מחוברת לחדר ${paired.roomName}",
-                        color = Palette.Text,
-                        style = TextStyle(
-                            fontFamily = HebrewFont,
-                            fontSize = d.sp(34f),
-                            fontWeight = FontWeight.Medium,
-                        ),
-                    )
-                    Spacer(Modifier.height(d.px(10f)))
-                    T(
-                        text = "כדי לחבר טלפון חדש, אשרו את הבקשה בשלט הטלוויזיה.",
-                        color = Palette.HintText.copy(alpha = 0.86f),
-                        style = TextStyle(
-                            fontFamily = HebrewFont,
-                            fontSize = d.sp(21f),
-                            lineHeight = d.sp(28f),
-                        ),
-                    )
-                }
-            } else {
-                Column {
-                    T(
-                        text = "הטלוויזיה עדיין לא מחוברת",
-                        color = Palette.Text,
-                        style = TextStyle(
-                            fontFamily = HebrewFont,
-                            fontSize = d.sp(34f),
-                            fontWeight = FontWeight.Medium,
-                        ),
-                    )
-                    Spacer(Modifier.height(d.px(10f)))
-                    T(
-                        text = "לחיבור השלט בטלפון צריך קודם לחבר את הטלוויזיה.",
-                        color = Palette.HintText,
-                        style = TextStyle(
-                            fontFamily = HebrewFont,
-                            fontSize = d.sp(23f),
-                            lineHeight = d.sp(31f),
-                        ),
-                    )
+        Column(Modifier.width(d.px(640f))) {
+            if (!state.loading) {
+                actions.forEachIndexed { index, action ->
+                    val (icon, label) = when (action) {
+                        OverviewAction.PHONE_PAIRING ->
+                            SettingsIcon.Plus to if (paired != null) "חיבור טלפון נוסף" else "חיבור טלפון"
+                        OverviewAction.GRANTS_AND_UNPAIR -> SettingsIcon.Phone to "טלפונים מחוברים"
+                        OverviewAction.CONSOLE_PAIRING ->
+                            SettingsIcon.Wave to if (paired != null) "חיבור מחדש לשרת הבית" else "חיבור לשרת הבית"
+                    }
+                    ScreenRow(icon, label, state.focusAction.coerceIn(0, actions.lastIndex) == index)
                 }
             }
         }
-        val actions = overviewActions(paired)
-        Row(
-            Modifier.fillMaxWidth().weight(0.62f),
-            horizontalArrangement = Arrangement.spacedBy(d.px(18f)),
-        ) {
-            actions.forEachIndexed { index, action ->
-                val focused = state.focusAction.coerceIn(0, actions.lastIndex) == index
-                val (title, description, actionLabel) = when (action) {
-                    OverviewAction.CONSOLE_PAIRING -> Triple(
-                        "חיבור הטלוויזיה",
-                        "הכינו את כתובת החיבור וקוד ההזמנה.",
-                        "OK להמשך",
-                    )
-                    OverviewAction.PHONE_PAIRING -> Triple(
-                        "חיבור טלפון",
-                        "סרקו את הקוד בטלפון ואשרו בשלט.",
-                        "OK לבחירת סוג גישה",
-                    )
-                    OverviewAction.GRANTS_AND_UNPAIR -> Triple(
-                        "הרשאות וניתוק",
-                        "בחרו מי יוכל לשלוט בטלוויזיה.",
-                        "OK לניהול",
-                    )
-                }
-                ActionCard(
-                    title = title,
-                    description = description,
-                    actionLabel = actionLabel,
-                    focused = focused,
-                    modifier = Modifier.weight(1f).fillMaxSize(),
+        Column(Modifier.weight(1f)) {
+            when {
+                state.loading -> StageHeader("טלפון", "בודקים…", "")
+                paired != null -> StageHeader(
+                    "טלפון",
+                    "${paired.roomName} · מחובר",
+                    "הטלפון שולט בטלוויזיה ושולח קישורים ותמונות",
+                    mark = MarkTone.Ok,
+                )
+                else -> StageHeader(
+                    "טלפון",
+                    "לא מחובר",
+                    "כדי לשלוט מהטלפון, מחברים פעם אחת את הטלוויזיה לשרת הבית",
                 )
             }
+            state.message?.let { MessageBanner(it) }
         }
     }
 }
@@ -1331,7 +1248,7 @@ private fun GrantRow(grant: PairingGrantView, focused: Boolean) {
                     cornerRadius = CornerRadius(radiusPx),
                 )
                 drawRoundRect(
-                    color = if (focused) Palette.Focus else Color(0x33FFFFFF),
+                    color = if (focused) Palette.Focus else Color(0x14FFFFFF),
                     cornerRadius = CornerRadius(radiusPx),
                     style = Stroke(if (focused) d.stroke(4f) else d.stroke(1f)),
                 )
