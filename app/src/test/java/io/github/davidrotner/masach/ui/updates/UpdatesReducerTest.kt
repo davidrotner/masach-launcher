@@ -8,6 +8,23 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class UpdatesReducerTest {
+
+    @Test
+    fun releaseNotesPreserveModeFocusOnReturnInVerticalLayout() {
+        val snapshot = syntheticAvailableSnapshot()
+        val start = UpdatesLocalState(
+            focusArea = UpdatesFocusArea.MODES,
+            focusedMode = UpdatesMode.CHECK_NOTIFY,
+        )
+        val notes = updatesListNav(buildUpdatesUi(snapshot, start), start, UpdatesKey.Left)!!
+        assertEquals(UpdatesFocusArea.NOTES, notes.focusArea)
+        val notesUi = buildUpdatesUi(snapshot, notes)
+        assertEquals(notes, updatesListNav(notesUi, notes, UpdatesKey.Left))
+        assertNull(updatesListNav(notesUi, notes, UpdatesKey.Down))
+        assertEquals(1, reduceUpdatesKey(snapshot, notes, UpdatesKey.Down).notesScrollSteps)
+        assertEquals(start, updatesListNav(notesUi, notes, UpdatesKey.Right))
+    }
+
     private fun focusAction(
         snapshot: UpdatesSnapshot,
         start: UpdatesLocalState = UpdatesLocalState(),

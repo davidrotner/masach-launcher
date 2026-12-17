@@ -10,6 +10,7 @@ internal data class UpdatesLocalState(
     val installConfirmVisible: Boolean = false,
     val installConfirmFocus: UpdatesDialogFocus = UpdatesDialogFocus.CANCEL,
     val message: UpdatesMessage? = null,
+    val notesReturnArea: UpdatesFocusArea = UpdatesFocusArea.ACTIONS,
 )
 
 internal data class UpdatesKeyOutcome(
@@ -314,10 +315,21 @@ internal fun applyUpdatesCommandOutcome(
 internal fun updatesListNav(ui: UpdatesUi, local: UpdatesLocalState, key: UpdatesKey): UpdatesLocalState? {
     if (ui.modal != null) return null
     if (ui.focusArea == UpdatesFocusArea.NOTES) {
-        return if (key == UpdatesKey.Right) local.copy(focusArea = UpdatesFocusArea.ACTIONS) else null
+        return when (key) {
+            UpdatesKey.Right -> local.copy(
+                focusArea = local.notesReturnArea,
+                notesReturnArea = UpdatesFocusArea.ACTIONS,
+            )
+            UpdatesKey.Left -> local // Already in the left pane.
+            else -> null // Leave scrolling and Back to the regular reducer.
+        }
     }
     if (key == UpdatesKey.Left) {
-        return if (ui.notesText != null) local.copy(focusArea = UpdatesFocusArea.NOTES) else local
+        return if (ui.notesText != null) {
+            local.copy(focusArea = UpdatesFocusArea.NOTES, notesReturnArea = ui.focusArea)
+        } else {
+            local
+        }
     }
     if (key == UpdatesKey.Right) return local
     if (key != UpdatesKey.Up && key != UpdatesKey.Down) return null
