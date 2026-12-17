@@ -1,5 +1,6 @@
 package io.github.davidrotner.masach.remote.pairing
 
+import android.content.Context
 import io.github.davidrotner.masach.BuildConfig
 import okhttp3.Dns
 import java.net.InetAddress
@@ -41,18 +42,48 @@ data class HubLanRoute(
 
         fun fromBuildConfig(): HubLanRoute? {
             if (!BuildConfig.MASACH_HUB_LAN_ROUTE_ENABLED) return null
-            val host = normalizeHost(BuildConfig.MASACH_HUB_LAN_HOST)
-            val ip = BuildConfig.MASACH_HUB_LAN_IP
-            if (host.isEmpty() || ip.isEmpty()) return null
+            return validated(BuildConfig.MASACH_HUB_LAN_HOST, BuildConfig.MASACH_HUB_LAN_IP)
+        }
+
+        /** Exact hostname + one RFC1918 IPv4 on the fixed hub port, or null. */
+        fun validated(rawHost: String?, ip: String?): HubLanRoute? {
+            val host = normalizeHost(rawHost ?: return null)
+            if (host.isEmpty() || ip.isNullOrEmpty()) return null
+            if (host.length > 253 || !host.all { it.isLetterOrDigit() || it == '.' || it == '-' }) return null
             val octets = runCatching { parseIpv4(ip) }.getOrNull() ?: return null
             val first = octets[0].toInt() and 0xFF
             val second = octets[1].toInt() and 0xFF
             val rfc1918 = first == 10 || (first == 172 && second in 16..31) || (first == 192 && second == 168)
             if (!rfc1918) return null
-            return HubLanRoute(host, ip, BuildConfig.MASACH_HUB_LAN_PORT)
+            return HubLanRoute(host, ip, HUB_PORT)
         }
 
-        val default: HubLanRoute? by lazy { fromBuildConfig() }
+        private const val PREFS = "masach_hub_route"
+        private const val KEY_HOST = "host"
+        private const val KEY_IP = "lan_ip"
+
+        @Volatile
+        private var installed: HubLanRoute? = null
+
+        /**
+         * Public builds carry no hub address. A private build (with the
+         * build-time route) persists its route on-device so a later public
+         * update keeps reaching the same hub. The prefs file is excluded from
+         * Android backup like every other app domain.
+         */
+        fun install(context: Context) {
+            val prefs = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            val built = fromBuildConfig()
+            if (built != null) {
+                prefs.edit().putString(KEY_HOST, built.host).putString(KEY_IP, built.lanIp).apply()
+                installed = built
+                return
+            }
+            installed = validated(prefs.getString(KEY_HOST, null), prefs.getString(KEY_IP, null))
+        }
+
+        val default: HubLanRoute?
+            get() = installed ?: fromBuildConfig()
     }
 }
 

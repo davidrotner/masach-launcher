@@ -35,6 +35,7 @@ class MasachApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        io.github.davidrotner.masach.remote.pairing.HubLanRoute.install(this)
         val coordinator = UpdateRuntimeBootstrap.start(this)
         initializedEngine = coordinator
         remoteRuntime = AndroidRemoteRuntime(this, coordinator)

@@ -72,4 +72,13 @@ class HubLanRouteTest {
         assertEquals(BuildConfig.MASACH_HUB_LAN_IP, route.lanIp)
         assertEquals(8454, route.port)
     }
+
+    @org.junit.Test
+    fun storedRouteIsValidatedBeforeUse() {
+        assertEquals(HubLanRoute("hub.example.net", "192.168.1.20", 8454), HubLanRoute.validated("Hub.Example.Net.", "192.168.1.20"))
+        assertEquals(null, HubLanRoute.validated("hub.example.net", "8.8.8.8"))
+        assertEquals(null, HubLanRoute.validated("hub.example.net/x", "10.0.0.2"))
+        assertEquals(null, HubLanRoute.validated(null, "10.0.0.2"))
+        assertEquals(null, HubLanRoute.validated("hub.example.net", ""))
+    }
 }
