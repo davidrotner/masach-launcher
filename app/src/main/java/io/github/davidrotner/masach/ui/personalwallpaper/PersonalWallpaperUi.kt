@@ -265,7 +265,7 @@ fun PersonalWallpaperM1PreviewOverlay(
                 }
                 Spacer(Modifier.height(d.px(10f)))
                 T(
-                    text = "אישור פיזי נפרד בשלט בלבד · Back לביטול · ברירת מחדל: ביטול",
+                    text = "OK לאישור · חזרה לביטול",
                     color = Palette.Champagne,
                     style = TextStyle(
                         fontFamily = HebrewFont,

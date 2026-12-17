@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ספר העיצוב של מסך, סבב 2</title>
+<style>
+:root{--base:#26242A;--paper:#1d1b20;--text:#FFF8F0;--muted:#cfc4ba;--eyebrow:#E8DACB;--champ:#E8BD90;--focus:#FFF2DC;--line:#ffffff1f;--card:#2f2c33}
+:root[data-theme="light"]{--paper:#f7f1ea;--text:#26242A;--muted:#5d554e;--eyebrow:#7a6550;--champ:#a8743f;--line:#26242a22;--card:#fffaf4}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--text);font:17px/1.7 "Noto Sans Hebrew","Heebo",system-ui,sans-serif}
+main{max-width:980px;margin:0 auto;padding:48px 16px 96px}
+header.cover{border-bottom:1px solid var(--line);padding-bottom:28px;margin-bottom:36px}
+.eyebrow{color:var(--eyebrow);font-size:15px;letter-spacing:.02em}
+h1{font-size:44px;font-weight:500;line-height:1.15;margin:.2em 0}
+h1::after{content:"";display:block;width:43px;height:3px;border-radius:3px;background:var(--champ);margin-top:16px}
+h2{font-size:28px;font-weight:500;margin:56px 0 12px;padding-top:12px;border-top:1px solid var(--line)}
+h3{font-size:20px;font-weight:500;margin:28px 0 8px;color:var(--eyebrow)}
+p,li{color:var(--text)} .muted{color:var(--muted)}
+table{width:100%;border-collapse:collapse;margin:12px 0 20px;font-size:15px;display:block;overflow-x:auto}
+th,td{text-align:right;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--eyebrow);font-weight:500;white-space:nowrap}
+code{font-family:ui-monospace,monospace;font-size:.88em;direction:ltr;unicode-bidi:isolate;background:#ffffff12;padding:1px 5px;border-radius:5px}
+figure{margin:18px 0}
+figure img{width:100%;border-radius:14px;display:block;border:1px solid var(--line)}
+figcaption{font-size:14px;color:var(--muted);margin-top:6px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:700px){.grid2{grid-template-columns:1fr}h1{font-size:32px}}
+.swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:12px 0}
+.sw{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card);font-size:13px}
+.sw i{display:block;height:54px}.sw div{padding:6px 10px}
+.note{border-right:3px solid var(--champ);background:var(--card);padding:12px 16px;border-radius:8px;margin:16px 0}
+nav.toc ol{columns:2;padding-inline-start:20px}@media(max-width:700px){nav.toc ol{columns:1}}
+a{color:var(--champ)}
+</style>
+</head>
+<body>
+<main>
+<header class="cover">
+  <div class="eyebrow">Masach · ספר העיצוב · גרסה 2.0 · דצמבר 2026</div>
+  <h1>מסך: האווירה שלך</h1>
+  <p class="muted">הגרסה הזו מחליפה את ספר העיצוב 1.0. השפה המאושרת היא הפרוטוטיפ הקולנועי מסבב 2 (החלטה #10), כפי שמומש ונמדד באפליקציה. שלושת הכיוונים מסבב 1 נשמרים בתיקייה <code>directions/</code> לתיעוד בלבד.</p>
+</header>
+
+<figure><img src="round2/home.jpg" alt="מסך הבית המאושר"><figcaption>הרפרנס המאושר, <code>round2/home.jpg</code>, 1920×1080</figcaption></figure>
+
+<nav class="toc"><ol>
+<li><a href="#s1">מה מסך מנסה להיות</a></li><li><a href="#s2">מה השתנה מסבב 1</a></li>
+<li><a href="#s3">קומפוזיציה</a></li><li><a href="#s4">טוקנים</a></li>
+<li><a href="#s5">רכיבים</a></li><li><a href="#s6">ניווט בשלט</a></li>
+<li><a href="#s7">מרכז שליטה</a></li><li><a href="#s8">ביצועים ותקציב</a></li>
+<li><a href="#s9">סטיות מכוונות מהרפרנס</a></li><li><a href="#s10">מה בכוונה לא נמצא כאן</a></li>
+<li><a href="#s11">פתוח</a></li>
+</ol></nav>
+
+<h2 id="s1">1. מה מסך מנסה להיות</h2>
+<p>מסך בית אחד שעושה שני דברים: בוחרים בו רקע ומפעילים ממנו אפליקציה. האווירה היא של חדר מואר באור ערב: תמונה גדולה, טקסט שמפניה חם, סרגל זכוכית מעושנת. בלי המלצות, בלי פרסומות ובלי תוכן שזז מעצמו.</p>
+<table>
+<tr><th>#</th><th>עיקרון</th><th>המשמעות המעשית</th></tr>
+<tr><td>1</td><td><b>הפוקוס הוא המוצר</b></td><td>טבעת שמפניה <code>#FFF2DC</code>, הגדלה, הרמה והילה. רואים אותה מ־3 מטר על כל רקע.</td></tr>
+<tr><td>2</td><td><b>הרקע הוא האווירה</b></td><td>התמונה ממלאת את המסך. כל השאר יושב עליה בשכבות שקופות.</td></tr>
+<tr><td>3</td><td><b>סטטי במנוחה</b></td><td>תנועת הרקע כבויה כברירת מחדל. במנוחה המסך מצייר 0 פריימים. תנועה קורית בתגובה למקש.</td></tr>
+<tr><td>4</td><td><b>עברית קודם</b></td><td>RTL מלא. חצים פועלים לפי הכיוון הפיזי. השעון והמספרים נשארים LTR.</td></tr>
+<tr><td>5</td><td><b>יופי בתקציב</b></td><td>טשטוש מחושב מראש ולא בזמן אמת, זכוכית מגרדיאנט ולא מ־blur, בלי Material. ה־PSS יעד: מתחת ל־40MB.</td></tr>
+</table>
+
+<h2 id="s2">2. מה השתנה מסבב 1</h2>
+<table>
+<tr><th>נושא</th><th>ספר 1.0</th><th>סבב 2 (מאושר)</th></tr>
+<tr><td>מבנה</td><td>גריד אריחים, אזור עליון, חיפוש והגדרות</td><td>Hero, קרוסלת רקעים וסרגל של 8 אפליקציות. מסך אחד.</td></tr>
+<tr><td>צבע</td><td>כותרת עליונה אדומה, פוקוס בהיפוך צבעים</td><td>רקע בסיס <code>#26242A</code>, טקסט שמנת ופוקוס שמפניה</td></tr>
+<tr><td>רקע</td><td>צבע אחיד</td><td>תמונה במסך מלא, החלפה ב־cross-fade</td></tr>
+<tr><td>Blur</td><td>אסור</td><td>מותר רק כתמונה מוכנה מראש (320×180), בלי blur חי</td></tr>
+<tr><td>פונט</td><td>Heebo</td><td>Noto Sans Hebrew, ו־Noto Sans Light לשעון</td></tr>
+<tr><td>הגדרות</td><td>מסך הגדרות ותפריט Menu</td><td>מרכז שליטה כשכבה מעל המסך (החלטה #16)</td></tr>
+</table>
+
+<h2 id="s3">3. קומפוזיציה</h2>
+<p>כל המידות הן בפיקסלים של קנבס בגודל 1920×1080. בקוד, <code>Design.px()</code> ממיר אותן ל־dp: ‏1920px הם 960dp ב־320dpi, וקנה המידה הוא <code>min(w/960, h/540)</code>.</p>
+<table>
+<tr><th>אזור</th><th>מיקום</th><th>תוכן</th></tr>
+<tr><td>מיתוג</td><td>top 70 · right 100</td><td>"מסך" 46px/300, מתחת קו שמפניה 43×3</td></tr>
+<tr><td>שעון</td><td>top 73 · left 94</td><td>104px/300, ls −5, תאריך עברי 27px</td></tr>
+<tr><td>Hero</td><td>top 204 · right 100 · רוחב 610</td><td>Eyebrow, כותרת, תיאור, כפתור "החל"</td></tr>
+<tr><td>קרוסלה</td><td>top 503 · צדדים 104 · גובה 215</td><td>5 כרטיסי רקע, השתקפות, נקודות ב־top 763</td></tr>
+<tr><td>Dock</td><td>top 820 · צדדים 104 · גובה 145</td><td>8 משבצות אפליקציה שוות</td></tr>
+<tr><td>רמזים / סטטוס</td><td>bottom 61 · right 106 / left 106</td><td>20px. הסטטוס באטימות .8</td></tr>
+</table>
+
+<h2 id="s4">4. טוקנים</h2>
+<p class="muted">המקור הקנוני: <code>app/.../ui/Tokens.kt</code>. הערכים כאן מועתקים ממנו.</p>
+<h3>4.1 צבע</h3>
+<div class="swatches">
+<div class="sw"><i style="background:#26242A"></i><div>Base · #26242A</div></div>
+<div class="sw"><i style="background:#FFF8F0"></i><div>Text · #FFF8F0</div></div>
+<div class="sw"><i style="background:#E8DACB"></i><div>Eyebrow · #E8DACB</div></div>
+<div class="sw"><i style="background:#F3E9DF"></i><div>HeroBody · #F3E9DF</div></div>
+<div class="sw"><i style="background:#E8BD90"></i><div>Champagne · #E8BD90</div></div>
+<div class="sw"><i style="background:#FFF2DC"></i><div>Focus · #FFF2DC</div></div>
+<div class="sw"><i style="background:#F5E9D8"></i><div>ApplyBg · #F5E9D8</div></div>
+<div class="sw"><i style="background:#2A251F"></i><div>ApplyFg · #2A251F</div></div>
+<div class="sw"><i style="background:#E3D9D1"></i><div>HintText · #E3D9D1</div></div>
+<div class="sw"><i style="background:#292328"></i><div>ToastBg · #292328 / EF</div></div>
+</div>
+<p>זכוכית ה־Dock: גרדיאנט <code>#b7b1b431 → #b2a3a51a → #cdc3c824</code>, ומסגרת 1px בצבע <code>#F6E5D440</code>.</p>
+<h3>4.2 טיפוגרפיה</h3>
+<table>
+<tr><th>תפקיד</th><th>גודל / משקל</th><th>הערות</th></tr>
+<tr><td>שעון</td><td>104 / 300</td><td>Noto Sans Light, ls −5</td></tr>
+<tr><td>כותרת Hero</td><td>70 / 500</td><td>lh 1.14, ls −1.2</td></tr>
+<tr><td>מיתוג</td><td>46 / 300</td><td></td></tr>
+<tr><td>תיאור</td><td>31 / 400</td><td>lh 1.5</td></tr>
+<tr><td>תאריך</td><td>27 / 400</td><td>לוח עברי (ICU), ואם אין: לועזי בעברית</td></tr>
+<tr><td>Eyebrow</td><td>26 / 400</td><td></td></tr>
+<tr><td>שם אפליקציה, כפתור, Toast</td><td>25 / 400</td><td></td></tr>
+<tr><td>רמז, סטטוס</td><td>20 / 400</td><td></td></tr>
+</table>
+<h3>4.3 גיאומטריה</h3>
+<table>
+<tr><th>רכיב</th><th>רדיוס</th><th>מידות</th></tr>
+<tr><td>כרטיס רקע</td><td>27</td><td>גובה 174, רווח 24, פעיל flex 1.3</td></tr>
+<tr><td>Dock</td><td>48</td><td>padding 12×18, רווח 6</td></tr>
+<tr><td>פריט Dock</td><td>34</td><td>גובה 120, אייקון 48, רווח 11</td></tr>
+<tr><td>כפתור</td><td>pill</td><td>padding 15×30, צל <code>0 6 18 rgba(0,0,0,.13)</code></td></tr>
+<tr><td>Toast</td><td>28</td><td>padding 16×30, bottom 244</td></tr>
+</table>
+<h3>4.4 תנועה</h3>
+<table>
+<tr><th>אירוע</th><th>משך</th><th>עקומה</th></tr>
+<tr><td>החלפת רקע</td><td>520ms</td><td>ease</td></tr>
+<tr><td>פוקוס כרטיס</td><td>260ms</td><td><code>cubic-bezier(.2,.75,.2,1)</code></td></tr>
+<tr><td>פוקוס Dock</td><td>220ms</td><td>כנ״ל</td></tr>
+<tr><td>גדילת כרטיס פעיל</td><td>300ms</td><td>כנ״ל</td></tr>
+<tr><td>כניסת הטשטוש</td><td>320ms</td><td>cross-fade</td></tr>
+<tr><td>Toast</td><td>1800ms</td><td>מוצג ונעלם</td></tr>
+<tr><td>Drift (כבוי כברירת מחדל)</td><td>30s alternate</td><td>scale 1.02→1.055</td></tr>
+</table>
+
+<h2 id="s5">5. רכיבים</h2>
+<h3>5.1 WallpaperStage</h3>
+<p>רקע במסך מלא בגודל 1280×720. ה־GPU מגדיל אותו. בזמן מעבר יש לכל היותר שתי תמונות בזיכרון. הציור הראשון הוא מהתמונה הממוזערת, כדי שלא יופיע פריים שחור. כשה־Dock בפוקוס, נכנסת גרסה מטושטשת מוכנה מראש (320×180).</p>
+<h3>5.2 Rail (קרוסלת רקעים)</h3>
+<p>חמישה כרטיסים. כרטיס לא פעיל מוצג באטימות .83. בפוקוס: מסגרת 4px <code>#FFF2DC</code>, הילה כפולה, scale 1.045 והרמה של 3px. ההשתקפות היא 52px באטימות .15, מסוכה בתוך שכבה (<code>Offscreen</code> + <code>DstIn</code>). מעבר בין כרטיסים מציג את הרקע מראש, ו־OK שומר אותו. הכרטיס השמור מסומן "✓ נבחר".</p>
+<h3>5.3 Dock</h3>
+<p>תמיד שמונה משבצות שוות, גם כשיש פחות אפליקציות. הרשימה מגיעה מ־PackageManager: <code>LAUNCHER</code> ו־<code>LEANBACK_LAUNCHER</code> ממוזגים לפי חבילה, ורכיב ה־leanback מועדף. בפוקוס: scale 1.075, הרמה של 5px, מסגרת פנימית 3px <code>#FFF3DF</code> וגרדיאנט שמפניה.</p>
+<h3>5.4 Chrome</h3>
+<p>שעון, מיתוג, Hero, רמזים, סטטוס ו־Toast. לטקסט שעל הרקע יש צללית, כדי שיישאר קריא על כל תמונה.</p>
+
+<div class="grid2">
+<figure><img src="round2/app-rail.jpg" alt="קרוסלה בפוקוס"><figcaption>הקרוסלה בפוקוס (במכשיר)</figcaption></figure>
+<figure><img src="round2/app-dock-focus.jpg" alt="Dock בפוקוס"><figcaption>ה־Dock בפוקוס: הרקע מטושטש</figcaption></figure>
+<figure><img src="round2/app-applied.jpg" alt="אחרי החלת רקע"><figcaption>תצוגה מקדימה לפני ש־OK שומר</figcaption></figure>
+<figure><img src="round2/compare.jpg" alt="השוואה"><figcaption>למעלה הרפרנס, למטה המכשיר, באותו קנה מידה</figcaption></figure>
+</div>
+
+<h2 id="s6">6. ניווט בשלט</h2>
+<p>יש שני אזורי פוקוס: הקרוסלה וה־Dock. שכבות (מרכז שליטה, אישורים) לוכדות את הפוקוס עד Back או בחירה.</p>
+<table>
+<tr><th>מקש</th><th>בקרוסלה</th><th>ב־Dock</th></tr>
+<tr><td>← / →</td><td>מעבר בין רקעים לפי הכיוון הפיזי, והחלפת התצוגה המקדימה</td><td>מעבר בין אפליקציות לפי הכיוון הפיזי</td></tr>
+<tr><td>↓ / ↑</td><td>↓ יורד ל־Dock</td><td>↑ עולה לקרוסלה</td></tr>
+<tr><td>OK</td><td>שומר את הרקע ומציג Toast</td><td>מפעיל את האפליקציה</td></tr>
+<tr><td>OK ארוך (500ms)</td><td colspan="2">פותח את מרכז השליטה. זו הכניסה הראשית, כי בשלט של Mi Box S אין מקש MENU</td></tr>
+<tr><td>MENU (אם קיים)</td><td colspan="2">פותח את מרכז השליטה</td></tr>
+<tr><td>Back</td><td>מחזיר את הרקע השמור</td><td>סוגר שכבה פתוחה. במסך הבית לא עושה כלום</td></tr>
+<tr><td>Volume, Mic, מקשי Netflix/YouTube</td><td colspan="2">לא נתפסים. המערכת מטפלת בהם</td></tr>
+</table>
+<p>בסרגל הרמזים: "← → מעבר", "OK בחירה", "Back חזרה", "OK ארוך · שליטה".</p>
+
+<h2 id="s7">7. מרכז שליטה</h2>
+<p>שכבת זכוכית כהה מעל המסך, ולא מסך נפרד, כדי שהקומפוזיציה תישאר שלמה. יש בה חמישה כרטיסים:</p>
+<table>
+<tr><th>כרטיס</th><th>מקור</th><th>פעולה</th></tr>
+<tr><td>זיכרון</td><td><code>ActivityManager.MemoryInfo</code></td><td>"שחרר עומס": סוגר אפליקציות רקע כבדות ומודד לפני ואחרי</td></tr>
+<tr><td>אחסון</td><td><code>StatFs</code> על <code>/data</code></td><td>פותח את הגדרות האחסון</td></tr>
+<tr><td>טמפרטורה</td><td><code>/sys/class/thermal</code></td><td>קריאה בלבד. אם אין גישה, מוצג "לא זמין"</td></tr>
+<tr><td>תנועת רקע</td><td>הגדרת האפליקציה</td><td>מתג</td></tr>
+<tr><td>בדיקת שלט</td><td>אירועי מקלדת</td><td>מציג keyCode, scanCode ושם מקש</td></tr>
+</table>
+<div class="grid2">
+<figure><img src="round2/control-center.jpg" alt="מרכז שליטה"><figcaption>מרכז השליטה</figcaption></figure>
+<figure><img src="round2/remote-test.jpg" alt="בדיקת שלט"><figcaption>בדיקת שלט</figcaption></figure>
+</div>
+
+<h2 id="s8">8. ביצועים ותקציב</h2>
+<table>
+<tr><th>מדד</th><th>תוצאה</th><th>מקור</th></tr>
+<tr><td>PSS</td><td><b>35.8MB</b> (יעד &lt;40MB)</td><td>אמולטור API 28, 1080p</td></tr>
+<tr><td>Bitmaps</td><td>~9.5MB</td><td>מחושב</td></tr>
+<tr><td>APK</td><td>2.0MB</td><td>release, R8, בלי Material3</td></tr>
+<tr><td>פריימים במנוחה</td><td><b>0 בעשר שניות</b></td><td><code>dumpsys gfxinfo</code></td></tr>
+</table>
+<div class="note">עוד לא נמדדו על Mi Box S: פריימים אמיתיים, זמן עלייה קרה ויציבות לאורך שעות. פקודות המדידה מופיעות ב־<code>round2/IMPLEMENTATION.md</code>, סעיף 5.1.</div>
+
+<h2 id="s9">9. סטיות מכוונות מהרפרנס</h2>
+<ol>
+<li><b>Blur:</b> גרסה מוקטנת ומטושטשת מראש במקום blur חי. ב־API 28 אין <code>RenderEffect</code>.</li>
+<li><b>זכוכית:</b> גרדיאנט, קו מתאר דק וצל, בלי blur.</li>
+<li><b>Drift:</b> בטווח 1.02→1.055 במקום 1.03→1.09, וכבוי כברירת מחדל.</li>
+<li><b>רזולוציה:</b> רקעים ב־1280×720: ‏3.7MB לתמונה במקום 8.3MB.</li>
+<li><b>אפליקציות:</b> רשימה אמיתית מהמכשיר, לא שמות שקבועים בקוד.</li>
+</ol>
+
+<h2 id="s10">10. מה בכוונה לא נמצא כאן</h2>
+<p>אין חיפוש, אין קטגוריות, אין "המשך צפייה", אין פרסומות, אין Play Services, אין WebView ואין תמונות מהרשת. אין גם Material theme: המסך מוגדר כולו בטוקנים שלו.</p>
+
+<h2 id="s11">11. פתוח</h2>
+<ul>
+<li>ארבעה מתוך חמשת הרקעים הם תמונות ממוזערות שהוגדלו. צריך להחליף אותם בנכסים איכותיים לפני הפצה.</li>
+<li>יותר משמונה אפליקציות דורש LazyRow וגלילה לפי פוקוס. זה עוד לא מומש.</li>
+<li>הספר הזה לא מכסה את המסכים שנוספו אחרי סבב 2: צימוד, אישורי העברה וצילום מסך, טפט אישי ועדכונים. כדאי לתעד אותם כפרק המשך.</li>
+</ul>
+</main>
+</body>
+</html>

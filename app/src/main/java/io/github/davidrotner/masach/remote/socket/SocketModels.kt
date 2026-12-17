@@ -358,8 +358,8 @@ data class TvDeviceState(
             require(localApproval.kind == null) { "inactive approval has no kind" }
         }
         when (remote.status) {
-            RemoteControlStatus.ACTIVE -> require(foreground == ForegroundState.HOME) {
-                "active remote requires home foreground"
+            RemoteControlStatus.ACTIVE -> require(foreground == ForegroundState.HOME || foreground == ForegroundState.EXTERNAL_APP) {
+                "active remote requires home or external app foreground"
             }
             RemoteControlStatus.PAUSED ->
                 require(foreground != ForegroundState.HOME && foreground != ForegroundState.APPROVAL_MODAL) {

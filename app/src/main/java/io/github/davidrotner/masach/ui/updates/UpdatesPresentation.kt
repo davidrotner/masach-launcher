@@ -262,7 +262,7 @@ internal fun updatesFailureDetail(failure: UpdatesFailure): String = when (failu
     is UpdatesFailure.Offline ->
         if (failure.timeout) "פסק הזמן של החיבור לרשת." else "אין חיבור לרשת."
     is UpdatesFailure.Server ->
-        "שרת GitHub החזיר שגיאה (HTTP ${failure.statusCode})."
+        "לא הצלחנו לבדוק עדכונים כרגע."
     UpdatesFailure.ResponseRejected ->
         "תשובת ההפצה אינה תקינה או אינה מותרת."
     UpdatesFailure.NoStableRelease ->
@@ -298,7 +298,7 @@ internal fun updatesFailureDetail(failure: UpdatesFailure): String = when (failu
         "אין מספיק מקום פנוי (נדרש ${formatByteSize(failure.requiredBytes)}, " +
             "זמין ${formatByteSize(failure.availableBytes)})."
     UpdatesFailure.Integrity ->
-        "קובץ העדכון לא עבר אימות גודל או SHA-256."
+        "קובץ העדכון פגום. הורידו אותו שוב."
     UpdatesFailure.Storage ->
         "לא ניתן לשמור את קובץ העדכון במכשיר."
     is UpdatesFailure.InstallRejected -> when (failure.problem) {
@@ -434,7 +434,7 @@ private fun buildActions(
     actions += UpdatesAction(
         id = UpdatesActionId.CHECK_NOW,
         label = UPDATES_ACTION_CHECK_NOW,
-        description = "בדיקת הפצות TV יציבות רשמיות ואימות חתימה. זמין תמיד במצב ידני.",
+        description = "בדקו אם יש גרסה חדשה.",
         enabled = checkReason == null,
         emphasized = checkReason == null && snapshot.checkStatus != UpdatesCheckStatus.UPDATE_AVAILABLE,
         disabledReason = checkReason,
@@ -474,7 +474,7 @@ private fun buildActions(
                 actions += UpdatesAction(
                     id = UpdatesActionId.DOWNLOAD,
                     label = UPDATES_ACTION_DOWNLOAD,
-                    description = "מוריד את ה-APK המאומת מהפצת TV יציבה. ההתקנה תוצע רק לאחר מכן ובאישור מקומי נפרד.",
+                    description = "ההתקנה תתחיל רק לאחר אישור בשלט.",
                     enabled = reason == null,
                     emphasized = reason == null,
                     disabledReason = reason,
@@ -507,7 +507,7 @@ private fun buildActions(
                     actions += UpdatesAction(
                         id = UpdatesActionId.DOWNLOAD,
                         label = UPDATES_ACTION_DOWNLOAD,
-                        description = "מוריד את ה-APK המאומת מהפצת TV יציבה.",
+                        description = "הורדת הגרסה החדשה.",
                         enabled = reason == null,
                         emphasized = reason == null,
                         disabledReason = reason,
@@ -848,8 +848,7 @@ internal fun buildUpdatesUi(
         }
         UpdatesAvailability.TrustUnavailable -> {
             statusTitle = UPDATES_TRUST_UNAVAILABLE_TITLE
-            statusBody = "עוגן האמון אינו מוגדר במכשיר. לא ניתן לאמת, להוריד או " +
-                "להתקין עדכונים ללא עוגן אמון."
+            statusBody = "אי אפשר לאמת עדכונים במכשיר הזה."
         }
         is UpdatesAvailability.UnsupportedDevice -> {
             statusTitle = "עדכונים אינם זמינים במכשיר זה"
@@ -859,27 +858,26 @@ internal fun buildUpdatesUi(
         }
         UpdatesAvailability.InstalledIdentityUnavailable -> {
             statusTitle = "לא ניתן לאמת את ההתקנה הנוכחית"
-            statusBody = "זהות החבילה או החתימה המותקנת אינה תואמת את בניית הייצור."
+            statusBody = "לא ניתן לעדכן את הגרסה המותקנת."
         }
         UpdatesAvailability.NeverChecked -> {
             statusTitle = "טרם נבדק"
-            statusBody = "אין תוצאת בדיקה מאומתת. בחר ״$UPDATES_ACTION_CHECK_NOW״."
+            statusBody = "בחרו ״$UPDATES_ACTION_CHECK_NOW״."
         }
         UpdatesAvailability.NeedsCheck -> {
-            statusTitle = "נדרשת בדיקה מאומתת"
-            statusBody = "אין כרגע תוצאת עדכון מאומתת להצגה. בחר ״$UPDATES_ACTION_CHECK_NOW״."
+            statusTitle = "הגיע הזמן לבדוק עדכונים"
+            statusBody = "בחרו ״$UPDATES_ACTION_CHECK_NOW״."
         }
         is UpdatesAvailability.Checking -> {
             statusTitle = "בודק עדכונים…"
-            statusBody = "בודק את הפצות ה-TV היציבות הרשמיות ומאמת חתימה. " +
-                "אין להסתמך על תוצאה לפני סיום."
+            statusBody = "הבדיקה תסתיים בעוד רגע."
         }
         is UpdatesAvailability.Current -> {
             statusTitle = UPDATES_CURRENT_TITLE
-            statusBody = "הגרסה המותקנת אומתה מול הפצת TV יציבה חתומה."
+            statusBody = "הגרסה האחרונה כבר מותקנת."
         }
         is UpdatesAvailability.UpdateAvailable -> {
-            statusTitle = "קיימת גרסה חדשה מאומתת"
+            statusTitle = "יש עדכון חדש"
             statusBody = if (availability.deferred) {
                 "גרסה ${formatUpdateVersion(availability.update)} אומתה בחתימה; " +
                     "ההצעה נדחתה אך אפשר עדיין לבחור להוריד."

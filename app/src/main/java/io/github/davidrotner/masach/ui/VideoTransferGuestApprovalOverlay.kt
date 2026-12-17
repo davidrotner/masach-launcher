@@ -72,7 +72,7 @@ internal fun VideoTransferGuestApprovalOverlay(
                 )
                 Spacer(Modifier.height(d.px(18f)))
                 T(
-                    text = "אישור פיזי בלבד · OK לאשר · Back לדחות · ברירת מחדל: דחייה",
+                    text = "OK לאישור · חזרה לדחייה",
                     color = Palette.Champagne,
                     style = TextStyle(
                         fontFamily = HebrewFont,

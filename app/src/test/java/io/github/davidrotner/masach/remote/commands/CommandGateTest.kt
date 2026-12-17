@@ -252,6 +252,18 @@ class CommandGateTest {
     }
 
     @Test
+    fun externalNavigationIsOwnerOnlyAndNeverDispatchesToHome() {
+        val ports = TestPorts()
+        val external = HostState(foreground = ForegroundState.EXTERNAL_APP, remote = RemoteControlStatus.ACTIVE)
+        val gate = testGate(ports = ports, host = external)
+        val now = T0.plusMillis(100)
+        val nav = navCommand(1)
+        assertTrue(CommandDispatchPolicy.checkCommand(nav, CommandRole.FAMILY_REMOTE, external) is PolicyDecision.Reject)
+        assertEquals(CommandOutcome.NAVIGATED, commandDecision(gate.handle(nav, now)).result?.outcome)
+        assertEquals(listOf("external:nav.left"), ports.home.calls)
+    }
+
+    @Test
     fun foregroundAppPausedControlPausedAndEndedGuards() {
         val ports = TestPorts()
         val pausedExternal = HostState(

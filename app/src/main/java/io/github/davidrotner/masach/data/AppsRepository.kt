@@ -16,6 +16,9 @@ import io.github.davidrotner.masach.model.AppEntry
  */
 class AppsRepository(private val context: Context) {
 
+    internal fun settingsComponent(): ComponentName? =
+        Intent(android.provider.Settings.ACTION_SETTINGS).resolveActivity(context.packageManager)
+
     fun load(): List<AppEntry> {
         val pm = context.packageManager
         val self = context.packageName
@@ -49,7 +52,7 @@ class AppsRepository(private val context: Context) {
             }
         }
 
-        val settings = Intent(android.provider.Settings.ACTION_SETTINGS).resolveActivity(pm)
+        val settings = settingsComponent()
         val result = chosen.values
             .map { it.first }
             .sortedWith(compareBy({ rank(it.packageName) }, { it.label }))

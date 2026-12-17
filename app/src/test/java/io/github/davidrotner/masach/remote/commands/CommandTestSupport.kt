@@ -52,6 +52,11 @@ internal class RecordingHomePort : HomeControlPort {
         calls.add(value)
     }
 
+    override fun externalNavigation(action: CommandAction): Boolean {
+        record("external:${action.wire}")
+        return true
+    }
+
     override fun navigate(direction: NavigationDirection) = record("nav:${direction.wire}")
 
     override fun select() = record("select")

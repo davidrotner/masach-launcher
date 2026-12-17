@@ -71,7 +71,7 @@ internal fun ScreenshotApprovalOverlay(
                 )
                 Spacer(Modifier.height(d.px(18f)))
                 T(
-                    text = "אישור פיזי חד-פעמי בלבד · OK לצילום אחד · Back לדחייה · ברירת מחדל: דחייה",
+                    text = "OK לצילום אחד · חזרה לדחייה",
                     color = Palette.Champagne,
                     style = TextStyle(
                         fontFamily = HebrewFont,

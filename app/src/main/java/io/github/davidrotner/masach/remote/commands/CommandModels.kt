@@ -760,8 +760,8 @@ data class HostState(
         ) { "localField requires active Home without local approval" }
         when (remote) {
             RemoteControlStatus.ACTIVE -> require(
-                foreground == ForegroundState.HOME && !localApproval.active,
-            ) { "active remote control requires home foreground and no approval modal" }
+                foreground in setOf(ForegroundState.HOME, ForegroundState.EXTERNAL_APP) && !localApproval.active,
+            ) { "active remote control requires home or external app foreground and no approval modal" }
             RemoteControlStatus.PAUSED -> require(!localApproval.active) {
                 "paused remote control cannot have approval modal"
             }

@@ -6,8 +6,10 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.graphics.Bitmap
 import android.graphics.Color
 import android.graphics.Typeface
+import android.graphics.drawable.BitmapDrawable
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
@@ -19,6 +21,7 @@ import android.view.View
 import android.widget.Button
 import android.widget.EditText
 import android.widget.FrameLayout
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -28,6 +31,8 @@ import io.github.davidrotner.masach.remote.pairing.PairingException
 import io.github.davidrotner.masach.remote.pairing.PairingFailureReason
 import io.github.davidrotner.masach.remote.pairing.PairingRole
 import io.github.davidrotner.masach.remote.pairing.PendingBrowserClaim
+import io.github.davidrotner.masach.remote.pairing.QrEncoder
+import io.github.davidrotner.masach.remote.pairing.pairingQrUrl
 import io.github.davidrotner.masach.remote.pairing.TvClientIdentity
 import io.github.davidrotner.masach.remote.pairing.TvPairingSession
 import io.github.davidrotner.masach.remote.pairing.TvVersionInfo
@@ -66,15 +71,18 @@ class TrialReceiverActivity : Activity() {
     private lateinit var invitationCodeInput: EditText
     private lateinit var startPairingButton: Button
     private lateinit var cancelPairingButton: Button
-    private lateinit var unpairButton: Button
+    private lateinit var optionsButton: Button
     private lateinit var pairingStatus: TextView
     private lateinit var createOwnerPairingButton: Button
     private lateinit var cancelOwnerPairingButton: Button
     private lateinit var ownerPairingStatus: TextView
+    private lateinit var ownerQr: ImageView
+    private var ownerQrFor: String? = null
     private lateinit var sessionContainer: LinearLayout
     private lateinit var stopButton: Button
     private lateinit var connectButton: Button
     private lateinit var refreshButton: Button
+    private var retryConnection = false
 
     private lateinit var controls: ScrollView
     private var activeRuntime: TrialSessionRuntime? = null
@@ -175,7 +183,7 @@ class TrialReceiverActivity : Activity() {
             activeSessionId?.let { retiredSessionIds.add(it) }
             activeSessionId = null
             stopButton.isEnabled = false
-            statusText.text = "המקלט הופסק עקב יציאה מהמסך ונוקה. אין חידוש אוטומטי."
+            statusText.text = "השיקוף הסתיים"
             runtime.stopLifecycle()
         }
         pendingPollToken++
@@ -209,7 +217,7 @@ class TrialReceiverActivity : Activity() {
 
     private fun buildUi() {
         val root = FrameLayout(this).apply {
-            setBackgroundColor(Color.BLACK)
+            setBackgroundColor(Color.rgb(7, 11, 20))
             layoutDirection = View.LAYOUT_DIRECTION_RTL
         }
         videoContainer = FrameLayout(this).apply {
@@ -224,38 +232,39 @@ class TrialReceiverActivity : Activity() {
         )
 
         val scroll = ScrollView(this).apply {
-            setBackgroundColor(Color.argb(225, 13, 20, 28))
+            setBackgroundColor(Color.TRANSPARENT)
             isFillViewport = true
         }
         val panel = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(18), dp(14), dp(18), dp(18))
+            gravity = Gravity.CENTER
+            setPadding(dp(24), dp(28), dp(24), dp(28))
             layoutDirection = View.LAYOUT_DIRECTION_RTL
         }
         controls = scroll
         scroll.addView(panel)
-        val panelParams = FrameLayout.LayoutParams(dp(620), FrameLayout.LayoutParams.MATCH_PARENT).apply {
-            gravity = Gravity.TOP or Gravity.END
+        val panelParams = FrameLayout.LayoutParams(minOf(dp(460), resources.displayMetrics.widthPixels - dp(48)), FrameLayout.LayoutParams.MATCH_PARENT).apply {
+            gravity = Gravity.CENTER
         }
         root.addView(scroll, panelParams)
 
         panel.addView(TextView(this).apply {
-            text = "מקלט שיקוף — אפליקציית ניסוי נפרדת"
-            textSize = 22f
-            setTextColor(Color.rgb(142, 212, 164))
+            text = "שיקוף מסך"
+            textSize = 32f
+            setTextColor(Color.WHITE)
             setTypeface(typeface, Typeface.BOLD)
         })
         statusText = TextView(this).apply {
-            text = "לא מוכן."
-            textSize = 16f
+            text = "מתחברים…"
+            textSize = 19f
+            gravity = Gravity.CENTER
             setTextColor(Color.WHITE)
-            setPadding(0, dp(8), 0, dp(8))
+            setPadding(0, dp(12), 0, dp(24))
         }
         panel.addView(statusText)
 
-        panel.addView(sectionTitle("צימוד נפרד (TV bootstrap — לא מחשבון האפליקציה הראשית)"))
         originInput = EditText(this).apply {
-            hint = "https://host.example[:port] (שם מאומת, לא IP/localhost)"
+            hint = "כתובת החיבור"
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI
             setSingleLine(true)
             setSaveEnabled(false)
@@ -267,7 +276,7 @@ class TrialReceiverActivity : Activity() {
         }
         panel.addView(originInput)
         invitationCodeInput = EditText(this).apply {
-            hint = "קוד הזמנה בן 8 ספרות מהקונסולה"
+            hint = "קוד בן 8 ספרות"
             inputType = InputType.TYPE_CLASS_NUMBER
             filters = arrayOf(InputFilter.LengthFilter(8))
             setSingleLine(true)
@@ -276,12 +285,12 @@ class TrialReceiverActivity : Activity() {
         }
         panel.addView(invitationCodeInput)
         startPairingButton = Button(this).apply {
-            text = "צמד טלוויזיה באמצעות קוד הזמנה"
+            text = "חיבור"
             setOnClickListener { startPairing() }
         }
         panel.addView(startPairingButton)
         cancelPairingButton = Button(this).apply {
-            text = "בטל צימוד ממתין"
+            text = "ביטול"
             setOnClickListener { cancelPendingPairing() }
         }
         panel.addView(cancelPairingButton)
@@ -291,44 +300,56 @@ class TrialReceiverActivity : Activity() {
             setPadding(0, 0, 0, dp(8))
         }
         panel.addView(pairingStatus)
-        unpairButton = Button(this).apply {
-            text = "נתק ומחק זהות נפרדת"
-            setOnClickListener { unpairLocal() }
+        optionsButton = Button(this).apply {
+            text = "אפשרויות"
+            setOnClickListener {
+                AlertDialog.Builder(this@TrialReceiverActivity)
+                    .setItems(arrayOf("חיבור טלפון נוסף", "ניתוק הטלוויזיה")) { _, choice ->
+                        if (choice == 0) { if (createOwnerPairingButton.isEnabled) createOwnerPairingButton.performClick() }
+                        else AlertDialog.Builder(this@TrialReceiverActivity)
+                            .setTitle("לנתק את הטלוויזיה?")
+                            .setMessage("כדי לשקף שוב יידרש קוד חיבור חדש.")
+                            .setNegativeButton("ביטול", null)
+                            .setPositiveButton("ניתוק") { _, _ -> unpairLocal() }
+                            .show()
+                    }.show()
+            }
         }
-        panel.addView(unpairButton)
-
-        panel.addView(sectionTitle("צימוד טלפון בעלים (mTLS מאושר)"))
         createOwnerPairingButton = Button(this).apply {
-            text = "צור קוד צימוד לטלפון בעלים"
+            text = "חיבור טלפון"
             setOnClickListener { createOwnerPairingSession() }
         }
-        panel.addView(createOwnerPairingButton)
+
         cancelOwnerPairingButton = Button(this).apply {
-            text = "בטל קוד צימוד טלפון"
+            text = "ביטול"
             setOnClickListener { cancelOwnerPairingLocally() }
         }
         panel.addView(cancelOwnerPairingButton)
         ownerPairingStatus = TextView(this).apply {
-            text = "אין סשן צימוד טלפון פעיל."
+            text = ""
             textSize = 14f
             setTextColor(Color.rgb(200, 205, 210))
             setPadding(0, 0, 0, dp(8))
         }
+        ownerQr = ImageView(this).apply {
+            visibility = View.GONE
+            layoutParams = LinearLayout.LayoutParams(dp(240), dp(240)).apply { bottomMargin = dp(8) }
+        }
+        panel.addView(ownerQr)
         panel.addView(ownerPairingStatus)
 
-        panel.addView(sectionTitle("סשנים ומדיה"))
         connectButton = Button(this).apply {
-            text = "טען סשנים מהשרת (mTLS עם זהות מצומדת)"
+            text = "ניסיון נוסף"
             setOnClickListener { connectAndLoadSessions() }
         }
         panel.addView(connectButton)
         refreshButton = Button(this).apply {
-            text = "רענן רשימת סשנים"
+            text = "ניסיון נוסף"
             setOnClickListener { refreshSessions() }
         }
         panel.addView(refreshButton)
         stopButton = Button(this).apply {
-            text = "עצור ונקה עכשיו"
+            text = "עצירה"
             isEnabled = false
             setOnClickListener {
                 waiting?.let {
@@ -343,7 +364,7 @@ class TrialReceiverActivity : Activity() {
                     activeSessionId?.let { retiredSessionIds.add(it) }
                     activeSessionId = null
                     runtime.stopLocal()
-                    statusText.text = "עצירה מקומית בוצעה — הפריים נוקה ואין חידוש אוטומטי."
+                    statusText.text = "השיקוף הסתיים"
                 }
             }
         }
@@ -353,17 +374,29 @@ class TrialReceiverActivity : Activity() {
             setPadding(0, dp(8), 0, 0)
         }
         panel.addView(sessionContainer)
+        panel.addView(optionsButton)
+        for (index in 0 until panel.childCount) {
+            val child = panel.getChildAt(index)
+            if (child is TextView) child.gravity = Gravity.CENTER
+            if (child is Button) {
+                child.textSize = 17f
+                child.isAllCaps = false
+                child.setTextColor(Color.WHITE)
+                child.setPadding(dp(20), dp(10), dp(20), dp(10))
+                fun style(focused: Boolean) {
+                    child.background = android.graphics.drawable.GradientDrawable().apply {
+                        cornerRadius = dp(14).toFloat()
+                        setColor(if (focused) Color.rgb(87, 64, 199) else Color.rgb(31, 40, 62))
+                        if (focused) setStroke(dp(2), Color.WHITE)
+                    }
+                }
+                style(false)
+                child.setOnFocusChangeListener { _, focused -> style(focused) }
+            }
+        }
 
         setContentView(root)
         updateConnectionButtons()
-    }
-
-    private fun sectionTitle(text: String): TextView = TextView(this).apply {
-        this.text = text
-        textSize = 16f
-        setTextColor(Color.rgb(200, 220, 230))
-        setTypeface(typeface, Typeface.BOLD)
-        setPadding(0, dp(12), 0, dp(4))
     }
 
     private fun trialVersionInfo(): TvVersionInfo {
@@ -403,33 +436,27 @@ class TrialReceiverActivity : Activity() {
             is TrialBootstrapState.Pending -> {
                 pairedState = null
                 bootstrapPending = true
-                pairingStatus.text =
-                    "ממתין לאישור בקונסולה. מספר אימות: ${state.verificationNumber}\n" +
-                        "קוד ההזמנה בתוקף עד ${formatTime(state.expiresAt)}. " +
-                        "אישור מתקבל רק מהקונסולה המקומית; אין שימוש בסיסמה או בקובץ PKCS#12."
+                pairingStatus.text = "מספר התאמה  ${state.verificationNumber}"
                 originInput.isEnabled = false
                 invitationCodeInput.isEnabled = false
-                statusText.text = "צימוד נפרד ממתין לאישור הקונסולה."
+                statusText.text = "ממתינים לאישור החיבור"
             }
             is TrialBootstrapState.Paired -> {
                 pairedState = state
                 bootstrapPending = false
-                pairingStatus.text =
-                    "צימוד נפרד פעיל — חדר: ${state.roomName} (${state.roomId})\n" +
-                        "מכשיר: ${state.deviceId} · תוקף תעודה עד ${formatTime(state.notAfter)}\n" +
-                        "שרת: ${state.serverBaseUrl} (מאומת לפי שם המארח)"
+                pairingStatus.text = ""
                 originInput.isEnabled = false
                 invitationCodeInput.isEnabled = false
-                statusText.text = "הזהות הנפרדת צומדת ומוכנה לחיבור mTLS."
+                statusText.text = "בחרו בטלפון את הטלוויזיה לשיקוף"
             }
             is TrialBootstrapState.Unpaired -> {
                 pairedState = null
                 bootstrapPending = false
-                pairingStatus.text = state.reason?.hebrewMessage
-                    ?: "אין צימוד נפרד — המקלט נכשל סגור ואינו משתמש בזהות של אפליקציה אחרת."
+                pairingStatus.text = ""
                 originInput.isEnabled = true
                 invitationCodeInput.isEnabled = true
-                statusText.text = if (state.reason == null) "לא מוכן." else state.reason.hebrewMessage
+                statusText.text = if (state.reason == null) "הזינו את קוד החיבור לטלוויזיה"
+                    else "צריך לחבר את הטלוויזיה מחדש"
                 currentOwnerSession = null
             }
         }
@@ -440,12 +467,29 @@ class TrialReceiverActivity : Activity() {
         val runtimeActive = activeRuntime != null
         startPairingButton.isEnabled = !runtimeActive && !bootstrapPending && pairedState == null
         cancelPairingButton.isEnabled = bootstrapPending
-        unpairButton.isEnabled = pairedState != null || bootstrapPending
+
         connectButton.isEnabled = !runtimeActive && pairedState != null
         refreshButton.isEnabled = currentClient != null && !runtimeActive
         createOwnerPairingButton.isEnabled =
             !runtimeActive && pairedState != null && currentOwnerSession == null && currentOwnerClaimDialog == null
         cancelOwnerPairingButton.isEnabled = currentOwnerSession != null
+        fun View.show(visible: Boolean) { visibility = if (visible) View.VISIBLE else View.GONE }
+        val setup = startPairingButton.isEnabled
+        val phone = currentOwnerSession != null
+        val idle = !runtimeActive && waiting == null && pairedState != null && !phone
+        originInput.show(setup && lanRoute == null)
+        invitationCodeInput.show(setup)
+        startPairingButton.show(setup)
+        cancelPairingButton.show(bootstrapPending)
+        pairingStatus.show(setup || bootstrapPending)
+        optionsButton.show(idle && sessionContainer.childCount == 0)
+        cancelOwnerPairingButton.show(phone)
+        ownerPairingStatus.show(pairedState != null && (phone || ownerPairingStatus.text.isNotBlank()))
+        syncOwnerQr()
+        connectButton.show(idle && currentClient == null && retryConnection)
+        refreshButton.show(idle && currentClient != null && retryConnection)
+        stopButton.show(waiting != null)
+        sessionContainer.show(idle && sessionContainer.childCount > 0)
     }
 
     private fun formatTime(instant: Instant): String =
@@ -454,11 +498,11 @@ class TrialReceiverActivity : Activity() {
     private fun pairingErrorMessage(error: Throwable): String = when (error) {
         is PairingException -> error.reason.hebrewMessage
         is TrialBootstrapException -> when (error.code) {
-            "already_paired" -> "המכשיר כבר מצומד; יש לנתק את הזהות לפני צימוד חדש."
+            "already_paired" -> "הטלוויזיה כבר מחוברת."
             "not_pending" -> "אין בקשת צימוד ממתינה."
             else -> "בקשת הצימוד אינה תקינה."
         }
-        else -> "הצימוד נכשל ונכשל סגור; לא נשמרה זהות."
+        else -> "לא הצלחנו להתחבר. בדקו את הקוד."
     }
 
     private fun isAuthRejection(error: Throwable): Boolean =
@@ -469,7 +513,7 @@ class TrialReceiverActivity : Activity() {
         val rawOrigin = originInput.text.toString().trim()
         val code = invitationCodeInput.text.toString().trim()
         val token = ++pendingPollToken
-        pairingStatus.text = "מבקש אתגר ומגיש בקשת צימוד מאומתת..."
+        pairingStatus.text = "מתחברים…"
         updateConnectionButtons()
         startPairingButton.isEnabled = false
         workExecutor.execute {
@@ -481,7 +525,7 @@ class TrialReceiverActivity : Activity() {
                 result.onSuccess { state ->
                     invitationCodeInput.setText("")
                     renderPairingState(state)
-                    statusText.text = "בקשת הצימוד נשלחה — המתין לאישור בקונסולה המקומית."
+                    statusText.text = "ממתינים לאישור החיבור"
                     schedulePendingPoll(token)
                 }.onFailure { error ->
                     invitationCodeInput.setText("")
@@ -520,13 +564,13 @@ class TrialReceiverActivity : Activity() {
                     when (state) {
                         is TrialBootstrapState.Pending -> {
                             renderPairingState(state)
-                            statusText.text = "ממתין לאישור הקונסולה — מספר אימות ${state.verificationNumber}."
+                            statusText.text = "ממתינים לאישור החיבור"
                             schedulePendingPoll(token)
                         }
                         is TrialBootstrapState.Paired -> {
                             pairingStore.cleanupLegacyAndOrphanedKeys(state.keyAlias)
                             renderPairingState(state)
-                            statusText.text = "הצימוד אושר ונשמר ב־AndroidKeyStore ובאחסון הפרטי הנפרד."
+                            connectAndLoadSessions()
                         }
                         is TrialBootstrapState.Unpaired -> {
                             pairingStore.cleanupLegacyAndOrphanedKeys(null)
@@ -539,7 +583,7 @@ class TrialReceiverActivity : Activity() {
                     val reason = (error as? PairingException)?.reason
                     val transient = reason in TRANSIENT_REASONS
                     if (transient && bootstrapController.hasPending()) {
-                        pairingStatus.text = "שגיאת רשת זמנית בצימוד: ${pairingErrorMessage(error)} — ממתין עד לפקיעה."
+                        pairingStatus.text = "אין חיבור כרגע. מנסים שוב…"
                         updateConnectionButtons()
                         schedulePendingPoll(token)
                     } else {
@@ -558,14 +602,14 @@ class TrialReceiverActivity : Activity() {
     private fun cancelPendingPairing() {
         pendingPollToken++
         invitationCodeInput.setText("")
-        pairingStatus.text = "מבטל את הצימוד הממתין ומוחק את המפתח הזמני..."
+        pairingStatus.text = "מבטלים…"
         workExecutor.execute {
             runCatching { bootstrapController.cancelPending() }
             mainHandler.post {
                 val state = runCatching { bootstrapController.loadState() }.getOrNull()
                     ?: TrialBootstrapState.Unpaired(null)
                 renderPairingState(state)
-                statusText.text = "הצימוד הממתין בוטל והמפתח הזמני נמחק מ־AndroidKeyStore."
+                statusText.text = "החיבור בוטל"
                 updateConnectionButtons()
             }
         }
@@ -587,7 +631,7 @@ class TrialReceiverActivity : Activity() {
         currentIdentity = null
         currentSessions = emptyList()
         sessionContainer.removeAllViews()
-        pairingStatus.text = "מוחק זהות נפרדת ומפתח AndroidKeyStore..."
+        pairingStatus.text = "מנתקים…"
         workExecutor.execute {
             runCatching { ownerPairing.cancelLocal() }
             val result = runCatching { bootstrapController.unpair() }
@@ -597,9 +641,9 @@ class TrialReceiverActivity : Activity() {
                     ?: TrialBootstrapState.Unpaired(null)
                 renderPairingState(state)
                 statusText.text = if (result.isSuccess) {
-                    "הצימוד, הזהות הפרטית והמפתח מ־AndroidKeyStore נמחקו. אין כניסה מחדש ללא צימוד חדש."
+                    "הטלוויזיה נותקה"
                 } else {
-                    "מחיקת הזהות המקומית נכשלה — נכשל סגור."
+                    "לא הצלחנו לנתק. נסו שוב."
                 }
                 updateConnectionButtons()
             }
@@ -624,7 +668,7 @@ class TrialReceiverActivity : Activity() {
         currentIdentity = null
         currentSessions = emptyList()
         sessionContainer.removeAllViews()
-        pairingStatus.text = "השרת ביטל או דחה את זהות הטלוויזיה — מנקה זהות מקומית..."
+        pairingStatus.text = "החיבור הסתיים"
         workExecutor.execute {
             runCatching { ownerPairing.cancelLocal() }
             runCatching { bootstrapController.onServerRevocation() }
@@ -634,7 +678,7 @@ class TrialReceiverActivity : Activity() {
                     ?: TrialBootstrapState.Unpaired(null)
                 renderPairingState(state)
                 statusText.text =
-                    "השרת ביטל או דחה את הזהות (401/403) — הצימוד והמפתח המקומיים נמחקו. יש לצמד מחדש מהקונסולה."
+                    "חברו את הטלוויזיה מחדש"
                 revocationCleanupInProgress = false
                 updateConnectionButtons()
             }
@@ -644,7 +688,8 @@ class TrialReceiverActivity : Activity() {
     private fun createOwnerPairingSession() {
         if (pairedState == null || activeRuntime != null || currentOwnerSession != null) return
         val token = ++ownerPollToken
-        ownerPairingStatus.text = "יוצר סשן צימוד טלפון מאומת ב־mTLS..."
+        ownerPairingStatus.text = "מכינים קוד…"
+        ownerPairingStatus.visibility = View.VISIBLE
         updateConnectionButtons()
         workExecutor.execute {
             val result = runCatching {
@@ -659,17 +704,41 @@ class TrialReceiverActivity : Activity() {
                     updateConnectionButtons()
                     scheduleOwnerPoll(token)
                 }.onFailure { error ->
-                    handleOwnerPairingFailure(error, "יצירת סשן צימוד הטלפון נכשלה — נכשל סגור.")
+                    handleOwnerPairingFailure(error, "לא הצלחנו ליצור קוד. נסו שוב.")
                 }
             }
         }
     }
 
     private fun ownerSessionText(session: TvPairingSession): String =
-        "קוד צימוד לטלפון (8 ספרות): ${session.code}\n" +
-            "מספר אימות: ${session.verificationNumber} · חדר: ${session.room.name}\n" +
-            "כתובת קבועה: ${session.fixedUrl}\n" +
-            "תוקף הקוד עד ${formatTime(session.expiresAt)}"
+        "סרקו בטלפון ואשרו שם\n" +
+            "מספר אימות: ${session.verificationNumber}\n" +
+            "בלי מצלמה: ${session.fixedUrl} · קוד ${session.code}"
+
+    /** Draws the pairing QR only while an owner session is open; one bitmap per session. */
+    private fun syncOwnerQr() {
+        val session = currentOwnerSession
+        val url = session?.let { pairingQrUrl(it.fixedUrl, it.code) }
+        if (url == null) {
+            ownerQr.visibility = View.GONE
+            ownerQr.setImageDrawable(null)
+            ownerQrFor = null
+            return
+        }
+        if (url != ownerQrFor) {
+            val m = QrEncoder.encode(url)
+            val n = m.size + 8
+            val px = IntArray(n * n) { i ->
+                val x = i % n - 4; val y = i / n - 4
+                if (x in m.indices && y in m.indices && m[y][x]) Color.BLACK else Color.WHITE
+            }
+            val bmp = Bitmap.createBitmap(px, n, n, Bitmap.Config.RGB_565)
+            // Sharp modules at any size: no bitmap filtering when the view scales it.
+            ownerQr.setImageDrawable(BitmapDrawable(resources, bmp).apply { isFilterBitmap = false })
+            ownerQrFor = url
+        }
+        ownerQr.visibility = View.VISIBLE
+    }
 
     private fun scheduleOwnerPoll(token: Int) {
         if (token != ownerPollToken || currentOwnerSession == null || currentOwnerClaimDialog != null) return
@@ -712,10 +781,10 @@ class TrialReceiverActivity : Activity() {
                             currentOwnerSession = null
                             ownerPairingStatus.text = when {
                                 poll.status == "consumed" || poll.status == "approved" ->
-                                    "הטלפון צומד לחדר הזה כבעלים. אפשר ליצור סשן שיקוף מהטלפון."
+                                    "הטלפון מחובר"
                                 poll.status == "expired" || poll.reason == PairingFailureReason.CLAIM_EXPIRED ->
-                                    "קוד צימוד הטלפון פג והסשן נוקה מקומית. יש ליצור קוד חדש."
-                                else -> "סשן צימוד הטלפון נסגר (${poll.status})."
+                                    "הקוד פג. צרו קוד חדש."
+                                else -> "החיבור בוטל"
                             }
                             updateConnectionButtons()
                         }
@@ -751,45 +820,14 @@ class TrialReceiverActivity : Activity() {
             updateConnectionButtons()
             return
         }
-        var handled = false
-        val dialog = AlertDialog.Builder(this)
-            .setTitle("אישור פיזי לצימוד טלפון")
-            .setMessage(
-                "בקשת צימוד טלפון לחדר «${claim.room.name}» בתפקיד ${claim.requestedRole.hebrewLabel}.\n" +
-                    "מספר אימות: ${claim.verificationNumber}\n" +
-                    "אישור יישלח רק בלחיצה פיזית על «אשר». סגירה או «דחה» אינן מאשרות.",
-            )
-            .setPositiveButton("אשר") { _, _ ->
-                handled = true
-                currentOwnerClaimDialog = null
-                submitOwnerDecision(approve = true)
-            }
-            .setNegativeButton("דחה") { _, _ ->
-                handled = true
-                currentOwnerClaimDialog = null
-                submitOwnerDecision(approve = false)
-            }
-            .setOnCancelListener {
-                if (!handled) {
-                    handled = true
-                    currentOwnerClaimDialog = null
-                    ownerPairing.dismissActive()
-                    cancelOwnerPairingLocally(
-                        "לא נשלח אישור — הצימוד בוטל מקומית. סשן השרת יפוג מעצמו תוך 120 שניות.",
-                    )
-                }
-            }
-            .create()
-        dialog.setCanceledOnTouchOutside(false)
-        currentOwnerClaimDialog = dialog
-        dialog.show()
-        dialog.getButton(AlertDialog.BUTTON_NEGATIVE)?.requestFocus()
-        updateConnectionButtons()
+        // Owner decision (2026-12-17): the phone confirms after scanning the QR
+        // on this screen; no second confirmation on the TV.
+        submitOwnerDecision(approve = true)
     }
 
     private fun submitOwnerDecision(approve: Boolean) {
         val token = ++ownerPollToken
-        ownerPairingStatus.text = if (approve) "שולח אישור פיזי..." else "שולח דחייה..."
+        ownerPairingStatus.text = if (approve) "מאשרים…" else "שולח דחייה..."
         updateConnectionButtons()
         workExecutor.execute {
             val result = runCatching {
@@ -801,9 +839,9 @@ class TrialReceiverActivity : Activity() {
                 currentOwnerSession = null
                 result.onSuccess {
                     ownerPairingStatus.text = if (approve) {
-                        "הטלפון צומד לחדר הזה כבעלים (grant room_owner). אפשר לפתוח סשן שיקוף מהטלפון."
+                        "הטלפון מחובר"
                     } else {
-                        "בקשת הצימוד נדחתה פיזית והסשן נסגר."
+                        "הבקשה נדחתה"
                     }
                 }.onFailure { error ->
                     if (isAuthRejection(error)) {
@@ -818,7 +856,7 @@ class TrialReceiverActivity : Activity() {
     }
 
     private fun cancelOwnerPairingLocally(
-        message: String = "קוד צימוד הטלפון בוטל מקומית. סשן השרת יפוג מעצמו.",
+        message: String = "הקוד בוטל",
     ) {
         ownerPollToken++
         dismissOwnerClaimDialogSilently()
@@ -858,7 +896,8 @@ class TrialReceiverActivity : Activity() {
 
     private fun connectAndLoadSessions() {
         if (activeRuntime != null || pairedState == null) return
-        statusText.text = "טוען זהות מצומדת ובונה חומת mTLS מאומתת..."
+        retryConnection = false
+        statusText.text = "מתחברים…"
         updateConnectionButtons()
         workExecutor.execute {
             val result = runCatching {
@@ -870,9 +909,10 @@ class TrialReceiverActivity : Activity() {
                 result.onSuccess { (identity, client) ->
                     currentIdentity = identity
                     currentClient = client
-                    statusText.text = "טוען סשנים מאומתים מהשרת..."
+                    statusText.text = "מתחברים…"
                     loadSessionsWith(client)
                 }.onFailure { error ->
+                    retryConnection = true
                     currentClient = null
                     currentIdentity = null
                     if (isAuthRejection(error)) {
@@ -885,7 +925,7 @@ class TrialReceiverActivity : Activity() {
                     ) {
                         pairingStore.cleanupLegacyAndOrphanedKeys(null)
                         renderPairingState(TrialBootstrapState.Unpaired(error.reason))
-                        statusText.text = error.reason.hebrewMessage + " הזהות המקומית נוקתה."
+                        statusText.text = "חברו את הטלוויזיה מחדש"
                     } else if (error is PairingException &&
                         error.reason == PairingFailureReason.PAIRING_MISSING
                     ) {
@@ -895,7 +935,7 @@ class TrialReceiverActivity : Activity() {
                         statusText.text = if (error is PairingException) {
                             error.reason.hebrewMessage
                         } else {
-                            "טעינת זהות ה־mTLS נכשלה — נכשל סגור."
+                            "לא הצלחנו להתחבר"
                         }
                     }
                     updateConnectionButtons()
@@ -951,13 +991,14 @@ class TrialReceiverActivity : Activity() {
         if (activeRuntime != null) return
         val client = currentClient
         if (client == null) {
-            statusText.text = "אין חיבור מאומת; לחץ «טען סשנים מהשרת» לאחר צימוד מאושר."
+            statusText.text = "לא הצלחנו להתחבר"
             return
         }
         loadSessionsWith(client)
     }
 
     private fun loadSessionsWith(client: TrialHubClient) {
+        retryConnection = false
         updateConnectionButtons()
         workExecutor.execute {
             val result = runCatching { client.listSessions() }
@@ -965,17 +1006,14 @@ class TrialReceiverActivity : Activity() {
                 result.onSuccess { sessions ->
                     currentSessions = sessions
                     renderSessions()
-                    statusText.text = if (currentSessions.isEmpty()) {
-                        "אין סשנים משויכים לטלוויזיה הזו."
-                    } else {
-                        "נטענו ${currentSessions.size} סשנים. אישור הטלוויזיה הוא פיזי ומקומי בלבד."
-                    }
+                    statusText.text = "בחרו בטלפון את הטלוויזיה לשיקוף"
                 }.onFailure { error ->
                     if (isAuthRejection(error)) {
                         handleServerRevocation()
                         return@post
                     }
-                    statusText.text = "טעינת הסשנים נכשלה או שהאימות/TLS נדחו — נכשל סגור."
+                    retryConnection = true
+                    statusText.text = "לא הצלחנו להתחבר"
                 }
                 updateConnectionButtons()
             }
@@ -984,67 +1022,21 @@ class TrialReceiverActivity : Activity() {
 
     private fun renderSessions() {
         sessionContainer.removeAllViews()
-        if (currentSessions.isEmpty()) return
-        for (session in currentSessions.filter { it.state != "stopped" }) {
-            val block = LinearLayout(this).apply {
-                orientation = LinearLayout.VERTICAL
-                setPadding(dp(8), dp(8), dp(8), dp(8))
-                setBackgroundColor(Color.argb(120, 32, 42, 52))
-                layoutDirection = View.LAYOUT_DIRECTION_RTL
-            }
-            val summary = buildString {
-                append("מצב: ").append(session.state)
-                if (session.tvPhysicalApproved) append(" · אושר פיזית")
-                if (session.iosConsentGranted) append(" · הסכמת טלפון")
-                if (session.stopReason != null) append(" · סיבה: ").append(session.stopReason)
-            }
-            block.addView(TextView(this).apply {
-                text = summary
-                textSize = 14f
-                setTextColor(Color.WHITE)
-            })
-            val runtimeActive = activeRuntime != null
-            val retired = session.sessionId in retiredSessionIds
-            if (session.state == "pending_approval" && !session.tvPhysicalApproved && !runtimeActive) {
-                block.addView(Button(this).apply {
-                    text = "אישור פיזי לבקשת שיקוף"
-                    setOnClickListener { showPhysicalApprovalDialog(session) }
-                })
-                block.addView(Button(this).apply {
-                    text = "דחה בקשה (עצור בצד הטלוויזיה)"
-                    setOnClickListener { explicitReject(session) }
+        if (waiting == null && activeRuntime == null) {
+            currentSessions.filter { it.sessionId !in retiredSessionIds && !it.stopRequired &&
+                (it.state == "pending_approval" || (it.tvPhysicalApproved &&
+                    (it.state == "ready" || (it.state == "active" && it.mediaAllowed))))
+            }.forEachIndexed { index, session ->
+                sessionContainer.addView(Button(this).apply {
+                    val label = if (session.tvPhysicalApproved) "התחלת שיקוף" else "בדיקת בקשת שיקוף"
+                    text = if (currentSessions.count { it.state != "stopped" } > 1) "$label ${index + 1}" else label
+                    setOnClickListener {
+                        if (session.tvPhysicalApproved) requestStart(session) else showPhysicalApprovalDialog(session)
+                    }
                 })
             }
-            if (session.state == "ready") {
-                block.addView(TextView(this).apply {
-                    text = "ממתין להסכמה ולהתחלה מהטלפון."
-                    textSize = 13f
-                    setTextColor(Color.rgb(200, 205, 210))
-                })
-            }
-            if (session.tvPhysicalApproved && session.state in setOf("ready", "pending_approval") && !retired) {
-                block.addView(Button(this).apply {
-                    text = if (waiting?.sessionId == session.sessionId) "ממתין לשידור מהטלפון" else "הכן קליטה למשך דקה"
-                    isEnabled = !runtimeActive && waiting == null
-                    setOnClickListener { requestStart(session) }
-                })
-            }
-            if (session.state == "active" && session.mediaAllowed && !session.stopRequired) {
-                block.addView(Button(this).apply {
-                    text = if (retired) "הסשן הופסק ולא ניתן להפעלה מחדש" else "התחל קליטה (פעולה מפורשת)"
-                    isEnabled = !runtimeActive && !retired
-                    setOnClickListener { requestStart(session) }
-                })
-            }
-            if (session.state == "stopped") {
-                block.addView(TextView(this).apply {
-                    text = "הסשן הסתיים. נדרש סשן חדש ואישורים חדשים."
-                    textSize = 13f
-                    setTextColor(Color.rgb(200, 205, 210))
-                })
-            }
-            sessionContainer.addView(block)
         }
+        updateConnectionButtons()
     }
 
     private fun showPhysicalApprovalDialog(session: TrialSessionStatus) {
@@ -1075,11 +1067,11 @@ class TrialReceiverActivity : Activity() {
             ApprovalOutcome.SEND_PHYSICAL_APPROVAL -> {
                 val client = currentClient
                 if (client == null) {
-                    statusText.text = "אין חיבור מאומת לשרת."
+                    statusText.text = "אין חיבור כרגע"
                     return
                 }
                 val generation = screenGeneration
-                statusText.text = "שולח אישור פיזי..."
+                statusText.text = "מאשרים…"
                 workExecutor.execute {
                     val result = runCatching { client.approvePhysical(session.sessionId) }
                     mainHandler.post {
@@ -1095,14 +1087,14 @@ class TrialReceiverActivity : Activity() {
                                 handleServerRevocation()
                                 return@post
                             }
-                            statusText.text = "שליחת האישור נדחתה — נכשל סגור."
+                            statusText.text = "לא הצלחנו לאשר. נסו שוב."
                         }
                     }
                 }
             }
             ApprovalOutcome.SEND_EXPLICIT_REJECT -> explicitReject(session)
             ApprovalOutcome.NO_ACTION -> {
-                statusText.text = "לא נשלח אישור (ברירת מחדל: דחייה)."
+                statusText.text = "השיקוף לא אושר"
             }
         }
     }
@@ -1110,7 +1102,7 @@ class TrialReceiverActivity : Activity() {
     private fun explicitReject(session: TrialSessionStatus) {
         val client = currentClient ?: return
         retiredSessionIds.add(session.sessionId)
-        statusText.text = "שולח עצירה/דחייה לשרת..."
+        statusText.text = "עוצרים…"
         workExecutor.execute {
             val result = runCatching { client.stopAction(session.sessionId, TrialStopAction.STOP) }
             mainHandler.post {
@@ -1119,13 +1111,13 @@ class TrialReceiverActivity : Activity() {
                         if (it.sessionId == updated.sessionId) updated else it
                     }
                     renderSessions()
-                    statusText.text = "הבקשה נדחתה והסשן הופסק."
+                    statusText.text = "הבקשה נדחתה"
                 }.onFailure { error ->
                     if (isAuthRejection(error)) {
                         handleServerRevocation()
                         return@post
                     }
-                    statusText.text = "הדחייה המקומית נרשמה; שליחת העצירה לשרת נכשלה."
+                    statusText.text = "השיקוף נעצר"
                 }
             }
         }
@@ -1156,7 +1148,7 @@ class TrialReceiverActivity : Activity() {
             if (generation != waitGeneration) return
             if (currentClient !== client || android.os.SystemClock.elapsedRealtime() >= deadline) {
                 cancelWait()
-                statusText.text = "ההמתנה הסתיימה. נדרשת הפעלה מפורשת."
+                statusText.text = "הזמן עבר. נסו שוב מהטלפון."
                 return
             }
             workExecutor.execute {
@@ -1215,7 +1207,7 @@ class TrialReceiverActivity : Activity() {
         if (!started) {
             retiredSessionIds.add(status.sessionId)
             activeSessionId = null
-            statusText.text = "הפעלת מקלט WebRTC נכשלה — נכשל סגור."
+            statusText.text = "לא הצלחנו להפעיל שיקוף"
             stopButton.isEnabled = false
             return
         }
@@ -1234,7 +1226,7 @@ class TrialReceiverActivity : Activity() {
         }
         stopButton.isEnabled = false
         if (wasActive) {
-            statusText.text = "השידור הופסק ונוקה (${reason?.wireValue ?: "stopped"}). אין חידוש אוטומטי; נדרש סשן חדש."
+            statusText.text = "השיקוף הסתיים"
         }
         updateConnectionButtons()
         renderSessions()

@@ -25,6 +25,7 @@ data class CommandPorts(
 )
 
 interface HomeControlPort {
+    fun externalNavigation(action: CommandAction): Boolean = false
     fun navigate(direction: NavigationDirection)
     fun select()
     fun back()

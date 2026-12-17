@@ -6,7 +6,8 @@ The design language for Masach, as a book plus working sources.
 
 | File | Purpose |
 |---|---|
-| `DESIGN_BOOK.md` | the full text: principles, brand, directions, tokens, remote map, components, screens, RTL, perf |
+| `design-book-r2.html` | **current book (v2.0, round 2)**. Agents: load the `masach-design` skill (`.claude/skills/masach-design/`) |
+| `DESIGN_BOOK.md` | v1.0, superseded by round 2: the full text: principles, brand, directions, tokens, remote map, components, screens, RTL, perf |
 | `design-book.html` | the same book as a document you open in a browser. Self-contained: fonts are embedded, no network calls |
 | `directions/<slug>/` | three visual directions: `home.png`, `states.png`, `home.html`, `states.html`, `NOTES.md` |
 | `screens/` | the eight-screen matrix rendered at 1920x1080 |

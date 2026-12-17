@@ -1,5 +1,6 @@
 package io.github.davidrotner.masach.ui.remotehome
 
+import io.github.davidrotner.masach.remote.commands.*
 import android.app.Activity
 import android.content.Context
 import io.github.davidrotner.masach.data.Settings
@@ -612,9 +613,47 @@ internal class AndroidRemoteRuntime(
         }
     }
 
+    @Volatile private var navigation: AppNavigationService? = null
+
+    fun bindNavigation(service: AppNavigationService) {
+        navigation = service
+        refreshNavigation()
+    }
+
+    fun unbindNavigation(service: AppNavigationService) {
+        if (navigation === service) navigation = null
+        refreshNavigation()
+    }
+
+    fun refreshNavigation() {
+        serialExecutor.execute {
+            if (activityRef == null) {
+                if (navigation?.available() == true) {
+                    ensurePairedSession(true)
+                    applyHomeState(latestHomeState)
+                } else if (currentSocket != null && currentSocket?.status?.state != TvSocketState.STOPPED) {
+                    stopCurrentForBackground()
+                }
+            }
+        }
+    }
+
+    private fun navigationState(host: HostState): HostState {
+        if (activityRef != null || host.localApproval.active) return host
+        val available = navigation?.available() == true
+        return host.copy(
+            foreground = if (available) ForegroundState.EXTERNAL_APP else ForegroundState.UNKNOWN,
+            remote = if (available) RemoteControlStatus.ACTIVE else RemoteControlStatus.PAUSED,
+            localField = null, approvedPackages = emptySet(),
+        )
+    }
+
     fun onActivityStarted(activity: Activity) {
         activityRef = WeakReference(activity)
-        serialExecutor.execute { ensurePairedSession(shouldRun = true) }
+        serialExecutor.execute {
+            ensurePairedSession(shouldRun = true)
+            applyHomeState(latestHomeState)
+        }
     }
 
     fun onActivityStopped(activity: Activity) {
@@ -763,7 +802,7 @@ internal class AndroidRemoteRuntime(
             return
         }
         val roomName = state.roomName.ifBlank { _status.value.roomName }
-        coordinator.updateHostState(state.toHostState(roomName = roomName, playback = coordinator.playbackSnapshot))
+        coordinator.updateHostState(navigationState(state.toHostState(roomName = roomName, playback = coordinator.playbackSnapshot)))
         catalogEntries(state)?.let { coordinator.updateCatalog(it) }
     }
 
@@ -777,7 +816,7 @@ internal class AndroidRemoteRuntime(
     }
 
     private fun ensurePairedSession(shouldRun: Boolean) {
-        if (!shouldRun || activityRef == null) return
+        if (!shouldRun || (activityRef == null && navigation?.available() != true)) return
         val existing = currentSocket
         if (existing != null && currentCoordinator != null) {
             if (!existing.status.terminal && !existing.status.available) {
@@ -817,7 +856,10 @@ internal class AndroidRemoteRuntime(
                 gitRevision = versionInfo.gitRevision,
             ),
             transport = transport,
-            home = homeHandle.port,
+            home = object : HomeControlPort by homeHandle.port {
+                override fun externalNavigation(action: CommandAction): Boolean =
+                    activityRef == null && navigation?.send(action) == true
+            },
             link = linkDispatcher,
             player = VideoAwarePlayerControlPort(linkDispatcher) {
                 currentVideoDelegate?.stopForRemoteCommand()
@@ -1121,7 +1163,7 @@ internal class AndroidRemoteRuntime(
         }
         val latest = latestHomeState
         coordinator.updateHostState(
-            latest.toHostState(roomName = identity.roomName, playback = coordinator.playbackSnapshot),
+            navigationState(latest.toHostState(roomName = identity.roomName, playback = coordinator.playbackSnapshot)),
         )
         catalogEntries(latest)?.let { coordinator.updateCatalog(it) }
         updateJob?.cancel()
@@ -1161,6 +1203,12 @@ internal class AndroidRemoteRuntime(
                 "lifecycle_stop",
                 now(),
             )
+        }
+        if (navigation?.available() == true && activityRef == null &&
+            _guestApproval.value == null && _screenshotUi.value == ScreenshotUiState.Idle
+        ) {
+            applyHomeState(latestHomeState)
+            return
         }
         coordinator?.onConnectionClosed(now())
         runCatching { socket.stop() }

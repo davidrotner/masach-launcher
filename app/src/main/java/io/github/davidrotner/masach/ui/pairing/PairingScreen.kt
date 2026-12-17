@@ -2,6 +2,7 @@ package io.github.davidrotner.masach.ui.pairing
 
 import android.os.Handler
 import android.os.Looper
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -306,7 +308,7 @@ internal fun PairingScreen(
                         is ConsoleHost -> ConsoleHostContent(current)
                         is ConsoleCode -> ConsoleCodeContent(current)
                         is ConsoleStarting -> CenteredMessage(
-                            title = "מתחברים לשרת הבית ומגישים את הקוד…",
+                            title = "מתחברים…",
                             body = "הקוד נשלח פעם אחת ואינו נשמר. אין לסגור את המסך עד לסיום. BACK לביטול.",
                         )
                         is ConsolePending -> ConsolePendingContent(current, uiNow)
@@ -328,12 +330,12 @@ internal fun PairingScreen(
 }
 
 private fun screenSubtitle(state: PairingUiState): String = when (state) {
-    is Overview -> "צימוד טלוויזיה, חיבור טלפון, הרשאות וניתוק מקומי"
+    is Overview -> "בחרו מה לעשות"
     is ConsoleHost, is ConsoleCode, is ConsoleStarting, is ConsolePending, is ConsoleApproved ->
-        "צימוד לקונסולה המקומית · מפתח ב־Android Keystore · HTTPS מאומת"
+        "חיבור הטלוויזיה"
     is PhoneRole, is PhoneStarting, is PhoneSession, is PhoneApproval, is PhoneResult ->
-        "חיבור טלפון · כתובת קבועה /pair ללא סוד · אישור פיזי בשלט"
-    is Grants -> "הרשאות הטלפון של החדר · ביטול וניתוק מקומי ללא שינוי במסך הבית"
+        "חיבור טלפון"
+    is Grants -> "ניהול טלפונים"
 }
 
 private fun screenHint(state: PairingUiState): String = when (state) {
@@ -603,7 +605,7 @@ private fun OverviewContent(state: Overview) {
             if (paired != null) {
                 Column {
                     T(
-                        text = "הטלוויזיה צמודה לחדר ${paired.roomName}",
+                        text = "הטלוויזיה מחוברת לחדר ${paired.roomName}",
                         color = Palette.Text,
                         style = TextStyle(
                             fontFamily = HebrewFont,
@@ -613,19 +615,7 @@ private fun OverviewContent(state: Overview) {
                     )
                     Spacer(Modifier.height(d.px(10f)))
                     T(
-                        text = "שרת הבית: ${paired.serverLabel}",
-                        color = Palette.HintText,
-                        style = TextStyle(fontFamily = HebrewFont, fontSize = d.sp(24f)),
-                    )
-                    Spacer(Modifier.height(d.px(6f)))
-                    T(
-                        text = "תוקף תעודת הטלוויזיה עד: ${SESSION_DATE_FORMAT.format(paired.certificateNotAfter)} UTC",
-                        color = Palette.HintText,
-                        style = TextStyle(fontFamily = HebrewFont, fontSize = d.sp(22f)),
-                    )
-                    Spacer(Modifier.height(d.px(10f)))
-                    T(
-                        text = "חיבור טלפון דורש אישור פיזי בשלט לכל בקשת גישה. ביטול הרשאה או ניתוק מקומי אינם משנים את מסך הבית, האפליקציות או ההגדרות.",
+                        text = "כדי לחבר טלפון חדש, אשרו את הבקשה בשלט הטלוויזיה.",
                         color = Palette.HintText.copy(alpha = 0.86f),
                         style = TextStyle(
                             fontFamily = HebrewFont,
@@ -637,7 +627,7 @@ private fun OverviewContent(state: Overview) {
             } else {
                 Column {
                     T(
-                        text = "הטלוויזיה אינה מצומדת כרגע",
+                        text = "הטלוויזיה עדיין לא מחוברת",
                         color = Palette.Text,
                         style = TextStyle(
                             fontFamily = HebrewFont,
@@ -647,7 +637,7 @@ private fun OverviewContent(state: Overview) {
                     )
                     Spacer(Modifier.height(d.px(10f)))
                     T(
-                        text = "מסך הבית ממשיך לעבוד כרגיל ללא שרת, טלפון או שלט רשת. כדי לחבר את הטלוויזיה, פתחו הזמנה לחדר בקונסולה המקומית של שרת הבית והקלידו כאן את שם השרת והקוד בן 8 הספרות.",
+                        text = "לחיבור השלט בטלפון צריך קודם לחבר את הטלוויזיה.",
                         color = Palette.HintText,
                         style = TextStyle(
                             fontFamily = HebrewFont,
@@ -667,18 +657,18 @@ private fun OverviewContent(state: Overview) {
                 val focused = state.focusAction.coerceIn(0, actions.lastIndex) == index
                 val (title, description, actionLabel) = when (action) {
                     OverviewAction.CONSOLE_PAIRING -> Triple(
-                        "צימוד לקונסולה",
-                        "הזנת שם שרת מאומת וקוד בן 8 ספרות. המנהל משווה מספר התאמה ומאשר בקונסולה המקומית; השרת מקצה מזהה ומפתח לקוח.",
+                        "חיבור הטלוויזיה",
+                        "הכינו את כתובת החיבור וקוד ההזמנה.",
                         "OK להמשך",
                     )
                     OverviewAction.PHONE_PAIRING -> Triple(
                         "חיבור טלפון",
-                        "יצירת כתובת קבועה /pair ללא סוד וקוד זמני נפרד לתפקיד נבחר. כל כניסה מטלפון דורשת אישור פיזי מפורש בשלט.",
+                        "סרקו את הקוד בטלפון ואשרו בשלט.",
                         "OK לבחירת סוג גישה",
                     )
                     OverviewAction.GRANTS_AND_UNPAIR -> Triple(
                         "הרשאות וניתוק",
-                        "צפייה בהרשאות הטלפון של החדר, ביטול הרשאה מיידי וניתוק הצימוד המקומי של הטלוויזיה. מסך הבית נשמר.",
+                        "בחרו מי יוכל לשלוט בטלוויזיה.",
                         "OK לניהול",
                     )
                 }
@@ -706,7 +696,7 @@ private fun ConsoleHostContent(state: ConsoleHost) {
         verticalArrangement = Arrangement.spacedBy(d.px(10f)),
     ) {
         T(
-            text = "שלב 1 · שם שרת הבית",
+            text = "כתובת החיבור",
             color = Palette.Text,
             style = TextStyle(
                 fontFamily = HebrewFont,
@@ -715,7 +705,7 @@ private fun ConsoleHostContent(state: ConsoleHost) {
             ),
         )
         T(
-            text = "הזינו שם דומיין מאומת שבבעלות הבית (לדוגמה hub.example.com). מותר HTTPS בלבד; לא כתובת IP, localhost, נתיב או סוד.",
+            text = "הזינו את שם האתר שקיבלתם עם הקוד, לדוגמה hub.example.com",
             color = Palette.HintText,
             style = TextStyle(
                 fontFamily = HebrewFont,
@@ -776,7 +766,7 @@ private fun ConsoleCodeContent(state: ConsoleCode) {
         verticalArrangement = Arrangement.spacedBy(d.px(10f)),
     ) {
         T(
-            text = "שלב 2 · קוד זמני בן 8 ספרות",
+            text = "קוד החיבור",
             color = Palette.Text,
             style = TextStyle(
                 fontFamily = HebrewFont,
@@ -785,7 +775,7 @@ private fun ConsoleCodeContent(state: ConsoleCode) {
             ),
         )
         T(
-            text = "שרת: ${state.hostInput} · הקלידו את הקוד שהוצג בקונסולה המקומית. הקוד אינו נשמר במכשיר ואינו מוצג במלואו.",
+            text = "הקלידו את 8 הספרות שקיבלתם.",
             color = Palette.HintText,
             style = TextStyle(
                 fontFamily = HebrewFont,
@@ -850,7 +840,7 @@ private fun ConsolePendingContent(state: ConsolePending, now: Instant) {
     ) {
         state.message?.let { MessageBanner(it) }
         T(
-            text = "ממתינים לאישור בקונסולה המקומית",
+            text = "ממתינים לאישור",
             color = Palette.Text,
             textAlign = TextAlign.Center,
             style = TextStyle(
@@ -867,7 +857,7 @@ private fun ConsolePendingContent(state: ConsolePending, now: Instant) {
         )
         Spacer(Modifier.height(d.px(18f)))
         T(
-            text = "מספר התאמה להשוואה מול הקונסולה",
+            text = "מספר התאמה",
             color = Palette.Champagne,
             style = TextStyle(fontFamily = HebrewFont, fontSize = d.sp(21f)),
         )
@@ -883,7 +873,7 @@ private fun ConsolePendingContent(state: ConsolePending, now: Instant) {
         )
         Spacer(Modifier.height(d.px(12f)))
         T(
-            text = "פתחו את הקונסולה המקומית של השרת ואשרו את בקשת הצימוד לאחר השוואת המספר. הבקשה בתוקף עוד ${formatCountdown(state.expiresAt, now)}; קוד שפג אינו מאשר גישה.",
+            text = "לפני האישור ודאו שהמספרים זהים. נותרו ${formatCountdown(state.expiresAt, now)}.",
             color = Palette.HintText,
             textAlign = TextAlign.Center,
             style = TextStyle(
@@ -894,7 +884,7 @@ private fun ConsolePendingContent(state: ConsolePending, now: Instant) {
         )
         Spacer(Modifier.height(d.px(16f)))
         T(
-            text = if (state.cancelling) "מבטל ודוחס את המפתח המקורי…" else "BACK ביטול והסרת מפתח הצימוד המקומי",
+            text = if (state.cancelling) "מבטלים…" else "חזרה לביטול",
             color = Palette.HintText.copy(alpha = 0.78f),
             style = TextStyle(fontFamily = HebrewFont, fontSize = d.sp(20f)),
         )
@@ -904,10 +894,8 @@ private fun ConsolePendingContent(state: ConsolePending, now: Instant) {
 @Composable
 private fun ConsoleApprovedContent(state: ConsoleApproved) {
     CenteredMessage(
-        title = "הצימוד הושלם",
-        body = "הטלוויזיה צומדת לחדר ${state.paired.roomName} בשרת ${state.paired.serverLabel}. " +
-            "השרת צורך את ההזמנה פעם אחת והמפתח הפרטי נשאר ב־Android Keystore. " +
-            "מסך הבית נשמר ללא שינוי.\nOK או BACK להמשך.",
+        title = "הטלוויזיה מחוברת",
+        body = "אפשר לחבר טלפון לחדר ${state.paired.roomName}.",
     )
 }
 
@@ -923,7 +911,7 @@ private fun PhoneRoleContent(state: PhoneRole) {
     ) {
         state.message?.let { MessageBanner(it) }
         T(
-            text = "חיבור טלפון · בחירת סוג גישה",
+            text = "למי מיועד השלט?",
             color = Palette.Text,
             style = TextStyle(
                 fontFamily = HebrewFont,
@@ -932,7 +920,7 @@ private fun PhoneRoleContent(state: PhoneRole) {
             ),
         )
         T(
-            text = "התפקיד יוצג בטלוויזיה ובחלון האישור הפיזי. ברירת המחדל היא שלט משפחתי בעל ההרשאה המצומצמת. כל בקשת כניסה תדרוש אישור מפורש בשלט; חדר שני ידרוש אישור משלו.",
+            text = "בחרו מה הטלפון יוכל לעשות בחדר הזה.",
             color = Palette.HintText,
             style = TextStyle(
                 fontFamily = HebrewFont,
@@ -991,23 +979,15 @@ private fun PhoneSessionContent(state: PhoneSession, now: Instant) {
                 verticalArrangement = Arrangement.Center,
             ) {
                 T(
-                    text = "כתובת קבועה לטלפון (ללא סוד)",
+                    text = "סרקו בטלפון ואשרו שם",
                     color = Palette.Champagne,
                     style = TextStyle(fontFamily = HebrewFont, fontSize = d.sp(21f)),
                 )
                 Spacer(Modifier.height(d.px(8f)))
-                T(
-                    text = session.fixedUrl,
-                    color = Palette.Text,
-                    style = TextStyle(
-                        fontFamily = HebrewFont,
-                        fontSize = d.sp(28f),
-                        fontWeight = FontWeight.Medium,
-                    ),
-                )
+                PairingQrCode(session.fixedUrl, session.code, d.px(400f))
                 Spacer(Modifier.height(d.px(10f)))
                 T(
-                    text = "אפשר לסרוק QR או להקליד את אותה כתובת בטלפון. הכתובת קבועה ואינה מכילה קוד, טוקן או סוד.",
+                    text = "בלי מצלמה: ${session.fixedUrl}",
                     color = Palette.HintText,
                     style = TextStyle(
                         fontFamily = HebrewFont,
@@ -1026,7 +1006,7 @@ private fun PhoneSessionContent(state: PhoneSession, now: Instant) {
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 T(
-                    text = "קוד זמני נפרד (להקלדה בטלפון)",
+                    text = "הקלידו בטלפון",
                     color = Palette.Champagne,
                     style = TextStyle(fontFamily = HebrewFont, fontSize = d.sp(21f)),
                 )
@@ -1043,7 +1023,7 @@ private fun PhoneSessionContent(state: PhoneSession, now: Instant) {
                 )
                 Spacer(Modifier.height(d.px(10f)))
                 T(
-                    text = "מספר התאמה להשוואה בשני המסכים",
+                    text = "מספר התאמה",
                     color = Palette.HintText,
                     textAlign = TextAlign.Center,
                     style = TextStyle(
@@ -1066,7 +1046,7 @@ private fun PhoneSessionContent(state: PhoneSession, now: Instant) {
             }
         }
         T(
-            text = "הקוד בתוקף עוד ${formatCountdown(session.expiresAt, now)}. לאחר הקלדת הפרטים בטלפון תופיע בקשת צימוד עם החדר, סוג הגישה ומספר ההתאמה; רק אישור פיזי מפורש בשלט יאשר אותה, וברירת המחדל היא דחייה.",
+            text = "הקוד בתוקף לעוד ${formatCountdown(session.expiresAt, now)}. אשרו את החיבור בשלט הטלוויזיה.",
             color = Palette.HintText,
             style = TextStyle(
                 fontFamily = HebrewFont,
@@ -1075,7 +1055,7 @@ private fun PhoneSessionContent(state: PhoneSession, now: Instant) {
             ),
         )
         T(
-            text = if (state.cancelling) "מבטל את הקוד המקומי…" else "BACK לביטול הקוד המקומי (לא נוצרת הרשאה)",
+            text = if (state.cancelling) "מבטלים…" else "חזרה לביטול",
             color = Palette.HintText.copy(alpha = 0.78f),
             style = TextStyle(fontFamily = HebrewFont, fontSize = d.sp(20f)),
         )
@@ -1095,7 +1075,7 @@ private fun PhoneApprovalContent(state: PhoneApproval, now: Instant) {
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         T(
-            text = "אישור פיזי נדרש · בקשת צימוד מטלפון",
+            text = "לחבר את הטלפון?",
             color = Palette.Champagne,
             style = TextStyle(
                 fontFamily = HebrewFont,
@@ -1151,7 +1131,7 @@ private fun PhoneApprovalContent(state: PhoneApproval, now: Instant) {
             ),
         )
         T(
-            text = "חלון האישור בתוקף עוד ${formatCountdown(approval.deadline, now)}. רק OK מפורש על ״אשר גישה״ יאשר; ברירת המחדל היא דחייה, ו-BACK דוחה תמיד. אין אישור מהטלפון או מהשרת.",
+            text = "אשרו רק אם המספר זהה בטלפון. נותרו ${formatCountdown(approval.deadline, now)}.",
             color = Palette.HintText,
             textAlign = TextAlign.Center,
             style = TextStyle(
@@ -1166,8 +1146,8 @@ private fun PhoneApprovalContent(state: PhoneApproval, now: Instant) {
             horizontalArrangement = Arrangement.spacedBy(d.px(22f)),
         ) {
             val options = listOf(
-                Triple("אשר גישה", "אישור מפורש בשלט הפיזי. תיווצר הרשאה לתפקיד ${roleLabel(approval.role)} בחדר ${approval.roomName}.", "OK לאישור"),
-                Triple("דחה", "ברירת המחדל הבטוחה. לא נוצרת הרשאה והטלפון לא יקבל גישה.", "OK לדחייה"),
+                Triple("אשר גישה", "הטלפון יקבל גישה בתור ${roleLabel(approval.role)}.", "OK לאישור"),
+                Triple("דחה", "הטלפון לא יקבל גישה.", "OK לדחייה"),
             )
             options.forEachIndexed { index, (title, description, actionLabel) ->
                 ActionCard(
@@ -1180,7 +1160,7 @@ private fun PhoneApprovalContent(state: PhoneApproval, now: Instant) {
             }
         }
         T(
-            text = if (state.submitting) "שולח החלטה מאומתת מהשלט הפיזי…" else "הכול מוקפא בזמן החלון; BACK דוחה ואינו מאשר.",
+            text = if (state.submitting) "מעדכנים…" else "לחיצה על חזרה תדחה את הבקשה.",
             color = Palette.HintText.copy(alpha = 0.78f),
             style = TextStyle(fontFamily = HebrewFont, fontSize = d.sp(20f)),
         )
@@ -1223,7 +1203,7 @@ private fun GrantsContent(state: Grants) {
     ) {
         state.message?.let { MessageBanner(it) }
         T(
-            text = "הרשאות הטלפון · חדר ${state.paired.roomName}",
+            text = "טלפונים בחדר ${state.paired.roomName}",
             color = Palette.Text,
             style = TextStyle(
                 fontFamily = HebrewFont,
@@ -1232,7 +1212,7 @@ private fun GrantsContent(state: Grants) {
             ),
         )
         T(
-            text = "שרת: ${state.paired.serverLabel} · ביטול הרשאה מסתיים בשרת ופוסל גישה חדשה. ניתוק מקומי מוחק את מפתח הצימוד ופרטי הצימוד מהטלוויזיה; מסך הבית נשמר.",
+            text = "בחרו טלפון כדי להסיר את הגישה שלו.",
             color = Palette.HintText,
             style = TextStyle(
                 fontFamily = HebrewFont,
@@ -1247,7 +1227,7 @@ private fun GrantsContent(state: Grants) {
                     contentAlignment = Alignment.Center,
                 ) {
                     T(
-                        text = "טוען הרשאות מהשרת…",
+                        text = "טוענים…",
                         color = Palette.HintText,
                         style = TextStyle(fontFamily = HebrewFont, fontSize = d.sp(26f)),
                     )
@@ -1257,7 +1237,7 @@ private fun GrantsContent(state: Grants) {
                     contentAlignment = Alignment.Center,
                 ) {
                     T(
-                        text = "אין הרשאות טלפון פעילות בחדר הזה. אפשר ליצור קוד בחיבור טלפון או לנתק את הצימוד המקומי.",
+                        text = "אין טלפונים מחוברים.",
                         color = Palette.HintText,
                         textAlign = TextAlign.Center,
                         style = TextStyle(
@@ -1464,3 +1444,25 @@ private fun GrantsConfirmContent(state: Grants, confirm: GrantsConfirm) {
 }
 
 
+
+/** Pairing QR drawn as rectangles; encoded once per session, no bitmap kept. */
+@Composable
+private fun PairingQrCode(fixedUrl: String, code: String, side: androidx.compose.ui.unit.Dp) {
+    val matrix = remember(fixedUrl, code) {
+        io.github.davidrotner.masach.remote.pairing.pairingQrUrl(fixedUrl, code)
+            ?.let { io.github.davidrotner.masach.remote.pairing.QrEncoder.encode(it) }
+    } ?: return
+    Canvas(Modifier.size(side).background(Color.White)) {
+        val cells = matrix.size + 8
+        val cell = size.minDimension / cells
+        for (y in matrix.indices) for (x in matrix.indices) {
+            if (matrix[y][x]) {
+                drawRect(
+                    Color.Black,
+                    topLeft = androidx.compose.ui.geometry.Offset((x + 4) * cell, (y + 4) * cell),
+                    size = androidx.compose.ui.geometry.Size(cell + 0.5f, cell + 0.5f),
+                )
+            }
+        }
+    }
+}

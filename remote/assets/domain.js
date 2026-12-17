@@ -140,6 +140,10 @@ export function deriveRoomStatus(device) {
   if (st.remote?.status === 'ended' || st.remote?.reason === 'control_ended') {
     return { kind: 'ended', canControl: false, canStopPlayback: false };
   }
+  if (st.foreground === 'external_app' && st.remote?.status === 'active'
+    && st.remote.acceptingCommands === true) {
+    return { kind: 'active', canControl: false, navigationOnly: true, canStopPlayback };
+  }
   if (st.remote?.status === 'paused' || !st.remote?.acceptingCommands
     || st.foreground !== 'home') {
     return { kind: 'paused', canControl: false, canStopPlayback };
@@ -152,6 +156,7 @@ export function deriveRoomStatus(device) {
 
 export function canUseRemoteControl(grant, device, roomStatus = deriveRoomStatus(device)) {
   if (!grant || !hasPermission(grant, 'remote.control')) return false;
+  if (roomStatus.navigationOnly) return grant.role === 'room_owner';
   if (!roomStatus.canControl) return false;
   return true;
 }

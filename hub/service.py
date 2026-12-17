@@ -3279,7 +3279,14 @@ class Hub:
                     raise ApiError("approval_modal_active")
             elif action != "stopPlayback":
                 remote = device_state.get("remote") or {}
-                if remote.get("status") != "active" or not remote.get("acceptingCommands") or device_state.get("foreground") != "home":
+                external_navigation = (
+                    device_state.get("foreground") == "external_app"
+                    and grant["role"] == "room_owner"
+                    and action in {"nav.left", "nav.right", "nav.up", "nav.down", "select", "back"}
+                )
+                if remote.get("status") != "active" or not remote.get("acceptingCommands") or (
+                    device_state.get("foreground") != "home" and not external_navigation
+                ):
                     raise ApiError("control_paused")
             if action == "field.type":
                 cfg = self._local_field_config(device_state.get("capabilities"))

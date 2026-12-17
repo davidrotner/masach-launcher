@@ -140,6 +140,10 @@ test('role permissions gate remote, apps, links, updates, grants', () => {
   const guest = grant('guest_share');
   const activeDevice = device();
   assert.equal(canUseRemoteControl(owner, activeDevice), true);
+  const external = { ...activeDevice, state: { ...activeDevice.state, foreground: "external_app" } };
+  assert.equal(canUseRemoteControl(owner, external), true);
+  assert.equal(canUseRemoteControl(family, external), false);
+  assert.equal(canOpenApps(owner, external), false);
   assert.equal(canUseRemoteControl(family, activeDevice), true);
   assert.equal(canOpenApps(owner, activeDevice), true);
   assert.equal(canSendLink(owner, activeDevice), true);

@@ -124,7 +124,12 @@ object CommandDispatchPolicy {
         // stopPlayback intentionally stays available during a local approval
         // modal and while the home is paused/another app is foreground.
         if (action != CommandAction.STOP_PLAYBACK) {
-            if (host.foreground != ForegroundState.HOME) {
+            val externalNavigation = host.foreground == ForegroundState.EXTERNAL_APP &&
+                host.remote == RemoteControlStatus.ACTIVE && role == CommandRole.ROOM_OWNER && action in setOf(
+                    CommandAction.NAV_LEFT, CommandAction.NAV_RIGHT, CommandAction.NAV_UP,
+                    CommandAction.NAV_DOWN, CommandAction.SELECT, CommandAction.BACK,
+                )
+            if (host.foreground != ForegroundState.HOME && !externalNavigation) {
                 return PolicyDecision.Reject(CommandRejection(CommandRejectionCode.NOT_FOREGROUND))
             }
             if (host.remote != RemoteControlStatus.ACTIVE) {
@@ -271,7 +276,11 @@ class CommandDispatcher(private val ports: CommandPorts) {
                             now,
                             CommandRejectionCode.INVALID_PARAMS,
                         )
-                    ports.home.navigate(direction)
+                    if (host.foreground == ForegroundState.EXTERNAL_APP) {
+                        if (!ports.home.externalNavigation(action)) return CommandTerminals.commandRejected(
+                            command, now, CommandRejectionCode.NOT_FOREGROUND,
+                        )
+                    } else ports.home.navigate(direction)
                     CommandTerminals.commandApplied(
                         command,
                         now,
@@ -279,7 +288,11 @@ class CommandDispatcher(private val ports: CommandPorts) {
                     )
                 }
                 CommandAction.SELECT -> {
-                    ports.home.select()
+                    if (host.foreground == ForegroundState.EXTERNAL_APP) {
+                        if (!ports.home.externalNavigation(action)) return CommandTerminals.commandRejected(
+                            command, now, CommandRejectionCode.NOT_FOREGROUND,
+                        )
+                    } else ports.home.select()
                     CommandTerminals.commandApplied(
                         command,
                         now,
@@ -287,7 +300,11 @@ class CommandDispatcher(private val ports: CommandPorts) {
                     )
                 }
                 CommandAction.BACK -> {
-                    ports.home.back()
+                    if (host.foreground == ForegroundState.EXTERNAL_APP) {
+                        if (!ports.home.externalNavigation(action)) return CommandTerminals.commandRejected(
+                            command, now, CommandRejectionCode.NOT_FOREGROUND,
+                        )
+                    } else ports.home.back()
                     CommandTerminals.commandApplied(
                         command,
                         now,

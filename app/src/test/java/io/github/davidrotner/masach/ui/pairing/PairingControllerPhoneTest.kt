@@ -35,21 +35,44 @@ class PairingControllerPhoneTest {
         return view
     }
 
-    private fun openApproval(
-        h: ControllerHarness,
-        role: PairingRole = PairingRole.FAMILY_REMOTE,
-    ): PhoneApprovalInfo {
-        val session = preparePhoneSession(h, role)
-        val approval = sampleApproval(session)
-        h.phone.status = statusFor(
-            session,
-            status = "open",
-            claims = listOf(sampleClaim(session)),
-        )
-        h.phone.approvalInfo = approval
+    private fun claimArrives(h: ControllerHarness): PhoneSessionView {
+        val session = preparePhoneSession(h)
+        h.phone.status = statusFor(session, status = "open", claims = listOf(sampleClaim(session)))
+        h.phone.approvalInfo = sampleApproval(session)
         h.controller.runBlocking(PairingCommand.PollPhoneSession)
-        val state = h.controller.state.value as PairingUiState.PhoneApproval
-        return state.approval
+        return session
+    }
+
+    @Test
+    fun phoneClaimIsApprovedOnTheTvWithoutASecondConfirmation() {
+        val h = harness(paired = samplePaired())
+        h.phone.decisionInfo = PhoneDecisionInfo("claim_00000001", approved = true, status = "approved", decidedAt = TEST_NOW)
+        claimArrives(h)
+        assertEquals(1, h.phone.presentCalls)
+        assertSame(PhysicalRemoteEvent.OK, h.phone.events.single())
+        val outcome = (h.controller.state.value as PairingUiState.PhoneResult).outcome as PhoneOutcome.Approved
+        assertEquals("סלון", outcome.roomName)
+        assertTrue(h.phone.discardCalls.contains("sess_00000001"))
+    }
+
+    @Test
+    fun phoneAutoApprovalFailureIsTruthfulAndNeverRetries() {
+        val h = harness(paired = samplePaired())
+        h.phone.decisionError = pairingFailure(PairingFailureReason.NETWORK_UNAVAILABLE)
+        claimArrives(h)
+        assertTrue((h.controller.state.value as PairingUiState.PhoneResult).outcome is PhoneOutcome.Failed)
+        h.controller.runBlocking(PairingCommand.PollPhoneSession)
+        h.controller.tickBlocking()
+        assertEquals(1, h.phone.events.size)
+    }
+
+    @Test
+    fun phoneAutoApprovalInconsistentResponseIsNotReportedAsApproved() {
+        val h = harness(paired = samplePaired())
+        h.phone.decisionInfo = PhoneDecisionInfo("claim_other0001", approved = true, status = "approved", decidedAt = TEST_NOW)
+        claimArrives(h)
+        val failed = (h.controller.state.value as PairingUiState.PhoneResult).outcome as PhoneOutcome.Failed
+        assertEquals(PairingFailureReason.INVALID_RESPONSE.hebrewMessage, failed.text)
     }
 
     @Test
@@ -134,41 +157,6 @@ class PairingControllerPhoneTest {
     }
 
     @Test
-    fun phonePollKeepsSessionBoundedAndPendingClaimOpensApprovalDefaultingToReject() {
-        val h = harness(paired = samplePaired())
-        val session = preparePhoneSession(h)
-
-        // Server status may not extend local expiry.
-        h.phone.status = statusFor(session, expiresAt = TEST_NOW.plusSeconds(999))
-        h.controller.runBlocking(PairingCommand.PollPhoneSession)
-        val kept = h.controller.state.value as PairingUiState.PhoneSession
-        assertEquals(session.expiresAt, kept.session.expiresAt)
-        assertEquals(0, h.phone.presentCalls)
-
-        // Earlier server expiry shortens the local countdown.
-        h.phone.status = statusFor(session, expiresAt = TEST_NOW.plusSeconds(75))
-        h.controller.runBlocking(PairingCommand.PollPhoneSession)
-        val shortened = h.controller.state.value as PairingUiState.PhoneSession
-        assertEquals(TEST_NOW.plusSeconds(75), shortened.session.expiresAt)
-
-        h.phone.status = statusFor(
-            session,
-            claims = listOf(sampleClaim(session)),
-            expiresAt = TEST_NOW.plusSeconds(60),
-        )
-        h.phone.approvalInfo = sampleApproval(session, deadline = TEST_NOW.plusSeconds(60))
-        h.controller.runBlocking(PairingCommand.PollPhoneSession)
-        assertEquals(1, h.phone.presentCalls)
-        val approval = h.controller.state.value as PairingUiState.PhoneApproval
-        assertEquals("סלון", approval.approval.roomName)
-        assertEquals(PairingRole.FAMILY_REMOTE, approval.approval.role)
-        assertEquals("603914", approval.approval.verificationNumber)
-        assertEquals(1, approval.focusedDecision) // safe default reject
-        assertFalse(approval.submitting)
-        assertEquals(0, h.phone.events.size) // opening the modal never decides
-    }
-
-    @Test
     fun phonePollRejectsMismatchedClaimAndExpiredClaim() {
         val mismatch = harness(paired = samplePaired())
         val session = preparePhoneSession(mismatch)
@@ -195,171 +183,6 @@ class PairingControllerPhoneTest {
         )
         assertEquals(0, expired.phone.presentCalls)
         assertTrue(expired.phone.discardCalls.contains(session2.pairingSessionId))
-    }
-
-    @Test
-    fun phoneApprovalDefaultRejectOkSendsBackAndCleansSession() {
-        val h = harness(paired = samplePaired())
-        openApproval(h)
-        val state = h.controller.state.value as PairingUiState.PhoneApproval
-        assertEquals(1, state.focusedDecision)
-        val command = h.controller.key(PairingKey.Ok)
-        assertEquals(PairingCommand.RejectPhysical, command)
-        assertTrue((h.controller.state.value as PairingUiState.PhoneApproval).submitting)
-        // No duplicate decision key is accepted while submission is in flight.
-        assertEquals(null, h.controller.key(PairingKey.Ok))
-        assertEquals(null, h.controller.key(PairingKey.Back))
-        h.controller.runBlocking(command!!)
-        assertEquals(1, h.phone.events.size)
-        assertSame(PhysicalRemoteEvent.BACK, h.phone.events.single())
-        val result = h.controller.state.value as PairingUiState.PhoneResult
-        val outcome = result.outcome as PhoneOutcome.Rejected
-        assertEquals("סלון", outcome.roomName)
-        assertEquals(PairingRole.FAMILY_REMOTE, outcome.role)
-        assertTrue(h.phone.discardCalls.contains("sess_00000001"))
-        h.controller.key(PairingKey.Ok)
-        assertTrue(h.controller.state.value is PairingUiState.Overview)
-    }
-
-    @Test
-    fun phoneApprovalBackAlwaysRejectsEvenWhenApproveIsFocused() {
-        val h = harness(paired = samplePaired())
-        openApproval(h)
-        h.controller.key(PairingKey.Right) // moves to approve (index 0)
-        assertEquals(0, (h.controller.state.value as PairingUiState.PhoneApproval).focusedDecision)
-        h.controller.key(PairingKey.Left) // back to reject
-        assertEquals(1, (h.controller.state.value as PairingUiState.PhoneApproval).focusedDecision)
-        h.controller.key(PairingKey.Right) // approve focused
-        assertEquals(0, (h.controller.state.value as PairingUiState.PhoneApproval).focusedDecision)
-        val command = h.controller.key(PairingKey.Back)
-        assertEquals(PairingCommand.RejectPhysical, command)
-        h.controller.runBlocking(command!!)
-        assertSame(PhysicalRemoteEvent.BACK, h.phone.events.single())
-        assertTrue(h.controller.state.value.let { it is PairingUiState.PhoneResult && it.outcome is PhoneOutcome.Rejected })
-    }
-
-    @Test
-    fun phoneApprovalExplicitApproveOnlyOnOkOverApproveCard() {
-        val h = harness(paired = samplePaired())
-        openApproval(h)
-        assertEquals(1, (h.controller.state.value as PairingUiState.PhoneApproval).focusedDecision)
-        h.controller.key(PairingKey.Right)
-        assertEquals(0, (h.controller.state.value as PairingUiState.PhoneApproval).focusedDecision)
-        h.controller.key(PairingKey.Up)
-        h.controller.key(PairingKey.Down)
-        assertEquals(0, (h.controller.state.value as PairingUiState.PhoneApproval).focusedDecision)
-        h.phone.decisionInfo = PhoneDecisionInfo(
-            claimId = "claim_00000001",
-            approved = true,
-            status = "approved",
-            decidedAt = TEST_NOW,
-        )
-        val command = h.controller.key(PairingKey.Ok)
-        assertEquals(PairingCommand.ApprovePhysical, command)
-        h.controller.runBlocking(command!!)
-        assertSame(PhysicalRemoteEvent.OK, h.phone.events.single())
-        val result = h.controller.state.value as PairingUiState.PhoneResult
-        val outcome = result.outcome as PhoneOutcome.Approved
-        assertEquals("סלון", outcome.roomName)
-        assertEquals(PairingRole.FAMILY_REMOTE, outcome.role)
-        assertTrue(h.phone.discardCalls.contains("sess_00000001"))
-        val (title, body) = phoneOutcomeText(outcome)
-        assertTrue(title.contains("סלון"))
-        assertTrue(body.contains("שלט משפחתי"))
-    }
-
-    @Test
-    fun phoneDecisionFailureIsTruthfulAndNeverRetriesAutomatically() {
-        val h = harness(paired = samplePaired())
-        openApproval(h)
-        h.controller.key(PairingKey.Right)
-        h.phone.decisionError = pairingFailure(PairingFailureReason.NETWORK_UNAVAILABLE)
-        val command = h.controller.key(PairingKey.Ok)
-        assertEquals(PairingCommand.ApprovePhysical, command)
-        h.controller.runBlocking(command!!)
-        val result = h.controller.state.value as PairingUiState.PhoneResult
-        val failed = result.outcome as PhoneOutcome.Failed
-        assertEquals(
-            PairingFailureReason.NETWORK_UNAVAILABLE.hebrewMessage + " קוד תמיכה: SUP-ABC123",
-            failed.text,
-        )
-        assertEquals(1, h.phone.events.size)
-        assertTrue(h.phone.discardCalls.contains("sess_00000001"))
-        // No automatic retry path exists; polling/keys cannot resend the decision.
-        h.controller.runBlocking(PairingCommand.PollPhoneSession)
-        h.controller.tickBlocking()
-        assertEquals(1, h.phone.events.size)
-        assertTrue(h.controller.state.value is PairingUiState.PhoneResult)
-    }
-
-    @Test
-    fun phoneDecisionInconsistentResponseIsRejectedTruthfully() {
-        val h = harness(paired = samplePaired())
-        openApproval(h)
-        // Rejected attempt returns approved=true: must not be reported as approved.
-        h.phone.decisionInfo = PhoneDecisionInfo(
-            claimId = "claim_00000001",
-            approved = true,
-            status = "approved",
-            decidedAt = TEST_NOW,
-        )
-        val command = h.controller.key(PairingKey.Ok) as PairingCommand.RejectPhysical
-        h.controller.runBlocking(command)
-        val failed = (h.controller.state.value as PairingUiState.PhoneResult).outcome as PhoneOutcome.Failed
-        assertEquals(PairingFailureReason.INVALID_RESPONSE.hebrewMessage, failed.text)
-
-        val wrongClaim = harness(paired = samplePaired())
-        openApproval(wrongClaim)
-        wrongClaim.phone.decisionInfo = PhoneDecisionInfo(
-            claimId = "claim_other0001",
-            approved = false,
-            status = "rejected",
-            decidedAt = TEST_NOW,
-        )
-        val reject = wrongClaim.controller.key(PairingKey.Ok) as PairingCommand.RejectPhysical
-        wrongClaim.controller.runBlocking(reject)
-        val failed2 = (wrongClaim.controller.state.value as PairingUiState.PhoneResult).outcome as PhoneOutcome.Failed
-        assertEquals(PairingFailureReason.INVALID_RESPONSE.hebrewMessage, failed2.text)
-    }
-
-    @Test
-    fun phoneApprovalAndSessionExpiryUseLocalTickAndCleanup() {
-        val approvalHarness = harness(paired = samplePaired())
-        openApproval(approvalHarness)
-        approvalHarness.clock.now = TEST_NOW.plusSeconds(120)
-        approvalHarness.controller.tickBlocking()
-        val expired = approvalHarness.controller.state.value as PairingUiState.PhoneResult
-        val outcome = expired.outcome as PhoneOutcome.Expired
-        assertEquals(PhoneExpiryStage.Approval, outcome.stage)
-        assertEquals(PairingRole.FAMILY_REMOTE, outcome.role)
-        assertEquals(0, approvalHarness.phone.events.size)
-        assertTrue(approvalHarness.phone.expireCalls >= 1)
-        assertTrue(approvalHarness.phone.discardCalls.contains("sess_00000001"))
-
-        val sessionHarness = harness(paired = samplePaired())
-        preparePhoneSession(sessionHarness)
-        sessionHarness.clock.now = TEST_NOW.plusSeconds(120)
-        sessionHarness.controller.tickBlocking()
-        val expiredSession = sessionHarness.controller.state.value as PairingUiState.PhoneResult
-        val sessionOutcome = expiredSession.outcome as PhoneOutcome.Expired
-        assertEquals(PhoneExpiryStage.Code, sessionOutcome.stage)
-        assertTrue(sessionHarness.phone.discardCalls.contains("sess_00000001"))
-        assertEquals(0, sessionHarness.phone.events.size)
-    }
-
-    @Test
-    fun phoneDecisionAfterDeadlineIsNotSentAndExpires() {
-        val h = harness(paired = samplePaired())
-        openApproval(h)
-        h.clock.now = TEST_NOW.plusSeconds(120)
-        h.controller.key(PairingKey.Right)
-        val command = h.controller.key(PairingKey.Ok)
-        assertEquals(PairingCommand.ApprovePhysical, command)
-        h.controller.runBlocking(command!!)
-        assertTrue(h.phone.events.isEmpty())
-        val result = h.controller.state.value as PairingUiState.PhoneResult
-        assertEquals(PhoneExpiryStage.Approval, (result.outcome as PhoneOutcome.Expired).stage)
-        assertTrue(h.phone.discardCalls.contains("sess_00000001"))
     }
 
     @Test

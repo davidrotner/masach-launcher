@@ -1076,8 +1076,8 @@ def validate_device_state(st) -> list[str]:
         if fg != "home" or rs != "active" or acc is not True or active is True:
             errors.append("localField focus requires active home foreground without approval modal")
     if rs == "active":
-        if fg != "home" or acc is not True or reason is not None or active is True:
-            errors.append("active remote requires home foreground, acceptingCommands=true, no modal")
+        if fg not in ("home", "external_app") or acc is not True or reason is not None or active is True:
+            errors.append("active remote requires home or external app foreground, acceptingCommands=true, no modal")
     elif rs == "paused":
         if acc is not False or reason != "home_not_foreground" or fg in ("home", "approval_modal"):
             errors.append("paused remote requires acceptingCommands=false, reason home_not_foreground, non-home")

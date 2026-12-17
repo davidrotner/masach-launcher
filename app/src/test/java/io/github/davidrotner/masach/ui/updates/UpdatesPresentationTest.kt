@@ -35,7 +35,7 @@ class UpdatesPresentationTest {
 
         assertEquals(UpdatesAvailability.TrustUnavailable, ui.availability)
         assertEquals(UPDATES_TRUST_UNAVAILABLE_TITLE, ui.statusTitle)
-        assertTrue(ui.statusBody.contains("עוגן האמון"))
+        assertTrue(ui.statusBody.contains("לאמת עדכונים"))
         assertEquals("1.1.0 (קוד 2)", ui.installedVersionText)
         assertNull(ui.updateVersionText)
         assertNull(ui.updateSizeText)

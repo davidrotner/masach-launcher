@@ -1,4 +1,4 @@
-import { translate, formatDateTime, formatRelative, formatBytes, formatCountdown } from './i18n.js';
+import { translate, formatDateTime, formatRelative, formatBytes, formatCountdown } from './i18n.js?v=5';
 import {
   PROFILE_COPY_FIELDS,
   activeGrants,
@@ -225,8 +225,6 @@ function renderGate(state, ctx) {
   }
   if (state.gate === 'pair-pending' && state.pairPending) {
     const pending = state.pairPending;
-    const digits = formatVerificationNumber(pending.verificationNumber);
-    const ariaDigits = String(pending.verificationNumber || '').replace(/\D/g, '').split('').join(' ');
     const remaining = pending.expiresAtMs - ctx.now();
     return `
       <section class="gate" data-gate="pair-pending">
@@ -234,16 +232,7 @@ function renderGate(state, ctx) {
           <p class="eyebrow">${esc(t(lang, 'gate.pendingEyebrow'))}</p>
           <h1 class="screen-title" data-screen-title tabindex="-1">${esc(t(lang, 'gate.pendingTitle'))}</h1>
           <p class="lede">${esc(t(lang, 'gate.pendingIntro'))}</p>
-          <div class="verification" data-testid="pair-verification">
-            <span class="verification__label">${esc(t(lang, 'gate.verificationLabel'))}</span>
-            <output class="verification__number" aria-label="${esc(t(lang, 'gate.verificationAria', { digits: ariaDigits }))}" dir="ltr">${esc(digits)}</output>
-            <span class="verification__compare">${esc(t(lang, 'gate.pendingCompare'))}</span>
-          </div>
-          <ol class="steps">
-            <li>${esc(t(lang, 'gate.pendingStep1'))}</li>
-            <li>${esc(t(lang, 'gate.pendingStep2'))}</li>
-            <li>${esc(t(lang, 'gate.pendingStep3'))}</li>
-          </ol>
+          <span class="loader" aria-hidden="true"></span>
           <div class="pending-meta">
             <span class="badge badge--pending">${icon('clock')}<span data-slot="pair-countdown">${esc(t(lang, 'gate.pendingExpires', { time: formatCountdown(remaining, lang) }))}</span></span>
             <span data-slot="pair-retrying" class="pending-retry">${pending.retrying ? esc(t(lang, 'gate.pendingRetrying')) : ''}</span>
@@ -264,9 +253,10 @@ function renderGate(state, ctx) {
         <div class="gate-card__crest" aria-hidden="true">${icon('tv')}</div>
         <p class="eyebrow">${esc(t(lang, 'gate.eyebrow'))}</p>
         <h1 class="screen-title" data-screen-title tabindex="-1">${esc(t(lang, 'gate.title'))}</h1>
-        <p class="lede">${esc(t(lang, 'gate.intro'))}</p>
+        <p class="lede"${state.pairScanned ? ' hidden' : ''}>${esc(t(lang, 'gate.intro'))}</p>
         ${notice}
         <form class="form" data-form="pair" novalidate>
+          <div ${state.pairScanned ? 'hidden' : ''}>
           <label class="field-label" for="pair-code-input">${esc(t(lang, 'gate.codeLabel'))}</label>
           <input
             id="pair-code-input"
@@ -288,6 +278,7 @@ function renderGate(state, ctx) {
             ${submitting ? 'disabled' : ''}
           >
           <p id="pair-code-help" class="help">${esc(t(lang, 'gate.codeHelp'))}</p>
+          </div>
           ${presentNotice(lang, state.gateError)}
           <div class="actions">
             <button type="submit" class="btn btn--primary btn--wide" data-focus-key="pair-submit" ${submitting ? 'disabled' : ''}>
@@ -437,7 +428,8 @@ function roomStatusDetails(lang, device, grant, isGuest) {
   }
   const rs = deriveRoomStatus(device);
   const map = {
-    active: ['status.activeTitle', 'status.activeDetail'],
+    active: rs.navigationOnly ? ['status.externalTitle', 'status.externalDetail']
+      : ['status.activeTitle', 'status.activeDetail'],
     paused: ['status.pausedTitle', 'status.pausedDetail'],
     approval_modal: ['status.approvalTitle', 'status.approvalDetail'],
     ended: ['status.endedTitle', 'status.endedDetail'],
@@ -463,6 +455,10 @@ function renderStatusCard(state, device, grant) {
   const role = grant?.role || device.access?.role;
   const isGuest = role === 'guest_share';
   const info = roomStatusDetails(lang, device, grant, isGuest);
+  if (info.kind === 'active' && !info.canStop && canUseRemoteControl(grant, device, info.rs)) {
+    return `<div class="remote-ready" data-slot="room-status" data-status-kind="active" role="status">
+      ${icon('check')}${esc(info.title)}</div>`;
+  }
   const st = device.state;
   const fg = st?.foreground ? t(lang, `foreground.${st.foreground}`) : null;
   const reported = st?.reportedAt ? t(lang, 'status.lastReported', { time: formatRelative(st.reportedAt, lang, state.nowMs) }) : '';
@@ -995,15 +991,18 @@ function renderRemoteScreen(state, device, grant) {
   return `
     <section class="screen room-screen" data-screen="remote" data-role="${esc(role)}">
       ${renderRoomBanner(state, device, grant)}
-      ${renderTabs(state, device, grant, 'remote')}
       ${state.refreshError ? presentNotice(lang, state.refreshError, 'warn', 'status') : ''}
       ${statusCard}
       <div class="remote-grid">
         ${renderDpad(state, device, grant, rs)}
         ${canLoadApps(grant) ? renderAppsCard(state, device, grant, rs) : ''}
-        ${renderLinkCard(state, device, grant, rs)}
       </div>
-      <div class="local-tools" data-slot="local-tools">${renderLocalToolsCards(state, device, grant, rs)}</div>
+      <details class="remote-more">
+        <summary>${esc(t(lang, 'remote.more'))}</summary>
+        ${renderTabs(state, device, grant, 'remote')}
+        ${renderLinkCard(state, device, grant, rs)}
+        <div class="local-tools" data-slot="local-tools">${renderLocalToolsCards(state, device, grant, rs)}</div>
+      </details>
     </section>`;
 }
 

@@ -1149,9 +1149,13 @@ internal class PairingController(
         }
         _state.value = PairingUiState.PhoneApproval(
             approval = approval,
-            focusedDecision = 1,
-            submitting = false,
+            focusedDecision = 0,
+            submitting = true,
         )
+        // Owner decision (2026-12-17): the session was opened on this TV by the
+        // person holding the remote, and the phone confirms by tapping Connect
+        // after scanning. No second confirmation on the TV.
+        runPhysicalDecision(approve = true)
     }
 
     private suspend fun expirePhoneSessionLocked(current: PairingUiState.PhoneSession) {

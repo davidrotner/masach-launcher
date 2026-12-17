@@ -1286,3 +1286,16 @@ select.input option { background: #1c1611; color: var(--text); }
   .page { max-width: 1180px; }
   body { font-size: 17px; }
 }
+
+/* Keep the room name and controls together on the phone. */
+[data-screen="remote"]:not([data-role="guest_share"]) :is(.room-heading__chips, .room-heading .eyebrow, .remote-card .card-head, .status-card .meta, .status-card__top, [data-slot="dpad-disabled"]) { display: none; }
+.page:has([data-screen="remote"]) :is(.topbar__room, .brand__sub, .brand__line) { display: none; }
+.remote-ready { display: flex; align-items: center; gap: .5rem; color: var(--body); }
+.remote-ready .icon { color: #8cd6a3; width: 20px; height: 20px; }
+.remote-more > summary { cursor: pointer; padding: 16px 4px; font-weight: 500; }
+.remote-more[open] > * + * { margin-block-start: 16px; }
+.remote-more .tabs [aria-current="page"] { display: none; }
+.remote-more .link-card { grid-column: auto; grid-row: auto; }
+[data-screen="remote"] .apps-card:has([data-slot="apps-disabled"]:not([hidden])),
+[data-screen="remote"] .apps-card .card-kicker { display: none; }
+[data-screen="remote"] .remote-grid:not(:has([data-slot="apps-disabled"][hidden])) { grid-template-columns: minmax(0, 1fr); }

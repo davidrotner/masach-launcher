@@ -16,7 +16,7 @@ class HubLanRouteTest {
     fun matchesExactHostAndPortOnly() {
         val route = HubLanRoute("nuc-1.tailnet-name.ts.net", "192.168.1.20", 8454)
         assertTrue(route.matches("nuc-1.tailnet-name.ts.net", 8454))
-        assertTrue(route.matches("NUC-1.TAIL46C178.TS.NET.", 8454))
+        assertTrue(route.matches("NUC-1.TAILNET-NAME.TS.NET.", 8454))
         assertFalse(route.matches("nuc-1.tailnet-name.ts.net", 443))
         assertFalse(route.matches("other.tailnet-name.ts.net", 8454))
         assertFalse(route.matches("nuc-1.tailnet-name.ts.net.example", 8454))
@@ -35,7 +35,7 @@ class HubLanRouteTest {
         val dns = HubLanRouteDns(route, fallback)
         val mapped = dns.lookup("nuc-1.tailnet-name.ts.net")
         assertEquals(1, mapped.size)
-        assertArrayEquals(byteArrayOf(10, 100.toByte(), 102, 19), mapped[0].address)
+        assertArrayEquals(byteArrayOf(192.toByte(), 168.toByte(), 1, 20), mapped[0].address)
         assertTrue(fallbackHosts.isEmpty())
 
         val other = dns.lookup("example.org")

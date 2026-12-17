@@ -1,5 +1,5 @@
 import { createApi, newRequestId } from './api.js?v=3';
-import { beginBrowserPairing, validatePairingCode } from './pairing.js';
+import { beginBrowserPairing, readPairCodeFromHash, validatePairingCode } from './pairing.js?v=5';
 import { validateLinkUrl } from './link-policy.js';
 import {
   IMAGE_TRANSFER_HEADER_BYTES,
@@ -64,7 +64,7 @@ import {
   pollTransferVerification,
   runTransferUpload,
 } from './media.js';
-import { formatCountdown, translate } from './i18n.js';
+import { formatCountdown, translate } from './i18n.js?v=5';
 import {
   presentFeedback,
   renderApp,
@@ -76,7 +76,7 @@ import {
   renderTrustPanelOnly,
   renderUpdatePanelOnly,
   esc,
-} from './ui.js';
+} from './ui.js?v=5';
 
 const app = document.getElementById('app');
 const announcer = document.getElementById('announcer');
@@ -632,6 +632,19 @@ async function boot() {
   state.route = detectPairRoute() ? 'pair' : 'app';
   if (state.route === 'pair') {
     state.gate = 'pair-form';
+    const scanned = readPairCodeFromHash(window.location.hash);
+    if (window.location.hash) {
+      try { window.history.replaceState(null, '', window.location.pathname); } catch { /* ignore */ }
+    }
+    if (scanned) {
+      // Scanned from the TV: code is filled in, one tap on Connect confirms.
+      state.pairCode = scanned;
+      state.pairScanned = true;
+      render();
+      const button = app.querySelector('[data-form="pair"] button[type="submit"]');
+      if (button) { try { button.focus({ preventScroll: true }); } catch { /* ignore */ } }
+      return;
+    }
     render({ focusTitle: true });
     return;
   }

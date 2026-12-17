@@ -264,7 +264,7 @@ def validate_device_state_semantic(st: Any) -> bool:
         if rs != "approval_modal" or acc is not False or reason != "approval_modal_active" or fg != "approval_modal":
             return False
     if rs == "active":
-        if fg != "home" or acc is not True or reason is not None or active is True:
+        if fg not in ("home", "external_app") or acc is not True or reason is not None or active is True:
             return False
     elif rs == "paused":
         if acc is not False or reason != "home_not_foreground" or fg in ("home", "approval_modal"):

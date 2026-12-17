@@ -118,3 +118,11 @@ export async function beginBrowserPairing(api, { code, cryptoImpl = globalThis.c
   }
   return pending;
 }
+
+// QR from the TV: the pair URL carries the one-time code in the fragment
+// (#c=12345678), which never reaches the server. Returns the code or null.
+export function readPairCodeFromHash(hash) {
+  if (typeof hash !== 'string') return null;
+  const match = /^#c=([0-9]{8})$/.exec(hash);
+  return match ? match[1] : null;
+}

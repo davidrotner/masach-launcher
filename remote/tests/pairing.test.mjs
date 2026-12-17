@@ -6,6 +6,7 @@ import {
   beginBrowserPairing,
   buildPairingTranscript,
   createBrowserClaimant,
+  readPairCodeFromHash,
   validatePairingCode,
 } from '../assets/pairing.js';
 
@@ -157,4 +158,11 @@ test('malformed challenge response and unsupported crypto are rejected', async (
     () => createBrowserClaimant({}),
     (err) => err.code === 'crypto_unavailable',
   );
+});
+
+test('readPairCodeFromHash accepts only the TV QR fragment', () => {
+  assert.equal(readPairCodeFromHash('#c=12345678'), '12345678');
+  for (const bad of ['', '#', '#c=1234', '#c=12345678x', '#code=12345678', '?c=12345678', null]) {
+    assert.equal(readPairCodeFromHash(bad), null);
+  }
 });

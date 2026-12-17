@@ -81,6 +81,14 @@
             android:name="io.github.davidrotner.masach.update.scheduling.UpdateJobService"
             android:exported="false"
             android:permission="android.permission.BIND_JOB_SERVICE" />
+        <service android:name=".ui.remotehome.AppNavigationService"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE"
+            android:label="@string/app_navigation_label" android:exported="true">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data android:name="android.accessibilityservice" android:resource="@xml/app_navigation" />
+        </service>
     </application>
 
 </manifest>

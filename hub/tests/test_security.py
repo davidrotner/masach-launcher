@@ -75,6 +75,30 @@ class IsolationRolesTest(unittest.IsolatedAsyncioTestCase):
     async def asyncTearDown(self) -> None:
         await self.env.stop()
 
+    async def test_external_navigation_only_for_owner(self):
+        dev = self.tv1["device_id"]
+        await self.ws1.send_str(json.dumps(state_payload(
+            dev, self.tv1["instance_id"], revision=3, profile_revision=1, foreground="external_app",
+        )))
+        await self.ws1.send_str(json.dumps(heartbeat_payload(dev, self.tv1["instance_id"], state_revision=3)))
+        self.assertEqual((await self.ws1.receive_json(timeout=2))["type"], "heartbeat.ack")
+        for n, (session, action, params) in enumerate([
+            (self.family, "nav.left", {}),
+            (self.owner1, "openApp", {"packageId": "com.example.synthetic.player"}),
+            (self.owner1, "select", {}),
+        ]):
+            status, body, _, _ = await self.env.request(
+                "POST", f"/v1/devices/{dev}/commands", cookie=session["cookie"],
+                origin=self.env.config.public_origin, csrf=session["csrf"],
+                json_body={"protocolVersion": "1.0", "requestId": f"req_external_nav_{n}",
+                           "action": action, "params": params},
+            )
+            if action == "select":
+                self.assertEqual(status, 202, body)
+                self.assertEqual((await self.ws1.receive_json(timeout=2))["action"], action)
+            else:
+                self.assertIn("control_paused", str(body))
+
     async def test_room_isolation_all_endpoints_and_mtls(self) -> None:
         env = self.env
         d1 = self.tv1["device_id"]

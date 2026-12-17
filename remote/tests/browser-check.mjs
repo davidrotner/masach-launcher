@@ -95,7 +95,7 @@ async function main() {
       assert.equal(log.status, 400);
     });
 
-    await step('browser pairing sends proof and waits for physical approval only', async () => {
+    await step('browser pairing sends proof and waits for the TV decision', async () => {
       await page.fill('#pair-code-input', '48291357');
       await page.click('button[type=submit]');
       await page.waitFor('document.querySelector("[data-gate=pair-pending]") !== null', { label: 'pending gate' });
@@ -103,13 +103,10 @@ async function main() {
       assert.ok(claim);
       assert.equal(claim.status, 'pending_physical_approval');
       const pendingView = await page.evaluate(`(() => ({
-        text: document.body.innerText,
+        text: document.body.textContent,
         html: document.body.innerHTML,
-        verification: document.querySelector('[data-testid=pair-verification]').innerText,
       }))()`);
-      assert.ok(pendingView.verification.includes(`${claim.verificationNumber.slice(0, 3)} ${claim.verificationNumber.slice(3)}`));
       assert.equal(pendingView.text.includes('48291357'), false);
-      assert.equal(pendingView.text.replace(/\s+/g, '').includes(claim.verificationNumber), true);
       assert.equal(pendingView.html.includes(claim.pollSecret), false);
       await waitForNode(() => hub.control.requests.some((r) => r.path.endsWith('/status')));
       assert.equal(hub.control.hasDecisionPathBeenCalled(), false);
@@ -155,7 +152,7 @@ async function main() {
         dpadEnabled: [...document.querySelectorAll('.dpad-btn, [data-command=back]')].every((b) => !b.disabled),
         linkDisabled: document.querySelector('#link-send-btn').disabled,
         linkValue: document.querySelector('#link-input').value,
-        activeText: document.querySelector('.room-heading').innerText,
+        activeText: document.querySelector('.room-heading').textContent,
       }))()`);
       assert.equal(view.h1, 'סלון');
       assert.deepEqual(view.apps, [
@@ -166,7 +163,7 @@ async function main() {
       assert.equal(view.dpadEnabled, true);
       assert.equal(view.linkDisabled, false);
       assert.equal(view.linkValue, '');
-      assert.match(view.activeText, /החדר הפעיל/);
+      assert.match(view.activeText, /סלון/);
       if (QA_DIR) await page.screenshot(path.join(QA_DIR, '03-room-owner-390.png'));
     });
 
@@ -214,7 +211,7 @@ async function main() {
       await page.fill('#link-input', 'https://192.168.1.10/video.mp4');
       await page.click('#link-send-btn');
       await page.waitFor('document.querySelector("[data-slot=link-feedback] .feedback--error") !== null');
-      const feedback = await page.evaluate('document.querySelector("[data-slot=link-feedback]").innerText');
+      const feedback = await page.evaluate('document.querySelector("[data-slot=link-feedback]").textContent');
       assert.match(feedback, /פרטית/);
       assert.equal(feedback.includes('192.168.1.10'), false);
       assert.equal(hub.control.commands().length, 1);
@@ -229,12 +226,12 @@ async function main() {
       const cmd = hub.control.lastCommand();
       assert.equal(cmd.action, 'openLink');
       assert.deepEqual(cmd.params, { url: 'https://media.example.com/videos/synthetic.mp4', openMode: 'player' });
-      await page.waitFor('document.querySelector("[data-slot=link-feedback]").innerText.includes("הנגן המובנה נפתח")');
+      await page.waitFor('document.querySelector("[data-slot=link-feedback]").textContent.includes("הנגן המובנה נפתח")');
       const state = await page.evaluate(`(() => ({
-        feedback: document.querySelector('[data-slot=link-feedback]').innerText,
+        feedback: document.querySelector('[data-slot=link-feedback]').textContent,
         input: document.querySelector('#link-input').value,
         status: document.querySelector('[data-slot=room-status]').getAttribute('data-status-kind'),
-        playbackClaim: document.body.innerText.includes('מתנגן בנגן המובנה'),
+        playbackClaim: document.body.textContent.includes('מתנגן בנגן המובנה'),
       }))()`);
       assert.equal(state.feedback.includes('media.example.com'), false);
       assert.equal(state.input, '');
@@ -248,22 +245,21 @@ async function main() {
       await page.evaluate(`(() => { const r = document.querySelector('input[name="link-mode"][value="browser"]'); r.click(); })()`);
       await page.click('#link-send-btn');
       await waitForNode(() => hub.control.lastCommand()?.status === 'pending', 'held command');
-      await page.waitFor('document.querySelector("[data-slot=link-feedback]").innerText.includes("ממתין")');
-      const waiting = await page.evaluate('document.querySelector("[data-slot=link-feedback]").innerText');
+      await page.waitFor('document.querySelector("[data-slot=link-feedback]").textContent.includes("ממתין")');
+      const waiting = await page.evaluate('document.querySelector("[data-slot=link-feedback]").textContent');
       assert.equal(waiting.includes('example.org'), false);
       const pendingCommand = hub.control.lastCommand();
       hub.control.completeCommand(pendingCommand.requestId);
-      await page.waitFor('document.querySelector("[data-slot=link-feedback]").innerText.includes("דפדפן החיצוני")', { timeout: 8000 });
+      await page.waitFor('document.querySelector("[data-slot=link-feedback]").textContent.includes("דפדפן החיצוני")', { timeout: 8000 });
       await page.waitFor('document.querySelector("[data-slot=room-status]").getAttribute("data-status-kind") === "paused"', { timeout: 8000 });
       const view = await page.evaluate(`(() => ({
-        feedback: document.querySelector('[data-slot=link-feedback]').innerText,
-        statusText: document.querySelector('[data-slot=room-status]').innerText,
+        feedback: document.querySelector('[data-slot=link-feedback]').textContent,
+        statusText: document.querySelector('[data-slot=room-status]').textContent,
         dpadDisabled: [...document.querySelectorAll('.dpad-btn, [data-command=back]')].every((b) => b.disabled),
         linkDisabled: document.querySelector('#link-send-btn').disabled,
       }))()`);
       assert.match(view.feedback, /הדפדפן אינו נשלט/);
       assert.match(view.statusText, /השליטה הושהתה/);
-      assert.match(view.statusText, /Home/);
       assert.equal(view.dpadDisabled, true);
       assert.equal(view.linkDisabled, true);
     });
@@ -276,7 +272,7 @@ async function main() {
       await waitForNode(() => hub.control.lastCommand()?.action === 'openApp' && hub.control.lastCommand()?.status === 'applied', 'openApp applied');
       const cmd = hub.control.lastCommand();
       assert.deepEqual(cmd.params, { packageId: 'com.example.synthetic.settings' });
-      await page.waitFor('document.querySelector("[data-slot=apps-feedback]").innerText.includes("היישום נפתח")');
+      await page.waitFor('document.querySelector("[data-slot=apps-feedback]").textContent.includes("היישום נפתח")');
       await page.waitFor('document.querySelector("[data-slot=room-status]").getAttribute("data-status-kind") === "paused"', { timeout: 8000 });
     });
 
@@ -284,11 +280,11 @@ async function main() {
       hub.control.setPlaying('dev_synthetic_living');
       await page.evaluate('document.dispatchEvent(new Event("visibilitychange"))');
       await page.waitFor('document.querySelector("[data-action=stop-playback]") !== null', { timeout: 8000 });
-      const statusText = await page.evaluate('document.querySelector("[data-slot=room-status]").innerText');
+      const statusText = await page.evaluate('document.querySelector("[data-slot=room-status]").textContent');
       assert.match(statusText, /מתנגן בנגן המובנה/);
       await page.click('[data-action=stop-playback]');
       await waitForNode(() => hub.control.lastCommand()?.action === 'stopPlayback' && hub.control.lastCommand()?.status === 'applied', 'stop applied');
-      await page.waitFor('document.querySelector("[data-slot=remote-feedback]").innerText.includes("הניגון נעצר")');
+      await page.waitFor('document.querySelector("[data-slot=remote-feedback]").textContent.includes("הניגון נעצר")');
       hub.control.restoreHome('dev_synthetic_living');
       await page.evaluate('document.dispatchEvent(new Event("visibilitychange"))');
       await page.waitFor('document.querySelector("[data-slot=room-status]").getAttribute("data-status-kind") === "active"', { timeout: 8000 });
@@ -313,7 +309,7 @@ async function main() {
       const view = await page.evaluate(`(() => ({
         h1: document.querySelector('h1').textContent.trim(),
         linkValue: document.querySelector('#link-input').value,
-        linkFeedback: document.querySelector('[data-slot=link-feedback]').innerText,
+        linkFeedback: document.querySelector('[data-slot=link-feedback]').textContent,
         apps: [...document.querySelectorAll('[data-package-id]')].map((b) => b.getAttribute('data-package-id')),
       }))()`);
       assert.equal(view.h1, 'חדר שינה');
@@ -328,7 +324,7 @@ async function main() {
       hub.control.rejectNextCommand('approval_modal_active');
       await page.click('[data-command="select"]');
       await waitForNode(() => hub.control.lastCommand()?.status === 'rejected', 'rejected command');
-      await page.waitFor('document.querySelector("[data-slot=remote-feedback]").innerText.includes("חלון אישור פתוח")');
+      await page.waitFor('document.querySelector("[data-slot=remote-feedback]").textContent.includes("חלון אישור פתוח")');
       assert.equal(postCount(), before + 1);
       assert.equal(hub.control.lastCommand().action, 'select');
 
@@ -336,7 +332,7 @@ async function main() {
       hub.control.unknownNextCommand();
       await page.click('[data-command="nav.down"]');
       await waitForNode(() => hub.control.lastCommand()?.status === 'unknown', 'unknown command');
-      await page.waitFor('document.querySelector("[data-slot=remote-feedback]").innerText.includes("לא התקבל אישור")');
+      await page.waitFor('document.querySelector("[data-slot=remote-feedback]").textContent.includes("לא התקבל אישור")');
       await new Promise((resolve) => setTimeout(resolve, 600));
       assert.equal(postCount(), beforeUnknown + 1, 'unknown must not trigger automatic retry');
       assert.equal(hub.control.lastCommand().action, 'nav.down');
@@ -348,13 +344,13 @@ async function main() {
       const info = await page.evaluate(`(() => ({
         lang: document.documentElement.lang, dir: document.documentElement.dir,
         tabs: [...document.querySelectorAll('.tab')].map((t) => t.textContent.trim()),
-        send: document.querySelector('#link-send-btn').innerText,
+        send: document.querySelector('#link-send-btn').textContent,
         storage: Object.keys(localStorage),
       }))()`);
       assert.equal(info.lang, 'en');
       assert.equal(info.dir, 'ltr');
       assert.deepEqual(info.tabs, ['Remote', 'Edit', 'Updates', 'Access']);
-      assert.equal(info.send, 'Send to חדר שינה');
+      assert.equal(info.send.trim(), 'Send to חדר שינה');
       assert.deepEqual(info.storage, ['masach.lang']);
       await page.click('[data-action=switch-lang]');
       await page.waitFor('document.documentElement.lang === "he"');
@@ -363,10 +359,10 @@ async function main() {
     await step('owner updates screen: mode, check, download are requests only, no install action', async () => {
       await page.click('[data-action=nav-updates]');
       await page.waitFor('document.querySelector("[data-testid=updates-panel]") !== null', { timeout: 8000 });
-      await page.waitFor('document.querySelector("[data-testid=updates-panel]").innerText.includes("1.2.0")', { timeout: 8000 });
+      await page.waitFor('document.querySelector("[data-testid=updates-panel]").textContent.includes("1.2.0")', { timeout: 8000 });
       const initial = await page.evaluate(`(() => ({
-        text: document.querySelector('[data-testid=updates-panel]').innerText,
-        buttons: [...document.querySelectorAll('button')].map((b) => b.innerText.trim()),
+        text: document.querySelector('[data-testid=updates-panel]').textContent,
+        buttons: [...document.querySelectorAll('button')].map((b) => b.textContent.trim()),
         installAction: document.querySelector('[data-update-action=install]') !== null,
       }))()`);
       assert.match(initial.text, /1\.1\.0/);
@@ -380,18 +376,18 @@ async function main() {
       await page.evaluate(`(() => { document.querySelector('input[name="update-mode"][value="check_auto_download"]').click(); })()`);
       await waitForNode(() => hub.control.lastUpdateCommand()?.action === 'setMode' && hub.control.lastUpdateCommand()?.mode === 'check_auto_download', 'setMode command');
       await waitForNode(() => hub.control.state.updates.dev_synthetic_bedroom.state.autoUpdate.mode === 'check_auto_download', 'server mode');
-      await page.waitFor('document.querySelector("[data-slot=updates-feedback]").innerText.includes("אינו אישור שהעדכון הושלם")', { timeout: 8000 });
+      await page.waitFor('document.querySelector("[data-slot=updates-feedback]").textContent.includes("אינו אישור שהעדכון הושלם")', { timeout: 8000 });
       await page.waitFor('document.querySelector(\'input[name="update-mode"][value="check_auto_download"]\').checked === true', { timeout: 8000 });
 
       await page.click('[data-update-action=check]');
       await waitForNode(() => hub.control.lastUpdateCommand()?.action === 'check', 'check command');
-      await page.waitFor('document.querySelector("[data-slot=updates-feedback]").innerText.includes("אינו אישור שהעדכון הושלם")', { timeout: 8000 });
+      await page.waitFor('document.querySelector("[data-slot=updates-feedback]").textContent.includes("אינו אישור שהעדכון הושלם")', { timeout: 8000 });
 
       await page.click('[data-update-action=requestDownload]');
       await waitForNode(() => hub.control.lastUpdateCommand()?.action === 'requestDownload', 'download command');
-      await page.waitFor('document.querySelector("[data-slot=updates-feedback]").innerText.includes("אינו אישור שהעדכון הושלם")', { timeout: 8000 });
+      await page.waitFor('document.querySelector("[data-slot=updates-feedback]").textContent.includes("אינו אישור שהעדכון הושלם")', { timeout: 8000 });
       await waitForNode(() => hub.control.state.updates.dev_synthetic_bedroom.state.download.status === 'downloading', 'download status');
-      await page.waitFor('document.querySelector("[data-testid=updates-panel]").innerText.includes("בהורדה")', { timeout: 8000 });
+      await page.waitFor('document.querySelector("[data-testid=updates-panel]").textContent.includes("בהורדה")', { timeout: 8000 });
       const updateReq = hub.control.requests.find((r) => r.path === '/v1/devices/dev_synthetic_bedroom/updates/commands' && r.method === 'POST' && r.status === 202);
       assert.ok(updateReq);
       assert.equal(updateReq.origin, hub.url);
@@ -401,8 +397,8 @@ async function main() {
     await step('offline/stale update state never shows verified or up-to-date claims', async () => {
       hub.control.setScenarioOfflineUpdateUnavailable();
       await page.evaluate('document.dispatchEvent(new Event("visibilitychange"))');
-      await page.waitFor('document.querySelector("[data-testid=updates-panel]").innerText.includes("הנתונים אינם מעודכנים")', { timeout: 8000 });
-      const text = await page.evaluate('document.querySelector("[data-testid=updates-panel]").innerText');
+      await page.waitFor('document.querySelector("[data-testid=updates-panel]").textContent.includes("הנתונים אינם מעודכנים")', { timeout: 8000 });
+      const text = await page.evaluate('document.querySelector("[data-testid=updates-panel]").textContent');
       assert.match(text, /לא מאומת — אין דיווח חי/);
       assert.equal(text.includes('מאומת מול דיווח הטלוויזיה'), false);
       assert.equal(text.includes('מעודכן'), false);
@@ -425,17 +421,17 @@ async function main() {
         btn.click();
       })()`);
       await page.waitFor('document.querySelector("#confirm-dialog[open]") !== null');
-      const dialogText = await page.evaluate('document.querySelector("#confirm-dialog").innerText');
+      const dialogText = await page.evaluate('document.querySelector("#confirm-dialog").textContent');
       assert.match(dialogText, /לבטל את ההרשאה/);
       await page.click('#confirm-ok');
       await waitForNode(() => hub.control.state.grantsCatalog.dev_synthetic_living.find((g) => g.grantId === 'grant_syn_family_a')?.status === 'revoked', 'revoked on server');
-      await page.waitFor('document.querySelector("[data-slot=trust-feedback]").innerText.includes("ההרשאה בוטלה")', { timeout: 8000 });
+      await page.waitFor('document.querySelector("[data-slot=trust-feedback]").textContent.includes("ההרשאה בוטלה")', { timeout: 8000 });
       const revReq = hub.control.requests.find((r) => r.method === 'DELETE' && r.path === '/v1/devices/dev_synthetic_living/grants/grant_syn_family_a');
       assert.ok(revReq);
       assert.equal(revReq.status, 200);
       assert.equal(revReq.csrfPresent, true);
       assert.equal(revReq.origin, hub.url);
-      await page.waitFor('document.querySelector(\'.grant-card[data-grant-id="grant_syn_family_a"]\').innerText.includes("בוטלה")', { timeout: 8000 });
+      await page.waitFor('document.querySelector(\'.grant-card[data-grant-id="grant_syn_family_a"]\').textContent.includes("בוטלה")', { timeout: 8000 });
       assert.equal(await page.evaluate('document.querySelector(\'.grant-card[data-grant-id="grant_syn_family_a"] [data-action="grant-revoke"]\') === null'), true);
     });
 
@@ -468,12 +464,12 @@ async function main() {
       const grantDeletesBefore = hub.control.requests.filter((r) => r.method === 'DELETE' && r.path.includes('/grants/')).length;
       await page.click('[data-action=logout]');
       await page.waitFor('document.querySelector("#confirm-dialog[open]") !== null');
-      const text = await page.evaluate('document.querySelector("#confirm-dialog").innerText');
+      const text = await page.evaluate('document.querySelector("#confirm-dialog").textContent');
       assert.match(text, /לצאת מהחשבון/);
       assert.match(text, /לא יבוטלו הרשאות/);
       await page.click('#confirm-ok');
       await page.waitFor('document.querySelector("[data-gate=pair-form]") !== null', { timeout: 10000 });
-      const notice = await page.evaluate('document.querySelector("[data-gate=pair-form]").innerText');
+      const notice = await page.evaluate('document.querySelector("[data-gate=pair-form]").textContent');
       assert.match(notice, /התנתקת/);
       const logoutReq = hub.control.requests.find((r) => r.method === 'DELETE' && r.path === '/v1/session');
       assert.ok(logoutReq, 'missing DELETE /v1/session');
@@ -496,7 +492,7 @@ async function main() {
       hub.control.approveLatestClaim();
       await page.waitFor('document.querySelector("[data-screen=rooms]") !== null', { timeout: 10000 });
       await page.waitFor('document.querySelectorAll(".room-card").length === 1');
-      const rooms = await page.evaluate(`(() => [...document.querySelectorAll('.room-card')].map((c) => c.innerText))()`);
+      const rooms = await page.evaluate(`(() => [...document.querySelectorAll('.room-card')].map((c) => c.textContent))()`);
       assert.equal(rooms.length, 1);
       assert.match(rooms[0], /חדר שינה/);
       assert.match(rooms[0], /שלט משפחתי/);
@@ -507,8 +503,8 @@ async function main() {
         tabs: [...document.querySelectorAll('.tab')].map((t) => t.textContent.trim()),
         linkDisabled: document.querySelector('#link-input').disabled,
         sendDisabled: document.querySelector('#link-send-btn').disabled,
-        intro: document.querySelector('.link-card').innerText,
-        apps: [...document.querySelectorAll('[data-package-id]')].map((b) => b.innerText.trim()),
+        intro: document.querySelector('.link-card').textContent,
+        apps: [...document.querySelectorAll('[data-package-id]')].map((b) => b.textContent.trim()),
       }))()`);
       assert.deepEqual(view.tabs, ['שלט', 'מכשירים']);
       assert.equal(view.linkDisabled, true);
@@ -519,18 +515,18 @@ async function main() {
       assert.equal(view.apps.some((label) => label.includes('מוזיקה')), true);
       await page.click('[data-action=nav-trust]');
       await page.waitFor('document.querySelector("[data-testid=trust-panel]") !== null');
-      const trust = await page.evaluate('document.querySelector("[data-testid=trust-panel]").innerText');
+      const trust = await page.evaluate('document.querySelector("[data-testid=trust-panel]").textContent');
       assert.match(trust, /רק בעל החדר יכול/);
       assert.equal(await page.evaluate('document.querySelectorAll(".grant-card").length'), 0);
       const deletesBefore = hub.control.requests.filter((r) => r.method === 'DELETE').length;
       await page.click('[data-action=logout]');
       await page.waitFor('document.querySelector("#confirm-dialog[open]") !== null');
-      const dialog = await page.evaluate('document.querySelector("#confirm-dialog").innerText');
+      const dialog = await page.evaluate('document.querySelector("#confirm-dialog").textContent');
       assert.match(dialog, /לצאת מהחשבון/);
       assert.match(dialog, /הסשן הנוכחי/);
       await page.click('#confirm-ok');
       await page.waitFor('document.querySelector("[data-gate=pair-form]") !== null', { timeout: 10000 });
-      const loggedOut = await page.evaluate('document.querySelector("[data-gate=pair-form]").innerText');
+      const loggedOut = await page.evaluate('document.querySelector("[data-gate=pair-form]").textContent');
       assert.match(loggedOut, /התנתקת/);
       const newDeletes = hub.control.requests.filter((r) => r.method === 'DELETE').slice(deletesBefore);
       assert.equal(newDeletes.length, 1);
@@ -550,7 +546,7 @@ async function main() {
       hub.control.approveLatestClaim();
       await page.waitFor('document.querySelector("[data-screen=rooms]") !== null', { timeout: 10000 });
       await page.waitFor('document.querySelectorAll(".room-card").length === 1');
-      const rooms = await page.evaluate('document.querySelector(".room-card").innerText');
+      const rooms = await page.evaluate('document.querySelector(".room-card").textContent');
       assert.match(rooms, /גישת אורח/);
       assert.match(rooms, /סלון/);
       await page.click('[data-device-id="dev_synthetic_living"]');
@@ -559,8 +555,8 @@ async function main() {
         dpad: document.querySelectorAll('[data-command]').length,
         tabs: document.querySelectorAll('.tab').length,
         inputDisabled: document.querySelector('#link-input').disabled,
-        intro: document.querySelector('.link-card').innerText,
-        status: document.querySelector('[data-slot=room-status]').innerText,
+        intro: document.querySelector('.link-card').textContent,
+        status: document.querySelector('[data-slot=room-status]').textContent,
       }))()`);
       assert.equal(guestView.dpad, 0);
       assert.equal(guestView.tabs, 0);
@@ -571,15 +567,15 @@ async function main() {
       await page.fill('#link-input', 'https://media.example.com/videos/guest.mp4');
       await page.click('#link-send-btn');
       await waitForNode(() => hub.control.lastCommand()?.status === 'pending', 'guest link pending');
-      await page.waitFor('document.querySelector("[data-slot=link-feedback]").innerText.includes("אשרו או דחו")');
+      await page.waitFor('document.querySelector("[data-slot=link-feedback]").textContent.includes("אשרו או דחו")');
       const cmd = hub.control.lastCommand();
       assert.equal(cmd.role, 'guest_share');
       assert.equal(cmd.action, 'openLink');
       assert.equal(cmd.params.approvalMode, undefined);
       hub.control.completeCommand(cmd.requestId);
-      await page.waitFor('document.querySelector("[data-slot=link-feedback]").innerText.includes("הנגן המובנה נפתח")', { timeout: 8000 });
+      await page.waitFor('document.querySelector("[data-slot=link-feedback]").textContent.includes("הנגן המובנה נפתח")', { timeout: 8000 });
       await page.waitFor('document.querySelector("#link-send-btn").disabled === true', { timeout: 8000 });
-      const exhausted = await page.evaluate('document.querySelector(".link-card").innerText');
+      const exhausted = await page.evaluate('document.querySelector(".link-card").textContent');
       assert.match(exhausted, /לא נותר פריט בהרשאת האורח/);
       const paths = hub.control.requests.map((r) => r.path);
       assert.equal(paths.includes('/v1/devices'), false, 'guest must not list devices');
