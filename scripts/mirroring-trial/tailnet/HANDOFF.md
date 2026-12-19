@@ -18,7 +18,7 @@
 
 ## מוכנות בוקר (17 בדצמבר 2026)
 
-- נוספו תחת `scripts/mirroring-trial/tailnet/**`: `tailnet_readiness.py`, `readiness.sh`, `MORNING-RUNBOOK.md`, `tests/test_tailnet_readiness.py`; עודכנו `README.md` וגם `docs/agent/NIGHT-VERIFICATION.md`.
+- נוספו תחת `scripts/mirroring-trial/tailnet/**`: `tailnet_readiness.py`, `readiness.sh`, `MORNING-RUNBOOK.md`, `tests/test_tailnet_readiness.py`; עודכנו `README.md` וגם `docs/agent/archive/NIGHT-VERIFICATION-2026-12-17.md`.
 - `readiness.sh` קורא תצורה קיימת בלי לכתוב לקובץ. אם `explicit_opt_in: false`, הוא מדמה `true` בזיכרון בלבד. הוא בודק runtime-root אמיתי ופרטי (`0700`) תחת תיקיית הבית (לא `/tmp`), מקום פנוי של לפחות 1 GiB, אימות SHA256 מלא ואופציונלי ל־APK, ואותו אימות Funnel מוגבל ומפורש. אין בו `start`.
 - שערי ההפעלה נשמרו: `start.sh` עדיין דורש `explicit_opt_in: true` בקובץ הפיזי וגם `--confirm-live-start`; אין הדלקה אוטומטית ואין כתיבה לקובץ המשתמש.
 - עדות בוקר שדווחה (לא הורצתה מחדש כאן): preflight חי לקריאה בלבד בשעה 06:12 שעון ישראל עבר עם opt-in שסומן בזיכרון בלבד ועם `--allow-disjoint-existing-funnel` המוגבל, והמיפוי הזמני של Serve על 8454 כבר לא היה קיים. אפליקציית הניסוי דווחה עם strict lint 0 שגיאות ו־39 אזהרות, 26 בדיקות, ו־bootstrap 5/5.

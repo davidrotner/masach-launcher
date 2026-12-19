@@ -148,13 +148,16 @@ async function main() {
       await page.waitFor('document.querySelector("[data-package-id]") !== null');
       const view = await page.evaluate(`(() => ({
         h1: document.querySelector('h1').textContent.trim(),
-        apps: [...document.querySelectorAll('[data-package-id]')].map((b) => b.getAttribute('data-package-id')),
+        apps: [...new Set([...document.querySelectorAll('[data-package-id]')].map((b) => b.getAttribute('data-package-id')))],
         dpadEnabled: [...document.querySelectorAll('.dpad-btn, [data-command=back]')].every((b) => !b.disabled),
         linkDisabled: document.querySelector('#link-send-btn').disabled,
         linkValue: document.querySelector('#link-input').value,
         activeText: document.querySelector('.room-heading').textContent,
       }))()`);
       assert.equal(view.h1, 'סלון');
+      // 2.0 wheel layout: preview, link and typing live behind "more".
+      await page.evaluate('document.querySelector(".remote-more").open = true');
+      assert.ok(await page.evaluate('document.querySelector("[data-slot=home-preview] #screenshot-request-btn").offsetWidth > 0'));
       assert.deepEqual(view.apps, [
         'com.example.synthetic.settings',
         'com.example.synthetic.player',
@@ -276,6 +279,25 @@ async function main() {
       await page.waitFor('document.querySelector("[data-slot=room-status]").getAttribute("data-status-kind") === "paused"', { timeout: 8000 });
     });
 
+    await step('paired TV returns Home before launching another visible app', async () => {
+      const tv = hub.control.state.devices.dev_synthetic_living;
+      tv.pairedHome = true;
+      tv.state.foreground = 'external_app';
+      tv.state.remote = { status: 'active', acceptingCommands: true, reason: null };
+      await page.evaluate('document.dispatchEvent(new Event("visibilitychange"))');
+      await page.waitFor('document.querySelector("[data-action=go-home]") && !document.querySelector(".app-btn").disabled');
+      await page.waitFor('document.querySelectorAll(".volume-row [data-action=volume]").length === 3', { timeout: 8000 });
+      await page.waitFor('!document.querySelector("[data-volume=up]").disabled', { timeout: 8000 });
+      await page.click('[data-volume=up]');
+      await page.click('[data-volume=mute]');
+      await waitForNode(() => (hub.control.state.volumeKeys || []).join() === 'up,mute', 'volume keys sent');
+      assert.ok(await page.evaluate('document.querySelector(".app-btn__icon")?.src.startsWith("data:image/png")'));
+      await page.click('[data-package-id="com.example.synthetic.gallery"]');
+      await waitForNode(() => hub.control.lastCommand()?.params?.packageId === 'com.example.synthetic.gallery'
+        && hub.control.lastCommand()?.status === 'applied', 'switch apps via Home');
+      delete tv.pairedHome;
+    });
+
     await step('stopPlayback is available while paused only for built-in playing state', async () => {
       hub.control.setPlaying('dev_synthetic_living');
       await page.evaluate('document.dispatchEvent(new Event("visibilitychange"))');
@@ -288,6 +310,20 @@ async function main() {
       hub.control.restoreHome('dev_synthetic_living');
       await page.evaluate('document.dispatchEvent(new Event("visibilitychange"))');
       await page.waitFor('document.querySelector("[data-slot=room-status]").getAttribute("data-status-kind") === "active"', { timeout: 8000 });
+    });
+
+    await step('offline paired owner can wake from room card without re-pairing', async () => {
+      const tv = hub.control.state.devices.dev_synthetic_living;
+      tv.pairedHome = true;
+      tv.availability = 'unavailable';
+      tv.state = null;
+      await page.click('[data-action=switch-room]');
+      await page.evaluate('document.dispatchEvent(new Event("visibilitychange"))');
+      await page.waitFor('document.querySelector("[data-wake=true]")');
+      await page.click('[data-wake=true]');
+      await page.waitFor('document.querySelector("[data-slot=room-status]")?.dataset.statusKind === "active" && !document.querySelector(".app-btn")?.disabled');
+      assert.equal(tv.availability, 'online');
+      delete tv.pairedHome;
     });
 
     await step('switching room clears link draft and prior room data; active marker persists', async () => {
@@ -310,7 +346,7 @@ async function main() {
         h1: document.querySelector('h1').textContent.trim(),
         linkValue: document.querySelector('#link-input').value,
         linkFeedback: document.querySelector('[data-slot=link-feedback]').textContent,
-        apps: [...document.querySelectorAll('[data-package-id]')].map((b) => b.getAttribute('data-package-id')),
+        apps: [...new Set([...document.querySelectorAll('[data-package-id]')].map((b) => b.getAttribute('data-package-id')))],
       }))()`);
       assert.equal(view.h1, 'חדר שינה');
       assert.equal(view.linkValue, '');
@@ -462,11 +498,12 @@ async function main() {
 
     await step('logout ends only the current session and clears local state', async () => {
       const grantDeletesBefore = hub.control.requests.filter((r) => r.method === 'DELETE' && r.path.includes('/grants/')).length;
+      await page.click('footer details summary');
       await page.click('[data-action=logout]');
       await page.waitFor('document.querySelector("#confirm-dialog[open]") !== null');
       const text = await page.evaluate('document.querySelector("#confirm-dialog").textContent');
-      assert.match(text, /לצאת מהחשבון/);
-      assert.match(text, /לא יבוטלו הרשאות/);
+      assert.match(text, /לנתק את השלט/);
+      assert.match(text, /להישאר מחוברים/);
       await page.click('#confirm-ok');
       await page.waitFor('document.querySelector("[data-gate=pair-form]") !== null', { timeout: 10000 });
       const notice = await page.evaluate('document.querySelector("[data-gate=pair-form]").textContent');
@@ -504,7 +541,7 @@ async function main() {
         linkDisabled: document.querySelector('#link-input').disabled,
         sendDisabled: document.querySelector('#link-send-btn').disabled,
         intro: document.querySelector('.link-card').textContent,
-        apps: [...document.querySelectorAll('[data-package-id]')].map((b) => b.textContent.trim()),
+        apps: [...new Set([...document.querySelectorAll('[data-package-id]')].map((b) => b.textContent.trim()))],
       }))()`);
       assert.deepEqual(view.tabs, ['שלט', 'מכשירים']);
       assert.equal(view.linkDisabled, true);
@@ -519,11 +556,12 @@ async function main() {
       assert.match(trust, /רק בעל החדר יכול/);
       assert.equal(await page.evaluate('document.querySelectorAll(".grant-card").length'), 0);
       const deletesBefore = hub.control.requests.filter((r) => r.method === 'DELETE').length;
+      await page.click('footer details summary');
       await page.click('[data-action=logout]');
       await page.waitFor('document.querySelector("#confirm-dialog[open]") !== null');
       const dialog = await page.evaluate('document.querySelector("#confirm-dialog").textContent');
-      assert.match(dialog, /לצאת מהחשבון/);
-      assert.match(dialog, /הסשן הנוכחי/);
+      assert.match(dialog, /לנתק את השלט/);
+      assert.match(dialog, /לסרוק קוד חדש/);
       await page.click('#confirm-ok');
       await page.waitFor('document.querySelector("[data-gate=pair-form]") !== null', { timeout: 10000 });
       const loggedOut = await page.evaluate('document.querySelector("[data-gate=pair-form]").textContent');

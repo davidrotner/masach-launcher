@@ -5,6 +5,15 @@
 - במסך העדכונים, יציאה מהערות הגרסה מחזירה את הפוקוס לאותה שורה. לחיצה נוספת שמאלה בתוך ההערות לא מוציאה מהן; הגלילה למעלה ולמטה נשארת זמינה.
 - אין שינוי בצימוד, בהעדפות הקיימות או בדרישה לאישור התקנה.
 
+## 1.2.1, קוד 4
+
+- תפריט ההגדרות מציג רשימה לצד תצוגה מקדימה. מסכי המידע והעדכונים קיבלו עיצוב אחיד על רקע הטפט.
+
+## 1.2.0, קוד 3
+
+- נוספה בדיקת עדכונים חתומים. נתיב החיבור הפרטי נשמר במכשיר בנפרד מההפצה הציבורית.
+- בחיבור טלפון דרך שרת ביתי אפשר לסרוק QR ולאשר בטלפון. שירות נגישות אופציונלי מאפשר לבעל החדר לנווט באפליקציות נתמכות.
+
 ## 1.1.0, קוד 2 — בנייה מקומית (17.12.2026, לא Release ציבורי)
 
 - זהות גרסה מרוכזת ב־`app/build.gradle.kts` (שם 1.1.0, קוד 2, ערוץ `stable`, מזהה Git), עם חבילת debug נפרדת, תווית `מסך Debug`, ו־HOME רק בבניית release.
@@ -28,6 +37,19 @@
 - ללא פרסומות, המלצות או "המשך צפייה"; ללא חשבון, טלמטריה או הרשאת אינטרנט.
 
 ## English
+
+### 1.2.2, code 5
+
+- Leaving release notes restores focus to the selected row. Left stays in the notes and Up/Down scroll.
+
+### 1.2.1, code 4
+
+- Settings gained a list and live preview. About and Updates share the wallpaper-backed layout.
+
+### 1.2.0, code 3
+
+- Signed updates and a device-local hub route. The public APK excludes household network settings.
+- QR pairing with phone confirmation and optional owner navigation in supported apps through Android accessibility.
 
 ### 1.1.0, code 2 — local build (2026-12-17, not a public Release)
 

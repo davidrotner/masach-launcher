@@ -102,9 +102,12 @@ async def read_json(request: web.Request, max_bytes: int = MAX_JSON_BYTES) -> di
                 raise ApiError("payload_too_large", status=413)
         except ValueError:
             raise ApiError("invalid_request")
-    raw = await request.content.read(max_bytes + 1)
-    if len(raw) > max_bytes:
-        raise ApiError("payload_too_large", status=413)
+    # StreamReader.read(n) may return just the first TLS fragment.
+    raw = bytearray()
+    async for chunk in request.content.iter_chunked(min(65536, max_bytes + 1)):
+        if len(raw) + len(chunk) > max_bytes:
+            raise ApiError("payload_too_large", status=413)
+        raw.extend(chunk)
     if not raw:
         raise ApiError("invalid_request")
     try:
@@ -137,6 +140,8 @@ def _known_network_path(path: str) -> bool:
     patterns = [
         r"/v1/session", r"/v1/devices",
         r"/v1/devices/[^/]+",
+        r"/v1/devices/[^/]+/home",
+        r"/v1/devices/[^/]+/volume",
         r"/v1/devices/[^/]+/commands",
         r"/v1/devices/[^/]+/commands/[^/]+",
         r"/v1/devices/[^/]+/screenshots",
@@ -260,6 +265,8 @@ class NetworkWeb:
         r.add_delete("/v1/session", self.handle_session_delete)
         r.add_get("/v1/devices", self.handle_devices)
         r.add_get("/v1/devices/{id}", self.handle_device)
+        r.add_post("/v1/devices/{id}/home", self.handle_home)
+        r.add_post("/v1/devices/{id}/volume", self.handle_volume)
         r.add_post("/v1/devices/{id}/commands", self.handle_command_submit)
         r.add_get("/v1/devices/{id}/commands/{requestId}", self.handle_command_status)
         r.add_post("/v1/devices/{id}/screenshots", self.handle_screenshot_request)
@@ -355,7 +362,8 @@ class NetworkWeb:
     # ---------------- routes ----------------
     async def handle_session(self, request: web.Request) -> web.Response:
         ctx = await self._browser_ctx(request)
-        return json_response(await self.hub.get_session(ctx))
+        headers = self.hub.refresh_owner_cookie(ctx, request.cookies[COOKIE_NAME])
+        return json_response(await self.hub.get_session(ctx), headers=headers)
 
     async def handle_session_delete(self, request: web.Request) -> web.Response:
         ctx = await self._browser_ctx(request, mutation=True, require_csrf=True)
@@ -369,6 +377,22 @@ class NetworkWeb:
     async def handle_device(self, request: web.Request) -> web.Response:
         ctx = await self._browser_ctx(request)
         return json_response(await self.hub.get_device(ctx, request.match_info["id"]))
+
+    async def handle_home(self, request: web.Request) -> web.Response:
+        ctx = await self._browser_ctx(request, mutation=True, require_csrf=True)
+        body = await read_json(request)
+        if body not in ({"mode": "wake"}, {"mode": "home"}, {"mode": "sleep"}):
+            raise ApiError("invalid_request")
+        await self.hub.request_home(ctx, request.match_info["id"], body["mode"])
+        return json_response({"status": "sent"}, status=202)
+
+    async def handle_volume(self, request: web.Request) -> web.Response:
+        ctx = await self._browser_ctx(request, mutation=True, require_csrf=True)
+        body = await read_json(request)
+        if body not in ({"key": "up"}, {"key": "down"}, {"key": "mute"}):
+            raise ApiError("invalid_request")
+        await self.hub.request_volume(ctx, request.match_info["id"], body["key"])
+        return json_response({"status": "sent"}, status=202)
 
     async def handle_command_submit(self, request: web.Request) -> web.Response:
         ctx = await self._browser_ctx(request, mutation=True, require_csrf=True)

@@ -161,6 +161,15 @@ export function canUseRemoteControl(grant, device, roomStatus = deriveRoomStatus
   return true;
 }
 
+export function homeMode(grant, device) {
+  if (!device?.pairedHome || grant?.role !== 'room_owner' || !hasPermission(grant, 'remote.control')) return null;
+  const rs = deriveRoomStatus(device);
+  if (device.state?.localField) return null;
+  if (rs.navigationOnly) return 'home';
+  if (rs.kind === 'unavailable' || (rs.kind === 'paused' && ['unknown', 'screen_off'].includes(device.state?.foreground))) return 'wake';
+  return null;
+}
+
 export function canOpenApps(grant, device, roomStatus = deriveRoomStatus(device)) {
   if (!grant || !hasPermission(grant, 'remote.open_app')) return false;
   if (!roomStatus.canControl) return false;
@@ -521,6 +530,7 @@ export function appsFromProfile(profile) {
         label: typeof app.label === 'string' && app.label.trim()
           ? app.label
           : friendlyPackageName(app.packageId),
+        ...(typeof app.icon === 'string' ? { icon: app.icon } : {}),
       }));
   }
   if (profile.view === 'family_remote') return [];
@@ -563,7 +573,9 @@ export function deriveAppCatalog(response) {
     if (typeof label !== 'string' || !label.trim() || [...label].length > 128
       || CATALOG_CONTROL_PATTERN.test(label)) return invalid;
     seen.add(packageId);
-    apps.push({ packageId, label });
+    const icon = typeof app.icon === 'string' && app.icon.length <= 24576
+      && /^data:image\/png;base64,[A-Za-z0-9+/]+={0,2}$/.test(app.icon) ? app.icon : null;
+    apps.push(icon ? { packageId, label, icon } : { packageId, label });
   }
   return Object.freeze({
     status: 'available',
@@ -681,7 +693,7 @@ function parsedScreenshotCapability(caps) {
   if (!caps || typeof caps !== 'object' || Array.isArray(caps)) return null;
   const shot = caps.homeScreenshot;
   if (!shot || typeof shot !== 'object' || Array.isArray(shot) || shot.supported !== true) return null;
-  if (shot.format !== 'png' || shot.requiresPhysicalApprovalPerCapture !== true || shot.homeWindowOnly !== true) return null;
+  if (shot.format !== 'png' || typeof shot.requiresPhysicalApprovalPerCapture !== 'boolean' || shot.homeWindowOnly !== true) return null;
   for (const [key, max] of [['maxBytes', SCREENSHOT_MAX_BYTES], ['maxWidth', SCREENSHOT_MAX_DIMENSION], ['maxHeight', SCREENSHOT_MAX_DIMENSION]]) {
     if (!Number.isInteger(shot[key]) || shot[key] < 1 || shot[key] > max) return null;
   }
@@ -691,7 +703,7 @@ function parsedScreenshotCapability(caps) {
     maxBytes: shot.maxBytes,
     maxWidth: shot.maxWidth,
     maxHeight: shot.maxHeight,
-    requiresPhysicalApprovalPerCapture: true,
+    requiresPhysicalApprovalPerCapture: shot.requiresPhysicalApprovalPerCapture,
     homeWindowOnly: true,
   });
 }

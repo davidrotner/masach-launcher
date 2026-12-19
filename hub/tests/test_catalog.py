@@ -462,3 +462,25 @@ class LiveAppCatalogTest(unittest.IsolatedAsyncioTestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class AppIconTest(LiveAppCatalogTest):
+    async def test_icon_is_projected_and_invalid_rejected(self) -> None:
+        d1 = self.tv1["device_id"]
+        apps = [{"packageId": "com.example.synthetic.player", "label": "נגן"}]
+        await self.send_catalog(self.ws1, self.tv1, revision=1, apps=apps)
+        icon = "data:image/png;base64,iVBORw0KGgo="
+        base = {"type": "app.icon", "protocolVersion": "1.0",
+                "deviceId": d1, "instanceId": self.tv1["instance_id"],
+                "packageId": "com.example.synthetic.player"}
+        await self.ws1.send_str(json.dumps({**base, "icon": icon}))
+        await asyncio.sleep(0.03)
+        status, body, _, _ = await self.get_apps(d1, self.owner1)
+        self.assertEqual(status, 200)
+        self.assertEqual(self.env.server.hub.contracts.errors(
+            "catalog.schema.json#/$defs/AppCatalogResponse", body), [])
+        self.assertEqual(body["catalog"]["visibleApps"][0]["icon"], icon)
+        await self.ws1.send_str(json.dumps({**base, "icon": "javascript:alert(1)"}))
+        await self.recv_error(self.ws1)
+        status, body, _, _ = await self.get_apps(d1, self.owner1)
+        self.assertEqual(body["catalog"]["visibleApps"][0]["icon"], icon)

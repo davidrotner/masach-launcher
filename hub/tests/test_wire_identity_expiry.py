@@ -89,6 +89,107 @@ class CommandWireIdentityAndExpiryTest(unittest.IsolatedAsyncioTestCase):
         self.assertGreater(_ts(start).year, 2020, f"{label} uses UTC wall clock")
         self.assertGreater(_ts(end).year, 2020, f"{label} uses UTC wall clock")
 
+    async def test_owner_home_and_wake_require_matching_power_state(self):
+        from unittest.mock import AsyncMock, Mock
+        from hub.tests.support import modal_state, state_payload
+        hub = self.env.server.hub
+        device = self.tv["device_id"]
+        client = Mock(is_on=True, async_connect=AsyncMock())
+        hub.home_remotes[device] = lambda: client
+
+        async def post(who, mode):
+            status, *_ = await self.env.request(
+                "POST", f"/v1/devices/{device}/home", cookie=who["cookie"],
+                origin=self.env.config.public_origin, csrf=who["csrf"], json_body={"mode": mode})
+            return status
+
+        self.assertEqual(await post(self.family, "wake"), 403)
+        self.assertEqual(await post(self.owner, "POWER"), 400)
+        self.assertEqual(await post(self.owner, "wake"), 409)
+        await self.ws.send_json(modal_state(device, self.tv["instance_id"], revision=2))
+        await asyncio.sleep(.05)
+        self.assertNotEqual(await post(self.owner, "wake"), 202)
+        client.send_key_command.assert_not_called()
+        await self.ws.send_json(state_payload(device, self.tv["instance_id"], revision=3,
+                                              foreground="external_app"))
+        await asyncio.sleep(.05)
+        self.assertEqual(await post(self.owner, "home"), 202)
+        client.send_key_command.assert_called_once_with("HOME")
+        self.assertEqual(await post(self.owner, "home"), 429)
+        hub.home_attempts.clear()
+        self.assertEqual(await post(self.family, "sleep"), 403)
+        client.is_on = None
+        self.assertEqual(await post(self.owner, "sleep"), 409)
+        hub.home_attempts.clear()
+        client.is_on = True
+        self.assertEqual(await post(self.owner, "sleep"), 202)
+        hub.home_attempts.clear()
+        await self.ws.close()
+        await asyncio.sleep(.05)
+        client.is_on = False
+        self.assertEqual(await post(self.owner, "wake"), 202)
+        self.assertEqual([c.args[0] for c in client.send_key_command.call_args_list],
+                         ["HOME", "POWER", "POWER"])
+
+    async def test_owner_volume_keys_reuse_one_connection(self):
+        from unittest.mock import AsyncMock, Mock
+        hub = self.env.server.hub
+        device = self.tv["device_id"]
+        client = Mock(is_on=True, async_connect=AsyncMock())
+        hub.home_remotes[device] = lambda: client
+
+        async def post(who, key):
+            hub.volume_last.clear()
+            status, *_ = await self.env.request(
+                "POST", f"/v1/devices/{device}/volume", cookie=who["cookie"],
+                origin=self.env.config.public_origin, csrf=who["csrf"], json_body={"key": key})
+            return status
+
+        self.assertEqual(await post(self.family, "up"), 403)
+        self.assertEqual(await post(self.owner, "louder"), 400)
+        self.assertEqual(await post(self.owner, "up"), 202)
+        self.assertEqual(await post(self.owner, "down"), 202)
+        self.assertEqual(await post(self.owner, "mute"), 202)
+        self.assertEqual(client.async_connect.await_count, 1)
+        self.assertEqual([c.args[0] for c in client.send_key_command.call_args_list],
+                         ["VOLUME_UP", "VOLUME_DOWN", "MUTE"])
+        hub._close_volume_client(device)
+        client.disconnect.assert_called_once()
+
+    async def test_paired_navigation_only_after_eligible_rejection(self):
+        from unittest.mock import Mock
+        from hub.paired_navigation import PairedNavigation
+        hub = self.env.server.hub
+        device = self.tv["device_id"]
+        remote = Mock(current_app="com.google.android.youtube.tv")
+        adapter = PairedNavigation(hub, device, remote)
+        hub.paired_navigation = adapter
+        adapter.connected = hub.connections[device]
+        state = home_state(device, self.tv["instance_id"], revision=3)
+        state["state"]["foreground"] = "external_app"
+        await self.ws.send_json(state)
+        await asyncio.sleep(.05)
+        for index, expected in enumerate(["applied", "rejected", "rejected"]):
+            if index == 1:
+                remote.current_app = "com.android.settings"
+            if index == 2:
+                remote.current_app = "com.google.android.youtube.tv"
+                adapter.availability(False)
+            rid = f"req_paired_nav_{index:04d}"
+            status, receipt, *_ = await self.submit(self.owner, rid, "nav.left", {})
+            self.assertEqual(status, 202, receipt)
+            msg = await self.ws.receive_json(timeout=2)
+            await self.ws.send_json({
+                "type": "command.result", "protocolVersion": "1.0",
+                "deviceId": device, "instanceId": self.tv["instance_id"],
+                "requestId": rid, "sequence": msg["sequence"], "status": "rejected",
+                "completedAt": "2026-12-16T10:00:02Z", "duplicate": False,
+                "result": None, "rejection": {"code": "not_foreground", "retryable": True},
+            })
+            await asyncio.sleep(.05)
+            self.assertEqual(hub.command_index[device, rid].status, expected)
+        remote.send_key_command.assert_called_once_with("DPAD_LEFT")
+
     async def test_exact_2_5_10s_ttls_and_authenticated_role_grant_id(self) -> None:
         env = self.env
         dev = self.tv["device_id"]

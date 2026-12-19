@@ -37,6 +37,7 @@ import tempfile
 import time
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
+from functools import partial
 from pathlib import Path
 from typing import Any, Callable
 
@@ -95,6 +96,7 @@ class PrivateConfig:
     tailnet_ip: str
     lan_ip: str
     approved_peers: tuple[Peer, ...]
+    owner_session_days: int = 0
 
 
 # ---------------------------------------------------------------------------
@@ -214,7 +216,13 @@ def _validate_lan_ip(value: Any, name: str = "lan_ip") -> str:
 
 
 def validate_config_dict(raw: Any) -> PrivateConfig:
-    _require_exact_keys(raw, REQUIRED_CONFIG_KEYS, "config")
+    keys = REQUIRED_CONFIG_KEYS
+    if isinstance(raw, dict) and "owner_session_days" in raw:
+        keys = keys | {"owner_session_days"}
+    _require_exact_keys(raw, keys, "config")
+    days = raw.get("owner_session_days", 0)
+    if type(days) is not int or days not in (-1, 0, 1, 7):
+        raise PrivateHubError("invalid_owner_session_days")
     if raw["schema"] != SCHEMA:
         raise PrivateHubError("config_schema_mismatch")
     if raw["explicit_opt_in"] is not True:
@@ -266,6 +274,7 @@ def validate_config_dict(raw: Any) -> PrivateConfig:
         tailnet_ip=tailnet_ip,
         lan_ip=lan_ip,
         approved_peers=tuple(peers),
+        owner_session_days=days,
     )
 
 
@@ -665,7 +674,10 @@ def build_hub_config_dict(
         "console_token_file": str(paths["console_token"]),
         "mirroring_trial_enabled": True,
         "mirroring_trial_safari_dir": str(root / "scripts" / "mirroring-trial" / "safari"),
-        "timing": {"cert_validity_seconds": TLS_CLIENT_CERT_VALIDITY_SECONDS},
+        "timing": {
+            "cert_validity_seconds": TLS_CLIENT_CERT_VALIDITY_SECONDS,
+            "owner_session_days": config.owner_session_days,
+        },
     }
 
 
@@ -752,8 +764,33 @@ async def _run_server(hub_config_path: Path, state_dir: Path) -> None:
     for sig in (signal.SIGINT, signal.SIGTERM):
         with contextlib.suppress(NotImplementedError, RuntimeError):
             loop.add_signal_handler(sig, stop.set)
+    navigation_task = None
     try:
         await server.start()
+        primary = state_dir / "paired-navigation.json"
+        # Extra rooms use native D-pad navigation and only need Home/wake.
+        for route in (primary, *sorted(state_dir.glob("paired-home-*.json"))):
+            if not route.is_file():
+                continue
+            try:
+                from hub.paired_navigation import PairedNavigation
+                deps = str(state_dir / "navigation-deps")
+                if deps not in sys.path:
+                    sys.path.append(deps)
+                from androidtvremote2 import AndroidTVRemote
+                target = json.loads(route.read_text())
+                device_id = target["device_id"]
+                if device_id in server.hub.home_remotes:
+                    raise ValueError("Duplicate remote mapping")
+                folder = state_dir / "google-remote" if route == primary else route.with_suffix("")
+                args = ("Masach", str(folder / "cert.pem"), str(folder / "key.pem"), target["host"])
+                server.hub.home_remotes[device_id] = partial(AndroidTVRemote, *args, enable_ime=False)
+                if route == primary:
+                    adapter = PairedNavigation(server.hub, device_id, AndroidTVRemote(*args))
+                    server.hub.paired_navigation = adapter
+                    navigation_task = asyncio.create_task(adapter.run())
+            except Exception:
+                print("Optional paired navigation unavailable", file=sys.stderr)
         print(
             json.dumps(
                 {
@@ -770,6 +807,9 @@ async def _run_server(hub_config_path: Path, state_dir: Path) -> None:
         )
         await stop.wait()
     finally:
+        if navigation_task is not None:
+            navigation_task.cancel()
+            await asyncio.gather(navigation_task, return_exceptions=True)
         await server.stop()
         print(json.dumps({"event": "private_hub_stopped"}), flush=True)
 

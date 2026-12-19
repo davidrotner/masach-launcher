@@ -2,6 +2,12 @@
 
 שירות פרטי קבוע שמפעיל את ה־hub של מסך על פורט 8454, נגיש רק מהאייפון (Tailscale) ומשתי הטלוויזיות (LAN), עם רשימת מקורות מפורשת. זה החליף את שרת הניסוי הזמני.
 
+## שמירת החיבור בטלפון של בעל החדר
+
+השדה האופציונלי `owner_session_days` בקובץ ההגדרות הפרטי קובע את משך החיבור. ברירת המחדל היא 0, כלומר 30 דקות ללא פעילות ועד 12 שעות בסך הכול. הערך `-1` משאיר חיבור בעלים פעיל עד ניתוק או ביטול הרשאה, בכפוף לשמירת העוגייה בדפדפן. הערך 1 מאפשר יום ללא פעילות ועד שבוע. הערך 7 מאפשר שבוע ללא פעילות ועד 30 יום.
+
+הארכה חלה רק כאשר כל החדרים מחוברים בהרשאת בעלים. הטלפון שומר עוגייה מאובטחת גם לאחר סגירת הדפדפן. מי שיכול להשתמש בדפדפן הפתוח יוכל לשלוט בחדרים. יציאה מבטלת את החיבור. צירוף חדר אינו מאפס את המועד הסופי. הרשאות שפגו דורשות צימוד חדש.
+
 ## מה נשמר בין הפעלות
 
 הכל נמצא בתיקייה פרטית `~/.local/share/masach/private-hub` (0700):
@@ -72,3 +78,11 @@ journalctl --user -u masach-private-hub.service -n 50
 - האייפון חייב להיות מחובר ל־Tailscale; הטלוויזיות פונות ל־LAN דרך הכתובת שבנויה באפליקציית הניסוי הנפרדת.
 - תעודת הטלוויזיה (mTLS) תקפה שנה; אפליקציית הניסוי הנפרדת אינה מחדשת תעודה אוטומטית, ולכן אחרי שנה יש לצמד מחדש.
 - השיקוף עצמו הוא וידאו בלבד, פועל רק כשדף השידור פתוח באייפון, ללא שמע וללא הקלטה; המדיה עוברת ישירות בין המכשירים בבית.
+
+### Optional paired YouTube navigation
+
+Off by default. Use only after the TV owner approves pairing Google TV Remote Service to the host. The paired credential allows TV-wide remote control. Keep it outside the repo under the private state directory in `google-remote/{cert,key}.pem` (directory 0700, files 0600). Install androidtvremote2 0.3.3 with its dependencies in the service environment or under `navigation-deps/`. The private `paired-navigation.json` maps one enrolled `device_id` to its TV LAN `host`. Restart the private hub after configuration. Remove the mapping and restart to disable, then unpair the remote on the TV to revoke access.
+
+Only owner arrows and Select explicitly rejected with `not_foreground` are eligible, within the original deadline. Both the launcher and paired service must report an eligible external app and YouTube respectively. Back remains native. No key replay on timeout. A successful write indicates dispatch, not confirmation that the focus moved.
+
+For a paired room, the private hub also exposes an owner-only Home action. Sleep uses POWER only on a fresh positive power report. Wake uses POWER only on a fresh off report and otherwise sends HOME to dismiss the screen saver. Additional paired-home-*.json files use sibling credential directories and support Home and power only. It cannot reach a device whose network is asleep. Switching apps waits for a fresh Home state before using the normal visible-app command. A paired owner may request a single Home-only preview without a TV prompt when the TV reports requiresPhysicalApprovalPerCapture=false. Older builds retain the prompt.

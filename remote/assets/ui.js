@@ -1,4 +1,4 @@
-import { translate, formatDateTime, formatRelative, formatBytes, formatCountdown } from './i18n.js?v=5';
+import { translate, formatDateTime, formatRelative, formatBytes, formatCountdown } from './i18n.js?v=6';
 import {
   PROFILE_COPY_FIELDS,
   activeGrants,
@@ -8,6 +8,7 @@ import {
   canLoadApps,
   canManageGrants,
   canOpenApps,
+  homeMode,
   canOpenMediaPanel,
   canRequestScreenshot,
   canRevokeGrant,
@@ -46,6 +47,7 @@ export function esc(value) {
 }
 
 const ICONS = {
+  power: '<path d="M12 2v10M6 5.5a9 9 0 1 0 12 0"/>',
   up: '<path d="M6 14.5 12 8.5l6 6"/>',
   down: '<path d="m6 9.5 6 6 6-6"/>',
   left: '<path d="M14.5 6 8.5 12l6 6"/>',
@@ -57,6 +59,9 @@ const ICONS = {
   lock: '<rect x="5" y="10" width="14" height="10" rx="3"/><path d="M8.5 10V7.5a3.5 3.5 0 0 1 7 0V10"/>',
   logout: '<path d="M10 5H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h4"/><path d="M14 8l4 4-4 4"/><path d="M18 12H9"/>',
   refresh: '<path d="M19 8a7.5 7.5 0 1 0 .5 6"/><path d="M19 4v4h-4"/>',
+  volDown: '<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 12h4"/>',
+  volUp: '<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 12h4M19 10v4"/>',
+  mute: '<path d="M4 9v6h4l5 4V5L8 9z"/><path d="m17 9.5 5 5M22 9.5l-5 5"/>',
   stop: '<rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" stroke="none"/>',
   link: '<path d="M10 14a4 4 0 0 0 5.7 0l2.8-2.8a4 4 0 0 0-5.7-5.7L11.4 6.9"/><path d="M14 10a4 4 0 0 0-5.7 0l-2.8 2.8a4 4 0 0 0 5.7 5.7l1.4-1.4"/>',
   tv: '<rect x="3.5" y="5" width="17" height="12.5" rx="2.5"/><path d="M8 21h8M12 17.5V21"/>',
@@ -66,6 +71,13 @@ const ICONS = {
   warning: '<path d="M12 4 3.5 19h17L12 4Z"/><path d="M12 10v4"/>',
   clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
   play: '<path d="M8 5.5v13l10-6.5-10-6.5Z"/>',
+  home: '<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>',
+  send: '<path d="M12 5v14M5 12h14"/><circle cx="12" cy="12" r="9.5"/>',
+  edit: '<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>',
+  phone: '<rect x="7" y="2.5" width="10" height="19" rx="2.6"/><path d="M11 18.5h2"/>',
+  chevron: '<path d="m7 10 5 5 5-5"/>',
+  remote: '<rect x="7" y="2.5" width="10" height="19" rx="5"/><circle cx="12" cy="8" r="2.2"/>',
+  playpause: '<path d="M5 5l9 7-9 7z"/><path d="M18 5v14"/>',
   mirror: '<rect x="3.5" y="4.5" width="17" height="12.5" rx="2.6"/><path d="M8.5 20.5h7"/><path d="M12 8.2v5.2"/><path d="m9.6 10.6 2.4-2.4 2.4 2.4"/>',
 };
 
@@ -163,7 +175,6 @@ function renderTopbar(state) {
       ${activeRoomChip}
       <div class="topbar__actions">
         ${renderLangButton(lang)}
-        ${isSession ? `<button type="button" class="btn btn--small btn--ghost" data-action="logout" data-focus-key="logout" ${state.logoutBusy ? 'disabled' : ''}>${icon('logout')}<span>${esc(t(lang, state.logoutBusy ? 'logout.busy' : 'nav.logout'))}</span></button>` : ''}
       </div>
     </header>`;
 }
@@ -177,6 +188,10 @@ function renderShell(state, mainHtml) {
         ${mainHtml}
       </main>
       <footer class="footer">
+        ${state.gate === 'session' && state.session ? `<details class="remote-more">
+          <summary>${esc(t(state.lang, 'logout.options'))}</summary>
+          <button type="button" class="btn btn--small btn--ghost" data-action="logout" data-focus-key="logout" ${state.logoutBusy ? 'disabled' : ''}>${icon('logout')}<span>${esc(t(state.lang, state.logoutBusy ? 'logout.busy' : 'nav.logout'))}</span></button>
+        </details>` : ''}
         <p>${esc(t(state.lang, 'app.footer'))}</p>
         <p class="footer__credit">${esc(t(state.lang, 'app.credit'))}</p>
         ${renderMirroringLink(state)}
@@ -313,6 +328,7 @@ function renderRooms(state) {
       : statusKindLabel(lang, kind === 'unavailable' ? 'unavailable' : kind);
     const badge = renderBadge(lang, isGuest ? (kind === 'guest_done' ? 'paused' : 'guest') : kind,
       statusLabel, isGuest ? 'link' : statusToneIcon(kind === 'unavailable' ? 'unavailable' : kind));
+    const wake = homeMode(grant, device) === 'wake';
     const version = device.versions
       ? t(lang, 'common.version', { version: device.versions.versionName, code: device.versions.versionCode })
       : t(lang, 'common.versionUnknown');
@@ -323,7 +339,7 @@ function renderRooms(state) {
       <button
         type="button"
         class="room-card${isActive ? ' is-active' : ''}"
-        data-action="room-select"
+        data-action="room-select" data-wake="${wake}"
         data-device-id="${esc(device.id)}"
         data-role="${esc(role)}"
         data-active="${isActive ? 'true' : 'false'}"
@@ -337,11 +353,11 @@ function renderRooms(state) {
         <span class="room-card__name">${esc(device.name || t(lang, 'common.room'))}</span>
         <span class="room-card__meta">
           <span class="chip chip--role">${esc(roleText(lang, role))}</span>
-          <span class="chip">${esc(isGuest ? t(lang, 'rooms.guestMeta') : version)}</span>
+          ${isGuest || device.versions ? `<span class="chip">${esc(isGuest ? t(lang, 'rooms.guestMeta') : version)}</span>` : ''}
         </span>
         <span class="room-card__foot">
           <span>${esc(isGuest ? t(lang, 'rooms.guestNotice') : lastSeen)}</span>
-          <span class="room-card__cta">${esc(isActive ? t(lang, 'rooms.activeHint') : t(lang, 'rooms.open'))}${isActive ? '' : ` ${icon('left')}`}</span>
+          <span class="room-card__cta">${esc(t(lang, wake ? 'rooms.wake' : 'rooms.open'))}${isActive ? '' : ` ${icon('left')}`}</span>
         </span>
       </button>`;
   }).join('');
@@ -362,7 +378,7 @@ function renderRooms(state) {
       <header class="screen-head">
         <p class="eyebrow">${esc(t(lang, 'rooms.eyebrow'))}</p>
         <h1 id="rooms-title" class="screen-title" data-screen-title tabindex="-1">${esc(t(lang, 'rooms.title'))}</h1>
-        <p class="lede">${esc(t(lang, 'rooms.intro'))}</p>
+
       </header>
       ${state.refreshError ? presentNotice(lang, state.refreshError, 'warn', 'status') : ''}
       ${body}
@@ -373,18 +389,26 @@ function renderRooms(state) {
 function renderRoomBanner(state, device, grant) {
   const lang = state.lang;
   const role = grant?.role || device.access?.role || 'family_remote';
+  const mode = homeMode(grant, device);
+  const off = mode === 'wake';
+  const canSleep = role === 'room_owner' && device.pairedHome && hasPermission(grant, 'remote.control')
+    && !device.state?.localField && !off && !state.homeBusy;
+  const powerBtn = off
+    ? `<button type="button" class="power-btn" data-action="go-home" aria-label="${esc(t(lang, 'remote.wake'))}" ${state.homeBusy ? 'disabled' : ''}>${icon('power')}</button>`
+    : canSleep
+      ? `<button type="button" class="power-btn power-btn--on" data-action="sleep-tv" aria-label="${esc(t(lang, 'remote.sleep'))}">${icon('power')}</button>`
+      : '';
   return `
     <div class="room-heading">
-      <div>
-        <p class="eyebrow">${esc(t(lang, 'rooms.active'))}</p>
+      <button type="button" class="room-switch" data-action="switch-room" data-focus-key="switch-room" aria-label="${esc(t(lang, 'nav.switchRoom'))}">
+        <span class="room-dot room-dot--${off ? 'off' : 'on'}" aria-hidden="true"></span>
         <h1 class="screen-title room-title" data-screen-title tabindex="-1">${esc(device.name || t(lang, 'common.room'))}</h1>
-        <div class="room-heading__chips">
-          <span class="active-flag">${icon('check')}<span>${esc(t(lang, 'rooms.active'))}</span></span>
-          <span class="chip chip--role">${esc(roleText(lang, role))}</span>
-        </div>
-      </div>
-      <button type="button" class="btn btn--ghost" data-action="switch-room" data-focus-key="switch-room">${icon('back')}<span>${esc(t(lang, 'nav.switchRoom'))}</span></button>
-    </div>`;
+        ${icon('chevron')}
+        <span class="sr-only">${esc(roleText(lang, role))}</span>
+      </button>
+      ${powerBtn}
+    </div>
+    ${state.powerNote ? `<p class="power-note" role="status">${esc(t(lang, state.powerNote))}</p>` : ''}`;
 }
 
 function renderTabs(state, device, grant, activeScreen) {
@@ -394,14 +418,14 @@ function renderTabs(state, device, grant, activeScreen) {
   const isGuest = role === 'guest_share';
   const tabs = [];
   if (!isGuest) {
-    tabs.push({ id: 'remote', key: 'nav.remote' });
-    if (canOpenMediaPanel(grant, device, state.media)) tabs.push({ id: 'media', key: 'nav.media' });
-    if (canEditProfile(grant)) tabs.push({ id: 'edit', key: 'nav.edit' });
-    if (canUpdatesTab) tabs.push({ id: 'updates', key: 'nav.updates' });
-    tabs.push({ id: 'trust', key: 'nav.trust' });
+    tabs.push({ id: 'remote', key: 'nav.remote', icon: 'remote' });
+    if (canOpenMediaPanel(grant, device, state.media)) tabs.push({ id: 'media', key: 'nav.media', icon: 'send' });
+    if (canEditProfile(grant)) tabs.push({ id: 'edit', key: 'nav.edit', icon: 'edit' });
+    if (canUpdatesTab) tabs.push({ id: 'updates', key: 'nav.updates', icon: 'updates' });
+    tabs.push({ id: 'trust', key: 'nav.trust', icon: 'phone' });
   }
   return `
-    <nav class="tabs" aria-label="${esc(t(lang, 'nav.main'))}">
+    <nav class="tabs dock-tabs" aria-label="${esc(t(lang, 'nav.main'))}">
       ${tabs.map((tab) => `
         <button
           type="button"
@@ -409,7 +433,7 @@ function renderTabs(state, device, grant, activeScreen) {
           data-action="nav-${tab.id}"
           data-focus-key="tab-${tab.id}"
           ${activeScreen === tab.id ? 'aria-current="page"' : ''}
-        >${esc(t(lang, tab.key))}</button>`).join('')}
+        >${icon(tab.icon)}<span>${esc(t(lang, tab.key))}</span></button>`).join('')}
     </nav>`;
 }
 
@@ -455,9 +479,22 @@ function renderStatusCard(state, device, grant) {
   const role = grant?.role || device.access?.role;
   const isGuest = role === 'guest_share';
   const info = roomStatusDetails(lang, device, grant, isGuest);
+  const mode = homeMode(grant, device);
+  // Power and edit live in the top bar and the bottom tabs now.
+  const controls = '';
+  const powerNote = '';
+  if (state.homeBusy || (mode && !info.canStop)) {
+    return `<div data-slot="room-status" class="home-action" role="status">
+      <button type="button" class="btn btn--secondary" data-action="go-home" ${state.homeBusy ? 'disabled' : ''}>
+        ${icon('tv')}${esc(t(lang, state.homeBusy ? 'remote.connecting' : mode === 'wake' ? 'remote.wake' : 'remote.home'))}
+      </button>
+      ${controls}${powerNote}
+      ${state.homeError ? esc(t(lang, 'remote.homeFailed')) : ''}
+    </div>`;
+  }
   if (info.kind === 'active' && !info.canStop && canUseRemoteControl(grant, device, info.rs)) {
     return `<div class="remote-ready" data-slot="room-status" data-status-kind="active" role="status">
-      ${icon('check')}${esc(info.title)}</div>`;
+      ${controls || `${icon('check')}${esc(info.title)}`}${powerNote}</div>`;
   }
   const st = device.state;
   const fg = st?.foreground ? t(lang, `foreground.${st.foreground}`) : null;
@@ -509,14 +546,20 @@ function renderDpad(state, device, grant, roomStatus) {
     <button type="button" class="dpad-btn ${className}" data-action="command" data-command="${command}" aria-label="${esc(t(lang, labelKey))}" ${dis}>
       ${icon(iconName)}<span class="sr-only">${esc(t(lang, labelKey))}</span>
     </button>`;
+  const mode = homeMode(grant, device);
+  const rs = roomStatus;
+  const canStop = rs?.canStopPlayback && hasPermission(grant, 'remote.control') && actionSupported(device, 'stopPlayback');
+  const isOwner = grant?.role === 'room_owner' && hasPermission(grant, 'remote.control');
+  const canVolume = isOwner && device?.pairedHome;
+  const volBtn = (key, iconName, labelKey) => `
+        <button type="button" class="key-btn" data-action="volume" data-volume="${key}" aria-label="${esc(t(lang, labelKey))}" ${canVolume && rs?.kind === 'active' ? '' : 'disabled'}>
+          ${icon(iconName)}<span class="sr-only">${esc(t(lang, labelKey))}</span>
+        </button>`;
   return `
-    <section class="card remote-card" aria-labelledby="dpad-title">
-      <div class="card-head">
-        <h2 id="dpad-title">${esc(t(lang, 'remote.dpadTitle'))}</h2>
-        <span class="card-kicker">${esc(t(lang, 'remote.eyebrow'))}</span>
-      </div>
+    <section class="remote-card wheel-card${controlsEnabled ? '' : ' is-disabled'}" aria-labelledby="dpad-title">
+      <h2 id="dpad-title" class="sr-only">${esc(t(lang, 'remote.dpadTitle'))}</h2>
       <p class="notice notice--soft" data-slot="dpad-disabled" ${controlsEnabled ? 'hidden' : ''}>${esc(t(lang, 'remote.dpadDisabled'))}</p>
-      <div class="dpad" dir="ltr" role="group" aria-label="${esc(t(lang, 'remote.dpadTitle'))}">
+      <div class="dpad wheel" dir="ltr" role="group" aria-label="${esc(t(lang, 'remote.dpadTitle'))}">
         ${btn('nav.up', 'up', 'remote.up', 'dpad-up')}
         ${btn('nav.left', 'left', 'remote.left', 'dpad-left')}
         <button type="button" class="dpad-btn dpad-ok" data-action="command" data-command="select" aria-label="${esc(t(lang, 'remote.select'))}" ${dis}>
@@ -525,21 +568,46 @@ function renderDpad(state, device, grant, roomStatus) {
         ${btn('nav.right', 'right', 'remote.right', 'dpad-right')}
         ${btn('nav.down', 'down', 'remote.down', 'dpad-down')}
       </div>
-      <div class="remote-back-row">
-        <button type="button" class="btn btn--ghost" data-action="command" data-command="back" data-focus-key="remote-back" ${dis}>
-          ${icon('back')}<span>${esc(t(lang, 'remote.back'))}</span>
+      <div class="key-row">
+        <button type="button" class="key-btn" data-action="command" data-command="back" data-focus-key="remote-back" aria-label="${esc(t(lang, 'remote.back'))}" ${dis}>
+          ${icon('back')}<span class="sr-only">${esc(t(lang, 'remote.back'))}</span>
+        </button>
+        <button type="button" class="key-btn" data-action="go-home" aria-label="${esc(t(lang, 'remote.home'))}" ${state.homeBusy || !mode ? 'disabled' : ''}>
+          ${icon('home')}<span class="sr-only">${esc(t(lang, 'remote.home'))}</span>
+        </button>
+        <button type="button" class="key-btn key-btn--accent" data-action="stop-playback" aria-label="${esc(t(lang, 'remote.stopPlayback'))}" ${canStop && !state.remoteStopBusy ? '' : 'disabled'}>
+          ${icon('stop')}<span class="sr-only">${esc(t(lang, 'remote.stopPlayback'))}</span>
         </button>
       </div>
+      ${isOwner ? `<div class="key-row volume-row" dir="ltr" role="group" aria-label="${esc(t(lang, 'remote.volume'))}" ${canVolume ? '' : 'hidden'}>
+        ${volBtn('down', 'volDown', 'remote.volumeDown')}
+        ${volBtn('mute', 'mute', 'remote.mute')}
+        ${volBtn('up', 'volUp', 'remote.volumeUp')}
+      </div>` : ''}
       <div data-slot="remote-feedback">${presentFeedback(lang, state.remoteFeedback, 'status')}</div>
     </section>`;
+}
+
+/** Stable warm tile colour per package, used until the TV sends real icons. */
+function appTileStyle(packageId) {
+  let h = 0;
+  for (const ch of String(packageId)) h = (h * 31 + ch.codePointAt(0)) >>> 0;
+  return `app-tile-${h % 8}`;
+}
+
+function appGlyph(app) {
+  if (app.icon && /^data:image\/(png|webp);base64,[A-Za-z0-9+/=]+$/.test(app.icon)) {
+    return `<img class="app-btn__icon" src="${esc(app.icon)}" alt="" />`;
+  }
+  return `<span class="app-btn__glyph" aria-hidden="true">${esc(Array.from(app.label)[0] || '')}</span>`;
 }
 
 function renderAppsCard(state, device, grant, roomStatus) {
   const lang = state.lang;
   const role = grant?.role || device.access?.role;
   const catalog = state.appCatalogs[device.id] || { status: 'idle', apps: [], error: null };
-  const canOpen = canOpenApps(grant, device, roomStatus) && role !== 'guest_share';
-  const disabled = canOpen && !state.appsBusy ? '' : 'disabled';
+  const canOpen = (canOpenApps(grant, device, roomStatus) || homeMode(grant, device) === 'home') && role !== 'guest_share';
+  const disabled = canOpen && !state.homeBusy && !state.appsBusy ? '' : 'disabled';
   let content = '';
   if (!canLoadApps(grant)) {
     content = `<p class="notice notice--soft">${esc(t(lang, 'trust.noAccess'))}</p>`;
@@ -552,21 +620,26 @@ function renderAppsCard(state, device, grant, roomStatus) {
   } else if (!catalog.apps.length) {
     content = `<p class="notice notice--soft" data-catalog-status="empty">${esc(t(lang, 'remote.appsEmpty'))}</p>`;
   } else {
-    content = `
-      <div class="app-grid" data-catalog-status="available">
-        ${catalog.apps.map((app) => `
-          <button type="button" class="app-btn" data-action="app-open" data-package-id="${esc(app.packageId)}" data-focus-key="app-${esc(app.packageId)}" aria-label="${esc(t(lang, 'remote.appOpen', { app: app.label }))}" title="${esc(app.packageId)}" ${disabled}>
-            <span class="app-btn__glyph" aria-hidden="true">${esc(Array.from(app.label)[0] || '')}</span>
+    const appBtn = (app, extra = '') => `
+          <button type="button" class="app-btn${extra} ${appTileStyle(app.packageId)}" data-action="app-open" data-package-id="${esc(app.packageId)}" data-focus-key="app-${esc(app.packageId)}${extra ? '-chip' : ''}" aria-label="${esc(t(lang, 'remote.appOpen', { app: app.label }))}" title="${esc(app.label)}" ${disabled}>
+            ${appGlyph(app)}
             <span class="app-btn__label">${esc(app.label)}</span>
-          </button>`).join('')}
+          </button>`;
+    content = `
+      <div class="app-chips" data-catalog-status="available">
+        ${catalog.apps.slice(0, 3).map((app) => appBtn(app, ' app-btn--chip')).join('')}
+        <details class="app-sheet">
+          <summary class="app-btn app-btn--chip app-btn--all" aria-label="${esc(t(lang, 'remote.appsTitle'))}">${icon('apps')}</summary>
+          <div class="sheet">
+            <p class="sheet__title">${esc(t(lang, 'remote.appsTitle'))}</p>
+            <div class="app-grid">${catalog.apps.map((app) => appBtn(app)).join('')}</div>
+          </div>
+        </details>
       </div>`;
   }
   return `
-    <section class="card apps-card" data-slot="apps-card" aria-labelledby="apps-title">
-      <div class="card-head">
-        <h2 id="apps-title">${esc(t(lang, 'remote.appsTitle'))}</h2>
-        <span class="card-kicker">${esc(t(lang, 'remote.appsIntro'))}</span>
-      </div>
+    <section class="apps-card" data-slot="apps-card" aria-labelledby="apps-title">
+      <h2 id="apps-title" class="sr-only">${esc(t(lang, 'remote.appsTitle'))}</h2>
       <p class="notice notice--soft" data-slot="apps-disabled" ${canOpen ? 'hidden' : ''}>${esc(t(lang, 'remote.appsDisabled'))}</p>
       ${content}
       <div data-slot="apps-feedback">${presentFeedback(lang, state.appsFeedback, 'status')}</div>
@@ -638,7 +711,7 @@ function renderLinkCard(state, device, grant, roomStatus) {
     </section>`;
 }
 
-function renderFieldTypingCard(state, device, grant, roomStatus) {
+export function renderFieldTypingCard(state, device, grant, roomStatus = deriveRoomStatus(device)) {
   const lang = state.lang;
   if (!grant || grant.role !== 'room_owner' || !hasPermission(grant, 'remote.control')) return '';
   const cap = localFieldCapability(device);
@@ -687,7 +760,7 @@ function renderFieldTypingCard(state, device, grant, roomStatus) {
     </section>`;
 }
 
-function renderScreenshotCard(state, device, grant, roomStatus) {
+export function renderScreenshotCard(state, device, grant, roomStatus = deriveRoomStatus(device)) {
   const lang = state.lang;
   if (!grant || grant.role !== 'room_owner' || !hasPermission(grant, 'remote.control')) return '';
   const cap = homeScreenshotCapability(device);
@@ -698,7 +771,7 @@ function renderScreenshotCard(state, device, grant, roomStatus) {
   if (!cap.supported) reason = t(lang, 'screenshot.unsupported');
   else if (!canRequest) reason = t(lang, 'screenshot.disabled');
   const image = shot.image;
-  const pendingNote = shot.busy && shot.requestId
+  const pendingNote = cap.requiresPhysicalApprovalPerCapture && shot.busy && shot.requestId
     ? `<p class="notice notice--soft" data-slot="screenshot-pending">${esc(t(lang, 'screenshot.pendingApproval'))}</p>`
     : '';
   const imageHtml = image
@@ -714,15 +787,15 @@ function renderScreenshotCard(state, device, grant, roomStatus) {
       </div>`
     : '';
   return `
-    <section class="card screenshot-card" data-slot="screenshot-card" aria-labelledby="screenshot-title">
+    <section class="card screenshot-card" ${!canRequest && !shot.busy && !image && !shot.feedback ? 'hidden' : ''} data-slot="screenshot-card" aria-labelledby="screenshot-title">
       <div class="card-head">
         <h2 id="screenshot-title">${esc(t(lang, 'screenshot.title'))}</h2>
         <span class="card-kicker">${icon('tv')}</span>
       </div>
-      <p class="card-intro">${esc(t(lang, 'screenshot.intro'))}</p>
+      ${cap.requiresPhysicalApprovalPerCapture ? `<p class="card-intro">${esc(t(lang, 'screenshot.intro'))}</p>` : ''}
       <div class="actions">
         <button type="button" class="btn btn--secondary btn--wide" id="screenshot-request-btn" data-action="request-screenshot" data-focus-key="screenshot-request" ${disabled}>
-          ${icon('tv')}<span>${esc(t(lang, shot.busy ? 'screenshot.requesting' : 'screenshot.request'))}</span>
+          ${icon('tv')}<span>${esc(t(lang, cap.requiresPhysicalApprovalPerCapture === false ? (shot.busy ? 'screenshot.fetching' : 'screenshot.direct') : (shot.busy ? 'screenshot.requesting' : 'screenshot.request')))}</span>
         </button>
       </div>
       <p class="notice notice--soft" data-slot="screenshot-disabled-reason" ${reason ? '' : 'hidden'}>${esc(reason)}</p>
@@ -965,9 +1038,9 @@ function renderMediaScreen(state, device, grant) {
   return `
     <section class="screen room-screen" data-screen="media">
       ${renderRoomBanner(state, device, grant)}
-      ${renderTabs(state, device, grant, 'media')}
       ${state.refreshError ? presentNotice(lang, state.refreshError, 'warn', 'status') : ''}
       <div data-slot="media-panel">${card || `<div class="card placeholder"><p>${esc(t(lang, 'media.unsupported'))}</p></div>`}</div>
+      ${renderTabs(state, device, grant, 'media')}
     </section>`;
 }
 
@@ -989,20 +1062,19 @@ function renderRemoteScreen(state, device, grant) {
       </section>`;
   }
   return `
-    <section class="screen room-screen" data-screen="remote" data-role="${esc(role)}">
+    <section class="screen room-screen remote-screen" data-screen="remote" data-role="${esc(role)}">
       ${renderRoomBanner(state, device, grant)}
       ${state.refreshError ? presentNotice(lang, state.refreshError, 'warn', 'status') : ''}
       ${statusCard}
-      <div class="remote-grid">
-        ${renderDpad(state, device, grant, rs)}
-        ${canLoadApps(grant) ? renderAppsCard(state, device, grant, rs) : ''}
-      </div>
+      ${canLoadApps(grant) ? renderAppsCard(state, device, grant, rs) : ''}
+      ${renderDpad(state, device, grant, rs)}
       <details class="remote-more">
-        <summary>${esc(t(lang, 'remote.more'))}</summary>
-        ${renderTabs(state, device, grant, 'remote')}
+        <summary>${icon('send')}<span>${esc(t(lang, 'remote.more'))}</span></summary>
+        <div data-slot="home-preview">${renderScreenshotCard(state, device, grant, rs)}</div>
         ${renderLinkCard(state, device, grant, rs)}
-        <div class="local-tools" data-slot="local-tools">${renderLocalToolsCards(state, device, grant, rs)}</div>
+        <div class="local-tools" data-slot="local-tools">${renderFieldTypingCard(state, device, grant, rs)}</div>
       </details>
+      ${renderTabs(state, device, grant, 'remote')}
     </section>`;
 }
 
@@ -1181,9 +1253,9 @@ function renderUpdatesScreen(state, device, grant) {
   return `
     <section class="screen room-screen" data-screen="updates">
       ${renderRoomBanner(state, device, grant)}
-      ${renderTabs(state, device, grant, 'updates')}
       ${state.refreshError ? presentNotice(lang, state.refreshError, 'warn', 'status') : ''}
       <div data-slot="updates-panel">${renderUpdatePanel(state, device, grant)}</div>
+      ${renderTabs(state, device, grant, 'updates')}
     </section>`;
 }
 
@@ -1290,8 +1362,8 @@ function renderTrustScreen(state, device, grant) {
   return `
     <section class="screen room-screen" data-screen="trust">
       ${renderRoomBanner(state, device, grant)}
-      ${renderTabs(state, device, grant, 'trust')}
       <div data-slot="trust-panel">${renderTrustPanel(state, device, grant)}</div>
+      ${renderTabs(state, device, grant, 'trust')}
     </section>`;
 }
 
@@ -1611,9 +1683,9 @@ function renderEditScreen(state, device, grant) {
   return `
     <section class="screen room-screen" data-screen="edit">
       ${renderRoomBanner(state, device, grant)}
-      ${renderTabs(state, device, grant, 'edit')}
       ${state.refreshError ? presentNotice(lang, state.refreshError, 'warn', 'status') : ''}
       <div data-slot="edit-panel">${renderProfileEditorPanel(state, device, grant)}</div>
+      ${renderTabs(state, device, grant, 'edit')}
     </section>`;
 }
 

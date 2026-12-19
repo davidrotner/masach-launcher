@@ -18,11 +18,7 @@ DEFAULT_MIRRORING_TRIAL_SAFARI_DIR = (
 
 @dataclass(frozen=True)
 class Timing:
-    """Contract constants with test-only override capability.
-
-    Defaults are the frozen v1 constants.  Production CLI never changes them;
-    tests may pass shorter values to exercise expiry/replay deterministically.
-    """
+    """Frozen v1 defaults. Private deployments may opt into remembered owner sessions."""
 
     session_idle_seconds: float = 1800
     session_absolute_seconds: float = 43200
@@ -52,6 +48,11 @@ class Timing:
     challenge_rate_limit: int = 60
     command_rate_limit: int = 300
     update_command_rate_limit: int = 120
+    owner_session_days: int = 0
+
+    def __post_init__(self) -> None:
+        if type(self.owner_session_days) is not int or self.owner_session_days not in (-1, 0, 1, 7):
+            raise ValueError("owner_session_days must be -1, 0, 1 or 7")
 
 
 @dataclass(frozen=True)
@@ -144,8 +145,7 @@ def load_config(path: str | os.PathLike[str]) -> HubConfig:
         raise ValueError("mirroring_trial_enabled must be a boolean")
     timing_raw = raw.get("timing") or {}
     if timing_raw:
-        # Test-only explicit timing overrides are not read by the CLI path
-        # unless a caller directly constructs HubConfig; keep strict keys.
+        # Only accept known timing keys.
         allowed = set(Timing.__dataclass_fields__)
         unknown = set(timing_raw) - allowed
         if unknown:

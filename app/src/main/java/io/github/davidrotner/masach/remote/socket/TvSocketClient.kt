@@ -211,6 +211,17 @@ class TvSocketClient(
         sendConnectedFrameLocked(text)
     }
 
+    /** Sends one launcher icon (PNG data URI) for an app already in the live catalog. */
+    fun sendAppIcon(packageId: String, icon: String): SocketSendResult = synchronized(lock) {
+        if (!negotiatedLocked()) return SocketSendResult.NotConnected
+        val text = try {
+            SocketMessages.appIconJson(identity.deviceId, instanceId, packageId, icon)
+        } catch (_: RuntimeException) {
+            return SocketSendResult.RejectedInvalid
+        }
+        sendConnectedFrameLocked(text)
+    }
+
     /** Acknowledges a command result exactly as the hub expects on command.result. */
     fun acknowledgeCommand(terminal: CommandTerminal): SocketSendResult = synchronized(lock) {
         if (!negotiatedLocked()) return SocketSendResult.NotConnected

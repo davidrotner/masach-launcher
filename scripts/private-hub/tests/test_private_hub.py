@@ -85,6 +85,15 @@ class ConfigValidationTest(unittest.TestCase):
         self.assertEqual(cfg.lan_ip, "10.0.0.5")
         self.assertEqual([p.label for p in cfg.approved_peers], ["iphone", "tv-living", "tv-bedroom"])
 
+    def test_owner_persistence_requires_explicit_duration(self):
+        self.assertEqual(ph.validate_config_dict(valid_config_dict()).owner_session_days, 0)
+        for days in (-1, 1, 7):
+            config = ph.validate_config_dict(dict(valid_config_dict(), owner_session_days=days))
+            self.assertEqual(config.owner_session_days, days)
+        for invalid in (True, None, "7", -2, 90):
+            with self.assertRaises(ph.PrivateHubError):
+                ph.validate_config_dict(dict(valid_config_dict(), owner_session_days=invalid))
+
     def test_invalid_config_matrix_fails_closed(self) -> None:
         base = valid_config_dict()
         mutations = {

@@ -87,6 +87,10 @@ AUDIT_ACTIONS = {
     "transfer.guest_approval",
     "rate_limit",
 }
+# v1 requires concrete timestamps even for a revocation-only session.
+NO_EXPIRY = "9999-12-31T23:59:59.000Z"
+
+
 AUDIT_RESULTS = {"ok", "rejected", "denied", "expired", "failed"}
 PROFILE_EDITABLE_FIELDS = [
     "selectionMode", "order", "hidden", "wallpaperId",
@@ -101,6 +105,9 @@ PROFILE_COMMIT_REJECTION_CODES = {
     "approval_modal_active", "expired", "stale_instance",
     "out_of_order", "duplicate_conflict",
 }
+
+
+MAX_APP_ICONS = 512
 
 
 @dataclass
@@ -128,6 +135,8 @@ class Connection:
     queue: deque["PendingCommand"] = field(default_factory=deque)
     # Transient live TV visible-app projection; never persisted.
     app_catalog: AppCatalog | None = None
+    # Transient launcher icons (PNG data URIs) keyed by package; never persisted.
+    app_icons: dict[str, str] = field(default_factory=dict)
     pending_profile: "PendingProfileCommit | None" = None
     profile_atomic_commit: bool = False
     profile_state_seen: bool = False
@@ -210,6 +219,11 @@ class Hub:
         self._profile_write_lock = asyncio.Lock()
         self._sweeper: asyncio.Task[None] | None = None
         self._closed = False
+        self.paired_navigation = None
+        self.home_remotes = {}
+        self.home_attempts = {}
+        self.volume_clients = {}
+        self.volume_last = {}
         self.connections: dict[str, Connection] = {}
         # All recent commands (both command and update.command), in-memory only.
         self.command_index: dict[tuple[str, str], PendingCommand] = {}
@@ -282,7 +296,7 @@ class Hub:
         if not isinstance(cfg, dict) or cfg.get("supported") is not True:
             return None
         contract = self.contracts.constants["screenshots"]
-        if cfg.get("format") != "png" or cfg.get("requiresPhysicalApprovalPerCapture") is not True or cfg.get("homeWindowOnly") is not True:
+        if cfg.get("format") != "png" or not isinstance(cfg.get("requiresPhysicalApprovalPerCapture"), bool) or cfg.get("homeWindowOnly") is not True:
             return None
         max_bytes, max_width, max_height = cfg.get("maxBytes"), cfg.get("maxWidth"), cfg.get("maxHeight")
         for value in (max_bytes, max_width, max_height):
@@ -847,15 +861,21 @@ class Hub:
                 token = secrets.token_urlsafe(32)
                 csrf = secrets.token_urlsafe(32)
                 token_hash = sha256_hex(token)
+                idle_seconds, absolute_seconds, remember = self._session_limits(
+                    bound_session_id, grant["role"]
+                )
                 if continuation is not None:
                     old_hash = continuation["token_hash"]
                     created_at = continuation["created_at"]
-                    absolute_expires_at = continuation["absolute_expires_at"]
                     last_activity = iso(now)
-                    idle_limit = now.timestamp() + self.timing.session_idle_seconds
-                    idle_iso = iso(now.fromtimestamp(
-                        min(idle_limit, parse_iso(absolute_expires_at).timestamp()), tz=now.tzinfo
-                    ))
+                    if absolute_seconds is None:
+                        idle_iso = absolute_expires_at = NO_EXPIRY
+                    else:
+                        # Rotation never extends a finite deadline.
+                        deadline = min(parse_iso(continuation["absolute_expires_at"]),
+                                       now + timedelta(seconds=absolute_seconds))
+                        absolute_expires_at = iso(deadline)
+                        idle_iso = iso(min(deadline, now + timedelta(seconds=idle_seconds)))
                     with self.store.transaction():
                         cur = self.store.execute(
                             "UPDATE claims SET delivered=1 WHERE id=? AND delivered=0", (claim_id,)
@@ -867,19 +887,20 @@ class Hub:
                             (bound_session_id, grant["grant_id"]),
                         )
                         self.store.execute(
-                            """UPDATE sessions SET token_hash=?, csrf_token=?, last_activity_at=?, idle_expires_at=?
+                            """UPDATE sessions SET token_hash=?, csrf_token=?, last_activity_at=?, idle_expires_at=?, absolute_expires_at=?
                                WHERE token_hash=?""",
-                            (token_hash, csrf, last_activity, idle_iso, old_hash),
+                            (token_hash, csrf, last_activity, idle_iso, absolute_expires_at, old_hash),
                         )
                         self._rotate_guest_receipt_token(old_hash, token_hash)
                         self._drop_screenshots_for_tokens({old_hash})
                     self.audit("session.create", "ok")
                 else:
                     created = now_dt()
-                    idle_limit = created.timestamp() + self.timing.session_idle_seconds
-                    absolute_limit = created.timestamp() + self.timing.session_absolute_seconds
-                    idle_iso = iso(created.fromtimestamp(min(idle_limit, absolute_limit), tz=created.tzinfo))
-                    abs_iso = iso(created.fromtimestamp(absolute_limit, tz=created.tzinfo))
+                    if absolute_seconds is None:
+                        idle_iso = abs_iso = NO_EXPIRY
+                    else:
+                        idle_iso = iso(created + timedelta(seconds=min(idle_seconds, absolute_seconds)))
+                        abs_iso = iso(created + timedelta(seconds=absolute_seconds))
                     session_id = make_id("sess")
                     with self.store.transaction():
                         cur = self.store.execute(
@@ -900,6 +921,10 @@ class Hub:
                         )
                     self.audit("session.create", "ok")
                 cookie = f"__Host-masach_session={token}; Secure; HttpOnly; SameSite=Strict; Path=/"
+                if remember:
+                    deadline = absolute_expires_at if continuation is not None else abs_iso
+                    cookie += (self.owner_cookie_lifetime if deadline == NO_EXPIRY else
+                               f"; Max-Age={max(0, int((parse_iso(deadline) - now).total_seconds()))}")
                 body = {
                     "protocolVersion": "1.0",
                     "claimId": claim_id,
@@ -1391,14 +1416,33 @@ class Hub:
     # ------------------------------------------------------------------
     # Sessions / grants / devices
     # ------------------------------------------------------------------
+    owner_cookie_lifetime = "; Expires=Fri, 31 Dec 9999 23:59:59 GMT"
+
+    def refresh_owner_cookie(self, ctx: dict[str, Any], token: str) -> dict[str, str]:
+        # Browsers can cap cookie storage. Refresh on opening the remote.
+        if (self.timing.owner_session_days == -1 and
+                ctx["session"]["absolute_expires_at"] == NO_EXPIRY and
+                {g["role"] for g in ctx["grants"]} == {"room_owner"}):
+            return {"Set-Cookie": f"__Host-masach_session={token}; Secure; HttpOnly; SameSite=Strict; Path=/{self.owner_cookie_lifetime}"}
+        return {}
+
+    def _session_limits(self, session_id: str | None, new_role: str | None = None) -> tuple[float, float | None, bool]:
+        days = self.timing.owner_session_days
+        if days:
+            roles = {g["role"] for g in self._mapped_grants(session_id)} if session_id else set()
+            if new_role:
+                roles.add(new_role)
+            if roles == {"room_owner"}:
+                if days == -1:
+                    return 0, None, True
+                return days * 86400, (30 if days == 7 else 7) * 86400, True
+        return self.timing.session_idle_seconds, self.timing.session_absolute_seconds, False
+
     def _touch_session(self, sess: dict[str, Any], now: Any) -> dict[str, Any]:
         last = iso(now)
-        idle_dt = now.fromtimestamp(
-            min(now.timestamp() + self.timing.session_idle_seconds,
-                parse_iso(sess["absolute_expires_at"]).timestamp()),
-            tz=now.tzinfo,
-        )
-        idle_s = iso(idle_dt)
+        idle, absolute, _ = self._session_limits(sess["session_id"])
+        deadline = parse_iso(sess["absolute_expires_at"])
+        idle_s = iso(deadline if absolute is None else min(deadline, now + timedelta(seconds=idle)))
         self.store.execute(
             "UPDATE sessions SET last_activity_at=?, idle_expires_at=? WHERE token_hash=?",
             (last, idle_s, sess["token_hash"]),
@@ -1642,6 +1686,8 @@ class Hub:
             "state": state,
             "capabilities": caps_sem,
             "revision": revision,
+            **({"pairedHome": True} if device["id"] in self.home_remotes
+               and grant["role"] == "room_owner" and self._grant_allows(grant, "remote.control") else {}),
             "access": {"grantId": grant["grant_id"], "role": grant["role"]},
         }
 
@@ -1714,6 +1760,107 @@ class Hub:
                 return self._profile_family_view(profile), self._profile_etag(profile["revision"], "family")
             raise ApiError("forbidden")
 
+    def _check_home_request(self, ctx, device_id, mode):
+        device, grant = self._resolve_device(self._active_grants_for_session(ctx), device_id, "remote.control")
+        if grant["role"] != "room_owner" or device["revoked_at"]:
+            raise ApiError("forbidden")
+        if device_id not in self.home_remotes:
+            raise ApiError("not_supported")
+        conn = self._connection_online(device_id)
+        state = json.loads(device["state_json"] or "{}")
+        remote = state.get("remote") or {}
+        if (state.get("localApproval") or {}).get("active") or state.get("foreground") == "approval_modal":
+            raise ApiError("approval_modal_active")
+        if state.get("localField") or remote.get("status") == "ended":
+            raise ApiError("control_paused")
+        if mode == "wake":
+            if conn and not (state.get("foreground") in ("unknown", "screen_off") and remote.get("status") == "paused"):
+                raise ApiError("conflict")
+        elif mode == "sleep":
+            if not conn or remote.get("status") != "active" or not remote.get("acceptingCommands"):
+                raise ApiError("control_paused")
+        elif mode != "home" or not conn or state.get("foreground") != "external_app" or not (
+                remote.get("status") == "active" and remote.get("acceptingCommands") is True):
+            raise ApiError("control_paused")
+
+    async def request_home(self, ctx, device_id, mode):
+        async with self._lock:
+            self._check_home_request(ctx, device_id, mode)
+            now = time.monotonic()
+            if now - self.home_attempts.get(device_id, -10) < 4:
+                raise ApiError("rate_limited")
+            self.home_attempts[device_id] = now
+            client = self.home_remotes[device_id]()
+        try:
+            await asyncio.wait_for(client.async_connect(), 3)
+            async with self._lock:
+                self._check_home_request(ctx, device_id, mode)
+                if mode == "sleep":
+                    # Some receivers ignore SLEEP. Only toggle on fresh, positive
+                    # power state from this connection, never on unknown state.
+                    if client.is_on is not True:
+                        raise ApiError("conflict")
+                    client.send_key_command("POWER")
+                elif mode == "wake" and client.is_on is False:
+                    client.send_key_command("POWER")
+                else:
+                    # HOME dismisses the Mi Box dream even when is_on is true.
+                    client.send_key_command("HOME")
+            await asyncio.sleep(.15)
+        except ApiError:
+            raise
+        except Exception:
+            raise ApiError("no_live_connection") from None
+        finally:
+            client.disconnect()
+
+    VOLUME_KEYS = {"up": "VOLUME_UP", "down": "VOLUME_DOWN", "mute": "MUTE"}
+
+    async def request_volume(self, ctx, device_id, key):
+        """Owner-only volume key over the paired TV remote, kept warm briefly."""
+        async with self._lock:
+            device, grant = self._resolve_device(
+                self._active_grants_for_session(ctx), device_id, "remote.control")
+            if grant["role"] != "room_owner" or device["revoked_at"]:
+                raise ApiError("forbidden")
+            if device_id not in self.home_remotes:
+                raise ApiError("not_supported")
+            state = json.loads(device["state_json"] or "{}")
+            if (state.get("localApproval") or {}).get("active") or state.get("localField"):
+                raise ApiError("control_paused")
+            if self._connection_online(device_id) is None:
+                raise ApiError("no_live_connection")
+            now = time.monotonic()
+            if now - self.volume_last.get(device_id, -10) < 0.12:
+                raise ApiError("rate_limited")
+            self.volume_last[device_id] = now
+            entry = self.volume_clients.get(device_id)
+        try:
+            if entry is None:
+                client = self.home_remotes[device_id]()
+                await asyncio.wait_for(client.async_connect(), 3)
+                entry = {"client": client, "timer": None}
+                self.volume_clients[device_id] = entry
+            entry["client"].send_key_command(self.VOLUME_KEYS[key])
+        except Exception:
+            self._close_volume_client(device_id)
+            raise ApiError("no_live_connection") from None
+        if entry.get("timer"):
+            entry["timer"].cancel()
+        entry["timer"] = asyncio.get_running_loop().call_later(
+            20, self._close_volume_client, device_id)
+
+    def _close_volume_client(self, device_id):
+        entry = self.volume_clients.pop(device_id, None)
+        if entry is None:
+            return
+        if entry.get("timer"):
+            entry["timer"].cancel()
+        try:
+            entry["client"].disconnect()
+        except Exception:
+            pass
+
     async def get_app_catalog(self, ctx: dict[str, Any], device_id: str) -> dict[str, Any]:
         """Return the transient live visible-app catalog for owner/family only.
 
@@ -1750,11 +1897,16 @@ class Hub:
             hidden = set(profile["hidden"])
             # Defence in depth: no hidden package ID is ever projected even if
             # the profile hidden set changed after the TV reported a catalog.
-            visible = [
-                {"packageId": item["packageId"], "label": item["label"]}
-                for item in catalog.visible_apps
-                if item["packageId"] not in hidden
-            ]
+            icons = conn.app_icons if conn is not None else {}
+            visible = []
+            for item in catalog.visible_apps:
+                if item["packageId"] in hidden:
+                    continue
+                entry = {"packageId": item["packageId"], "label": item["label"]}
+                icon = icons.get(item["packageId"])
+                if icon:
+                    entry["icon"] = icon
+                visible.append(entry)
             return {
                 "protocolVersion": "1.0",
                 "deviceId": device_id,
@@ -2752,7 +2904,9 @@ class Hub:
                 "expiresAt": rec.expires_at,
                 "role": "room_owner",
                 "grantId": owner["grant_id"],
-                "approvalMode": "physical_remote_per_capture",
+                "approvalMode": ("physical_remote_per_capture"
+                                 if state["capabilities"]["homeScreenshot"]["requiresPhysicalApprovalPerCapture"]
+                                 else "paired_owner"),
                 "captureScope": "masach_home_window",
                 "format": "png",
                 "maxBytes": max_bytes,
@@ -3270,6 +3424,8 @@ class Hub:
             conn = self._connection_online(device_id)
             if conn is None:
                 raise ApiError("no_live_connection")
+            if action == "openApp" and conn.app_catalog is None and not device["state_json"]:
+                raise ApiError("conflict")
             device_state = json.loads(device["state_json"]) if device["state_json"] else None
             if not device_state or not validate_device_state_semantic(device_state):
                 raise ApiError("control_paused")
@@ -3759,6 +3915,12 @@ class Hub:
                             and profile_caps.get("atomicCommit") is True,
                         )
                         self.connections[device["id"]] = conn
+                        # A reconnect of the same process retains its current snapshot.
+                        if old is None or old.instance_id != conn.instance_id:
+                            self.store.execute(
+                                "UPDATE devices SET state_revision=0, state_json=NULL WHERE id=?",
+                                (device["id"],),
+                            )
                         self.store.execute(
                             "UPDATE devices SET last_seen=?, versions_json=?, capabilities_json=? WHERE id=?",
                             (now_iso(), canonical_json(data["app"]), canonical_json(data["capabilities"]), device["id"]),
@@ -3825,6 +3987,8 @@ class Hub:
                 await self._send_ws(conn, self._server_ws_error("invalid_message", False))
                 return
             async with self._lock:
+                if self.connections.get(conn.device_id) is not conn:
+                    return
                 state = data["state"]
                 current = self.store.fetchone(
                     "SELECT state_revision, state_json FROM devices WHERE id=?",
@@ -3890,6 +4054,8 @@ class Hub:
             await self._handle_update_state(conn, data)
         elif msg_type == "app.catalog":
             await self._handle_app_catalog(conn, data, device)
+        elif msg_type == "app.icon":
+            await self._handle_app_icon(conn, data)
         elif msg_type == "profile.result":
             await self._handle_profile_result(conn, data)
         elif msg_type == "screenshot.result":
@@ -4019,6 +4185,14 @@ class Hub:
             if cmd.status != "pending":
                 await self._send_ws(conn, self._server_ws_error("out_of_order", False))
                 return
+            # Only an explicit TV refusal can trigger the private YouTube fallback.
+            # Never replay a timed-out, duplicate, or already applied key.
+            if (self.paired_navigation is not None and data["status"] == "rejected"
+                    and data["rejection"]["code"] == "not_foreground"
+                    and not data.get("duplicate") and self.paired_navigation.send(conn, cmd)):
+                outcome = "selected" if cmd.action == "select" else "navigated"
+                data = {**data, "status": "applied", "rejection": None,
+                        "result": {"outcome": outcome, "disposition": None, "handedOff": False}}
             if data["status"] == "applied":
                 if not validate_command_result_detail(data.get("result"), cmd.action):
                     await self._send_ws(conn, self._server_ws_error("invalid_message", False))
@@ -4109,6 +4283,22 @@ class Hub:
                 (conn.device_id, canonical_json(us), int(us.get("revision", 0)), now_iso()),
             )
             self.audit("update.report", "ok")
+
+    async def _handle_app_icon(self, conn: Connection, data: dict[str, Any]) -> None:
+        if self.contracts.errors("catalog.schema.json#/$defs/AppIconMessage", data):
+            await self._send_ws(conn, self._server_ws_error("invalid_message", False))
+            return
+        async with self._lock:
+            current = self.connections.get(conn.device_id)
+            if current is not conn or not conn.active or conn.closed:
+                return
+            if data.get("deviceId") != conn.device_id:
+                await self._send_ws(conn, self._server_ws_error("invalid_message", False))
+                return
+            package_id = data["packageId"]
+            if package_id not in conn.app_icons and len(conn.app_icons) >= MAX_APP_ICONS:
+                return
+            conn.app_icons[package_id] = data["icon"]
 
     async def _handle_app_catalog(self, conn: Connection, data: dict[str, Any], device: dict[str, Any]) -> None:
         if self.contracts.errors("catalog.schema.json#/$defs/AppCatalogMessage", data):

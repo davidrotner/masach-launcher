@@ -10,6 +10,7 @@
     {"$ref": "#/$defs/UpdateResultMessage"},
     {"$ref": "#/$defs/UpdateStateMessage"},
     {"$ref": "catalog.schema.json#/$defs/AppCatalogMessage"},
+    {"$ref": "catalog.schema.json#/$defs/AppIconMessage"},
     {"$ref": "#/$defs/ProfileResultMessage"},
     {"$ref": "screenshot.schema.json#/$defs/ScreenshotResultMessage"},
     {"$ref": "#/$defs/ClientErrorMessage"}

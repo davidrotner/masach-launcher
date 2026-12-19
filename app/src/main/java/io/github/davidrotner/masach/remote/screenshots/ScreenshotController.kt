@@ -17,7 +17,6 @@ data class ScreenshotCapability(
         require(maxBytes in 1..ScreenshotContract.MAX_BYTES) { "maxBytes" }
         require(maxWidth in 1..ScreenshotContract.MAX_DIMENSION) { "maxWidth" }
         require(maxHeight in 1..ScreenshotContract.MAX_DIMENSION) { "maxHeight" }
-        require(requiresPhysicalApprovalPerCapture) { "per-capture approval required" }
         require(homeWindowOnly) { "home-only required" }
     }
 }
@@ -178,6 +177,7 @@ class ScreenshotController(
         val capability = context.capability
         if (request.role != CommandRole.ROOM_OWNER ||
             !capability.supported ||
+            (request.approvalMode == ScreenshotContract.OWNER_MODE && capability.requiresPhysicalApprovalPerCapture) ||
             request.format != capability.format ||
             request.maxBytes > capability.maxBytes ||
             request.maxBytes > ScreenshotContract.MAX_BYTES
@@ -236,6 +236,7 @@ class ScreenshotController(
         bindingConnectionId = request.connectionId
         bindingRoomFingerprint = context.roomFingerprint
         bindingSensitiveContentGeneration = context.sensitiveContentGeneration
+        if (request.approvalMode == ScreenshotContract.OWNER_MODE) return beginCapture(request, context)
         stage = Stage.AwaitingApproval
         return listOf(
             ScreenshotEffect.OpenLocalApprovalGate(request.requestId),
@@ -285,6 +286,10 @@ class ScreenshotController(
                 feedback = true,
             )
         }
+        return listOf(ScreenshotEffect.HideApproval(request.requestId)) + beginCapture(request, context)
+    }
+
+    private fun beginCapture(request: ScreenshotRequest, context: ScreenshotRuntimeContext): List<ScreenshotEffect> {
         val token = ++nextToken
         activeCaptureToken = token
         stage = Stage.Capturing
@@ -293,7 +298,6 @@ class ScreenshotController(
         val maxWidth = minOf(capability.maxWidth, ScreenshotContract.MAX_DIMENSION)
         val maxHeight = minOf(capability.maxHeight, ScreenshotContract.MAX_DIMENSION)
         return listOf(
-            ScreenshotEffect.HideApproval(request.requestId),
             ScreenshotEffect.StartCapture(
                 ScreenshotCaptureAttempt(
                     token = token,

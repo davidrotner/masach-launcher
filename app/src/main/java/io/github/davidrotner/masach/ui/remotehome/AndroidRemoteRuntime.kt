@@ -238,7 +238,7 @@ internal class AndroidRemoteRuntime(
         ),
         profile = TvProfileCapabilities(atomicCommit = true),
         localFieldTyping = TvLocalFieldTypingCapabilities(supported = true),
-        homeScreenshot = TvHomeScreenshotCapabilities(supported = true),
+        homeScreenshot = TvHomeScreenshotCapabilities(supported = true, requiresPhysicalApprovalPerCapture = false),
         transfers = transferCapabilities,
     )
     private val settings = Settings(appContext)
@@ -1536,14 +1536,54 @@ internal class AndroidRemoteRuntime(
 
     private fun now(): Instant = Instant.now(clock)
 
+    private val iconExecutor: ExecutorService = Executors.newSingleThreadExecutor { runnable ->
+        Thread(runnable, "masach-app-icons").apply { isDaemon = true }
+    }
+    private val iconCache = java.util.concurrent.ConcurrentHashMap<String, String>()
+
+    /** Renders the app's banner or launcher icon to a small PNG data URI, cached per package. */
+    private fun appIconDataUri(packageId: String): String? {
+        iconCache[packageId]?.let { return it }
+        return try {
+            val pm = appContext.packageManager
+            val drawable = pm.getApplicationIcon(packageId)
+            val size = 96
+            val bitmap = android.graphics.Bitmap.createBitmap(size, size, android.graphics.Bitmap.Config.ARGB_8888)
+            val canvas = android.graphics.Canvas(bitmap)
+            drawable.setBounds(0, 0, size, size)
+            drawable.draw(canvas)
+            val out = java.io.ByteArrayOutputStream()
+            bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, out)
+            bitmap.recycle()
+            val uri = "data:image/png;base64," +
+                android.util.Base64.encodeToString(out.toByteArray(), android.util.Base64.NO_WRAP)
+            if (uri.length > io.github.davidrotner.masach.remote.socket.SocketMessages.MAX_ICON_DATA_URI) null else uri.also { iconCache[packageId] = it }
+        } catch (_: Exception) {
+            null
+        }
+    }
+
     private inner class SocketTransport : RemoteSessionTransport {
         @Volatile var client: TvSocketClient? = null
 
         override fun sendState(state: TvDeviceState): SocketSendResult =
             client?.sendState(state) ?: SocketSendResult.NotConnected
 
-        override fun sendAppCatalog(catalogRevision: Int, visibleApps: List<TvCatalogApp>): SocketSendResult =
-            client?.sendAppCatalog(catalogRevision, visibleApps) ?: SocketSendResult.NotConnected
+        override fun sendAppCatalog(catalogRevision: Int, visibleApps: List<TvCatalogApp>): SocketSendResult {
+            val current = client ?: return SocketSendResult.NotConnected
+            val result = current.sendAppCatalog(catalogRevision, visibleApps)
+            if (result is SocketSendResult.Sent) {
+                val packages = visibleApps.map { it.packageId }
+                iconExecutor.execute {
+                    for (packageId in packages) {
+                        if (client !== current) return@execute
+                        val icon = appIconDataUri(packageId) ?: continue
+                        current.sendAppIcon(packageId, icon)
+                    }
+                }
+            }
+            return result
+        }
 
         override fun acknowledgeCommand(terminal: CommandTerminal): SocketSendResult =
             client?.acknowledgeCommand(terminal) ?: SocketSendResult.NotConnected

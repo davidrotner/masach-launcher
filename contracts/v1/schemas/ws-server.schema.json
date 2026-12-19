@@ -296,7 +296,7 @@
         "expiresAt": {"$ref": "common.schema.json#/$defs/Timestamp"},
         "role": {"const": "room_owner"},
         "grantId": {"$ref": "common.schema.json#/$defs/OpaqueId"},
-        "approvalMode": {"const": "physical_remote_per_capture"},
+        "approvalMode": {"enum": ["physical_remote_per_capture", "paired_owner"]},
         "captureScope": {"const": "masach_home_window"},
         "format": {"const": "png"},
         "maxBytes": {"type": "integer", "minimum": 1, "maximum": 4194304}

@@ -85,6 +85,8 @@ const ROOMS = {
 
 function capabilities() {
   return {
+    homeScreenshot: { supported: true, format: 'png', requiresPhysicalApprovalPerCapture: true,
+      homeWindowOnly: true, maxWidth: 1920, maxHeight: 1080, maxBytes: 4194304 },
     supportedActions: [
       'nav.left', 'nav.right', 'nav.up', 'nav.down', 'select',
       'back', 'openApp', 'openLink', 'stopPlayback',
@@ -334,7 +336,7 @@ export async function startSyntheticHub() {
           reportedAt: nowIso(),
           visibleApps: [
             { packageId: 'com.example.synthetic.settings', label: 'הגדרות' },
-            { packageId: 'com.example.synthetic.player', label: 'נגן' },
+            { packageId: 'com.example.synthetic.player', label: 'נגן', icon: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M/wHwAEBgIApD5fRAAAAABJRU5ErkJggg==' },
             { packageId: 'com.example.synthetic.gallery', label: 'גלריה' },
           ],
         },
@@ -699,6 +701,19 @@ export async function startSyntheticHub() {
       }
       sendJson(res, 200, { protocolVersion: '1.0', device: deviceSummary(state.devices[deviceId], grant) });
       return;
+    }
+
+    if (method === 'POST' && pathname === '/v1/devices/dev_synthetic_living/home') {
+      if (req.headers['x-masach-csrf'] !== session.csrfToken) return sendError(res, 403, 'csrf_invalid');
+      control.restoreHome('dev_synthetic_living');
+      return sendJson(res, 202, { status: 'sent' });
+    }
+
+    if (method === 'POST' && pathname === '/v1/devices/dev_synthetic_living/volume') {
+      if (req.headers['x-masach-csrf'] !== session.csrfToken) return sendError(res, 403, 'csrf_invalid');
+      const body = await readBody(req);
+      (control.state.volumeKeys ||= []).push(body.key);
+      return sendJson(res, 202, { status: 'sent' });
     }
 
     const appsMatch = pathname.match(/^\/v1\/devices\/([^/]+)\/apps$/);

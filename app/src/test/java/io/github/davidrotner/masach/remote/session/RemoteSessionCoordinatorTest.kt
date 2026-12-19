@@ -338,6 +338,19 @@ class RemoteSessionCoordinatorTest {
     }
 
     @Test
+    fun remoteCommandsUseHubTimeDespiteTvWallClockSkew() {
+        val e = env()
+        val local = NOW.plusSeconds(3)
+        e.coordinator.onHelloAck(helloAck(), local)
+        e.coordinator.handleCommand(command(1, "req_synthetic_skew_0001", CommandAction.NAV_LEFT), local)
+        assertEquals(TerminalStatus.APPLIED, e.transport.commandResults.last().status)
+        e.coordinator.handleCommand(command(2, "req_synthetic_skew_0002", CommandAction.NAV_RIGHT,
+            issuedAt = NOW.minusSeconds(3), expiresAt = NOW.minusSeconds(1)), NOW.minusSeconds(4))
+        assertEquals("expired", e.transport.commandResults.last().rejection?.code?.wire)
+        assertEquals(listOf("nav:nav.left"), e.home.calls)
+    }
+
+    @Test
     fun mixedRoleCommandsShareSequenceDedupeAndRouteUpdateCommandsThroughOwnerBridge() {
         val e = env()
         e.coordinator.onHelloAck(helloAck(), NOW)

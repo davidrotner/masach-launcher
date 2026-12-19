@@ -26,6 +26,7 @@
 ## T1/T2/T4 — תחבורה, סשן ואבטחה
 
 - HTTPS/WSS בלבד מול שם בבעלות הבעלים עם תעודה תקפה; אין HTTP, אין עקיפת אזהרת תעודה, אין CORS פתוח, אין סקריפטים מצד שלישי ואין מטמון לתוכן פרטי (`Cache-Control: no-store`). השרת מאזין ברשת הבית בלבד (IPv4+IPv6) ומחייב זהות; IP לבדו אינו אימות.
+- חריג פרטי לבעלים בלבד עם `owner_session_days=-1` משתמש בעוגייה מתמשכת עם Expires שמתחדש בפתיחת השלט. תאריך סוף שנת 9999 בשדות התפוגה מציין חיבור ללא תפוגה אוטומטית. ברירת המחדל מפורטת להלן.
 - עוגיית דפדפן: `__Host-masach_session=<אקראי>` עם `Secure; HttpOnly; SameSite=Strict; Path=/`, בלי `Domain`, `Max-Age` או `Expires` (חריג יחיד: ניקוי מפורש `Max-Age=0` ב־`DELETE /v1/session`). פקיעה שרתית אחרי 30 דקות חוסר פעילות או 12 שעות מוחלטות. אין טוקן קבוע ב־localStorage; אין refresh token. חידוש = הזדהות מקומית מחדש מול הטלוויזיה (זרימת צימוד דפדפן חדשה המסתיימת באישור פיזי וב־Cookie חדש).
 - כל בקשת דפדפן בודקת `Host` מדויק. כל שינוי (POST/PUT/DELETE) דורש `Origin` מדויק וכותר `X-Masach-CSRF` תואם־סשן (מתקבל מ־`GET /v1/session`, נשמר בזיכרון בלבד). הפרה: 403 (`host_not_allowed`, `origin_not_allowed`, `csrf_invalid`).
 - התנתקות מפורשת: `DELETE /v1/session` עם `Host`, `Origin`, `X-Masach-CSRF` ועוגיית הסשן. השרת מוחק רק את הסשן הנוכחי (כולל כל חיבורי ה־grantים של הסשן ויכולות קבלת הקישור שלו), אינו מבטל grantים/מכשירים/סשנים אחרים, ומחזיר `200 SessionLogoutResponse` עם `Set-Cookie: __Host-masach_session=; Secure; HttpOnly; SameSite=Strict; Path=/; Max-Age=0`. עוגייה ישנה נדחית ב־401; `Max-Age=0` מותר רק כפקודת ניקוי בהתנתקות.

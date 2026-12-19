@@ -6,6 +6,8 @@
 
 **הגרסה היציבה: [1.2.2](https://github.com/davidrotner/masach-launcher/releases/tag/tv-v1.2.2), קוד גרסה 5.** החזרה מהערות הגרסה במסך העדכונים שומרת על השורה שנבחרה. נדרש Android TV 9 ומעלה (API 28).
 
+[תיעוד הפרויקט](docs/agent/README.md) · [מה חדש](docs/CHANGELOG.md)
+
 <a id="screenshots"></a>
 ## צילומי מסך
 

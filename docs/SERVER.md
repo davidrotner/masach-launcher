@@ -1,5 +1,11 @@
 # שרת ו־Remote (קוד פיתוח 2.0; שירות פרטי קבוע ב־NUC) | Server and Remote (2.0 development code; private permanent service on NUC)
 
+> **עדכון ל־1.2.2 · 18.12.2026** · [התקנה ועדכון](../README.md) · [מצב הגרסאות](agent/CURRENT_STATE.md)
+>
+> התיאורים בהמשך של גרסאות 1.0 ו־1.1, היעדר הפצה ציבורית ואישור צימוד בשלט הם היסטוריים. בחיבור טלפון סורקים בטלוויזיה את ה־QR ולוחצים על ״חיבור״ בטלפון. הקוד זמני ומקנה גישה. אין לשתף אותו. שירות הנגישות האופציונלי בודק את מבנה החלון במכשיר לצורך ניווט באפליקציות. ניתן לכבות אותו בהגדרות הנגישות.
+>
+> **1.2.2 · 2026-12-18** · Earlier release and TV pairing instructions below are historical. [Installation and updates](../README.md#english). Scan the TV QR and confirm on the phone. Keep this temporary code private. Optional app navigation inspects window structure locally and can be disabled in Accessibility settings.
+
 [עברית](#hebrew) · [English](#english)
 
 עודכן: 17.12.2026.

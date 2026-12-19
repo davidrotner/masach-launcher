@@ -223,7 +223,7 @@ class TransferHomeIntegrationTest {
         ).readText()
         assertTrue(coordinator.contains("fun onPrivateContentVisible"))
         assertTrue(coordinator.contains("ScreenshotInvalidationReason.PRIVATE_CONTENT"))
-        assertTrue(coordinator.contains("allowLocalFieldForRequest = true"))
+        assertTrue(coordinator.contains("allowLocalFieldForRequest = request.approvalMode != io.github.davidrotner.masach.remote.screenshots.ScreenshotContract.OWNER_MODE"))
         assertTrue(coordinator.contains("screenshots.boundSensitiveContentGeneration() =="))
         assertTrue(coordinator.contains("ownScreenshotModal"))
         assertFalse(coordinator.contains("if (kind != LocalApprovalKind.SCREENSHOT) {\n            baseHost"))

@@ -1,0 +1,160 @@
+<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>מסך 2.0 · שלט גלגל · כל המסכים</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:"Noto Sans Hebrew","Noto Sans",Arial,sans-serif;color:var(--foreground,#ddd)}
+h2{font-size:16px;font-weight:600;margin:28px 4px 6px}.lead{font-size:13px;color:var(--muted-foreground,#999);margin:0 4px 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px 14px}
+.cap{font-size:12.5px;color:var(--muted-foreground,#999);margin:0 2px 6px;text-align:center}
+.ph{position:relative;aspect-ratio:9/18.6;border-radius:30px;overflow:hidden;container-type:inline-size;
+ background:radial-gradient(120% 60% at 80% 0%,#3a3128 0%,#1d1b1a 45%,#121110 100%);box-shadow:inset 0 0 0 1px #ffffff1a;color:#f8f0e4}
+.s{position:absolute;inset:0;--u:calc(100cqw/336);padding:calc(18*var(--u));display:flex;flex-direction:column;gap:calc(12*var(--u));font-size:calc(14*var(--u))}
+.top{display:flex;align-items:center;justify-content:space-between}
+.room{display:flex;align-items:center;gap:calc(6*var(--u));font-size:calc(24*var(--u));font-weight:700}
+.room i{width:calc(8*var(--u));height:calc(8*var(--u));border-radius:50%;background:#7fdca0;display:inline-block}
+.room i.off{background:#777}.room i.warn{background:#f1b866}
+.room small{font-size:calc(14*var(--u));opacity:.6;font-weight:400}
+.pw{width:calc(44*var(--u));height:calc(44*var(--u));border-radius:50%;display:grid;place-items:center;background:#2a1d1a;box-shadow:inset 0 0 0 1px #ff8a7040;color:#ff9b82}
+.pw.on{background:#ffdaa2;color:#2a1f12;box-shadow:0 3px 6px #0008}
+svg{width:calc(20*var(--u));height:calc(20*var(--u));fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.chips{display:grid;grid-template-columns:repeat(4,1fr);gap:calc(7*var(--u))}
+.chip{height:calc(44*var(--u));border-radius:calc(15*var(--u));background:linear-gradient(#373635,#262527);box-shadow:inset 0 1px #fff1,0 3px 4px #0006;display:grid;place-items:center;font-size:calc(12.5*var(--u));font-weight:700}
+.chip.on{background:#ffdaa2;color:#2a1f12}
+.wheelbox{display:grid;place-items:center;flex:1;min-height:0}
+.wheel{position:relative;width:calc(250*var(--u));aspect-ratio:1;border-radius:50%;
+ background:repeating-conic-gradient(#fff1 0 .28deg,transparent .45deg 2deg),conic-gradient(from 220deg,#786042,#eed2a9,#fff0cb,#ad8759,#f0d8b6,#92754d,#786042);
+ box-shadow:0 16px 23px #0008,0 0 0 calc(5*var(--u)) #12110f,0 0 0 calc(6*var(--u)) #fff2}
+.wheel::before{content:"";position:absolute;inset:calc(9*var(--u));border-radius:50%;background:radial-gradient(circle,#2b2826 0 55%,#1c1a19 100%);box-shadow:inset 0 2px 6px #000a}
+.wheel b{position:absolute;color:#f3dfbd;display:grid;place-items:center;width:calc(40*var(--u));height:calc(40*var(--u))}
+.wheel .u{top:calc(14*var(--u));left:50%;translate:-50% 0}.wheel .d{bottom:calc(14*var(--u));left:50%;translate:-50% 0}
+.wheel .l{left:calc(14*var(--u));top:50%;translate:0 -50%}.wheel .r{right:calc(14*var(--u));top:50%;translate:0 -50%}
+.ok{position:absolute;inset:30%;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:calc(19*var(--u));color:#3a2a14;background:radial-gradient(circle at 40% 30%,#fff4dd,#e8c79a 70%,#c9a26f);box-shadow:0 0 0 calc(6*var(--u)) #161413,0 6px 12px #000a}
+.wheel.dim{filter:grayscale(1) brightness(.45)}
+.row{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(8*var(--u))}
+.btn{height:calc(48*var(--u));border-radius:calc(24*var(--u));background:linear-gradient(#373635,#262527);box-shadow:inset 0 1px #fff1,0 3px 4px #0006;display:flex;align-items:center;justify-content:center;gap:calc(6*var(--u));font-size:calc(13.5*var(--u))}
+.btn.gold{background:#ffdaa2;color:#2a1f12;font-weight:700}.btn.ghost{background:#ffffff0d;box-shadow:inset 0 0 0 1px #ffffff1a}
+.vol{display:flex;align-items:center;gap:calc(10*var(--u));height:calc(48*var(--u));border-radius:calc(24*var(--u));background:#ffffff0b;box-shadow:inset 0 0 0 1px #ffffff15;padding:0 calc(16*var(--u))}
+.dots{flex:1;display:flex;gap:calc(3*var(--u))}.dots i{flex:1;height:calc(7*var(--u));border-radius:2px;background:#ffffff22}.dots i.f{background:#ffdaa2}
+.tabs{display:flex;justify-content:space-around;border-top:1px solid #ffffff14;padding-top:calc(10*var(--u));font-size:calc(11.5*var(--u));opacity:.85}
+.tabs span{display:flex;flex-direction:column;align-items:center;gap:calc(3*var(--u))}.tabs .a{color:#ffdaa2}
+.banner{flex:none;border-radius:calc(16*var(--u));padding:calc(10*var(--u)) calc(14*var(--u));background:#ffffff0d;box-shadow:inset 0 0 0 1px #ffffff17;font-size:calc(13*var(--u));line-height:1.45;display:flex;gap:calc(10*var(--u));align-items:center}
+.banner.warn{background:#3a2a17;box-shadow:inset 0 0 0 1px #f1b86655;color:#ffd9a3}.banner.err{background:#3a1d1a;box-shadow:inset 0 0 0 1px #ff8a7055;color:#ffc2b5}.banner.ok{background:#1b3324;box-shadow:inset 0 0 0 1px #7fdca055;color:#c7f0d4}
+.h1{font-size:calc(28*var(--u));font-weight:700;line-height:1.2}.p{font-size:calc(14*var(--u));opacity:.72;line-height:1.5}
+.eb{font-size:calc(12*var(--u));color:#ffdaa2;letter-spacing:.02em}
+.card{border-radius:calc(20*var(--u));background:#ffffff0b;box-shadow:inset 0 0 0 1px #ffffff15;padding:calc(14*var(--u))}
+.li{display:flex;align-items:center;gap:calc(12*var(--u));padding:calc(12*var(--u)) calc(14*var(--u));border-radius:calc(18*var(--u));background:#ffffff0a;box-shadow:inset 0 0 0 1px #ffffff12}
+.li .t{flex:1}.li .t b{display:block;font-size:calc(16*var(--u))}.li .t small{opacity:.6;font-size:calc(12.5*var(--u))}
+.li.sel{background:#ffdaa21f;box-shadow:inset 0 0 0 1.5px #ffdaa2}
+.ico{width:calc(40*var(--u));height:calc(40*var(--u));border-radius:calc(13*var(--u));display:grid;place-items:center;background:#ffffff12;color:#ffdaa2;flex:none}
+.sheet{position:absolute;inset:auto 0 0 0;border-radius:calc(26*var(--u)) calc(26*var(--u)) 0 0;background:#1f1d1c;box-shadow:0 -10px 30px #000a,inset 0 1px #ffffff1a;padding:calc(16*var(--u)) calc(18*var(--u)) calc(22*var(--u));display:flex;flex-direction:column;gap:calc(10*var(--u))}
+.sheet::before{content:"";width:calc(40*var(--u));height:calc(4*var(--u));border-radius:4px;background:#ffffff30;align-self:center}
+.scrim{position:absolute;inset:0;background:#0009}
+.apps{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(9*var(--u))}
+.app{aspect-ratio:1.25;border-radius:calc(16*var(--u));display:grid;place-items:center;font-weight:800;font-size:calc(13*var(--u))}
+.app.pin{box-shadow:0 0 0 calc(2*var(--u)) #ffdaa2}
+.field{height:calc(48*var(--u));border-radius:calc(16*var(--u));background:#0006;box-shadow:inset 0 0 0 1px #ffffff22;display:flex;align-items:center;padding:0 calc(14*var(--u));font-size:calc(14*var(--u));direction:ltr;justify-content:flex-end;color:#f8f0e4cc}
+.seg{display:flex;background:#ffffff0d;border-radius:calc(16*var(--u));padding:calc(3*var(--u))}.seg span{flex:1;text-align:center;padding:calc(8*var(--u));border-radius:calc(13*var(--u));font-size:calc(13*var(--u))}.seg .on{background:#ffdaa2;color:#2a1f12;font-weight:700}
+.bar{height:calc(8*var(--u));border-radius:8px;background:#ffffff1a}.bar i{display:block;height:100%;width:64%;border-radius:8px;background:#ffdaa2}
+.qr{width:calc(150*var(--u));aspect-ratio:1;border-radius:calc(20*var(--u));background:#ffffff10;box-shadow:inset 0 0 0 1px #ffdaa255;display:grid;place-items:center;align-self:center;color:#ffdaa2}
+.qr svg{width:calc(60*var(--u));height:calc(60*var(--u))}
+.toast{position:absolute;left:50%;translate:-50% 0;bottom:calc(140*var(--u));padding:calc(10*var(--u)) calc(16*var(--u));border-radius:999px;background:#2d2a28f2;box-shadow:0 6px 18px #000a,inset 0 0 0 1px #ffffff1a;font-size:calc(13*var(--u));white-space:nowrap}
+.kb{display:grid;grid-template-columns:repeat(10,1fr);gap:calc(4*var(--u))}.kb i{aspect-ratio:.8;border-radius:calc(6*var(--u));background:#ffffff14;font-style:normal;display:grid;place-items:center;font-size:calc(12*var(--u))}
+.shot{aspect-ratio:16/9;border-radius:calc(14*var(--u));background:linear-gradient(160deg,#5b4a3b,#2c2632 60%,#1a1820);position:relative;overflow:hidden;box-shadow:inset 0 0 0 1px #ffffff22}
+.shot::after{content:"22:30";position:absolute;left:8%;top:10%;font-size:calc(16*var(--u));font-weight:300}
+.shot .d{position:absolute;bottom:12%;left:8%;right:8%;display:grid;grid-template-columns:repeat(6,1fr);gap:4%}.shot .d i{aspect-ratio:1;border-radius:20%;background:#ffffff2a}
+.spin{width:calc(54*var(--u));height:calc(54*var(--u));border-radius:50%;border:calc(4*var(--u)) solid #ffffff1a;border-top-color:#ffdaa2;align-self:center}
+.big{flex:1;display:flex;flex-direction:column;justify-content:center;gap:calc(12*var(--u));text-align:center}
+.grab{opacity:.5}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="pw" viewBox="0 0 24 24"><path d="M12 3v8M6.3 6.6a8 8 0 1 0 11.4 0"/></symbol>
+<symbol id="up" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></symbol><symbol id="dn" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+<symbol id="lt" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol><symbol id="rt" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+<symbol id="back" viewBox="0 0 24 24"><path d="M15 8H8.5a4.5 4.5 0 0 0 0 9H17M12 4L8 8l4 4" transform="scale(-1 1) translate(-24 0)"/></symbol>
+<symbol id="home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></symbol>
+<symbol id="pp" viewBox="0 0 24 24"><path d="M5 5l9 7-9 7zM18 5v14"/></symbol>
+<symbol id="minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol><symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="vol" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></symbol>
+<symbol id="mute" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zM17 9l5 6M22 9l-5 6"/></symbol>
+<symbol id="grid" viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></symbol>
+<symbol id="more" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/><circle cx="12" cy="12" r="9.5"/></symbol>
+<symbol id="tv" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 20h8"/></symbol>
+<symbol id="link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol>
+<symbol id="img" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 16l5-5 4 4 3-3 6 6"/><circle cx="16" cy="9" r="1.5"/></symbol>
+<symbol id="vid" viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2.5"/><path d="M16 10l5-3v10l-5-3"/></symbol>
+<symbol id="cam" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+<symbol id="kbd" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="3"/><path d="M7 10h.01M11 10h.01M15 10h.01M8 14h8"/></symbol>
+<symbol id="cast" viewBox="0 0 24 24"><path d="M3 16a5 5 0 0 1 5 5M3 12a9 9 0 0 1 9 9M3 8V6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-5"/></symbol>
+<symbol id="phone" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.6"/><path d="M11 18.5h2"/></symbol>
+<symbol id="upd" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 4v4.5h-4.5"/></symbol>
+<symbol id="edit" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+<symbol id="x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+<symbol id="qr" viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM14 18h2M18 14h2"/></symbol>
+<symbol id="drag" viewBox="0 0 24 24"><path d="M8 6h.01M8 12h.01M8 18h.01M16 6h.01M16 12h.01M16 18h.01"/></symbol>
+<symbol id="pin" viewBox="0 0 24 24"><path d="M12 17v4M8 3h8l-1 6 3 4H6l3-4z"/></symbol>
+<symbol id="moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></symbol>
+<symbol id="guest" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></symbol>
+<symbol id="chev" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></symbol>
+</defs></svg>
+<div id="out"></div>
+<script>
+const I=n=>`<svg><use href="#${n}"/></svg>`;
+const APPS=[['Netflix','#e50914','#fff'],['YouTube','#ff2b2b','#fff'],['Stremio','#5b3df5','#fff'],['Spotify','#1ed760','#06200f'],['Disney+','#123a6b','#fff'],['Apple TV','#111','#fff'],['כאן','#5a1c7a','#fff'],['13+','#141235','#fff'],['VLC','#f57c00','#fff']];
+const topBar=(room='סלון',dot='',pwOn=false)=>`<div class="top"><div class="room"><i class="${dot}"></i>${room}<svg style="opacity:.6"><use href="#chev"/></svg></div><div class="pw ${pwOn?'on':''}">${I('pw')}</div></div>`;
+const chips=(on=-1)=>`<div class="chips">${['Netflix','YouTube','Stremio'].map((a,i)=>`<div class="chip ${i==on?'on':''}">${a}</div>`).join('')}<div class="chip">${I('grid')}</div></div>`;
+const wheel=(dim)=>`<div class="wheelbox"><div class="wheel ${dim?'dim':''}"><b class="u">${I('up')}</b><b class="d">${I('dn')}</b><b class="l">${I('lt')}</b><b class="r">${I('rt')}</b><div class="ok">אישור</div></div></div>`;
+const row=()=>`<div class="row"><div class="btn">${I('back')}</div><div class="btn">${I('home')}</div><div class="btn" style="color:#ffdaa2">${I('pp')}</div></div>`;
+const vol=(n=6,mute)=>`<div class="vol">${I('minus')}<div class="dots">${Array.from({length:16},(_,i)=>`<i class="${i<n&&!mute?'f':''}"></i>`).join('')}</div>${I('plus')}<span style="color:${mute?'#ff9b82':'inherit'}">${I(mute?'mute':'vol')}</span></div>`;
+const tabs=(a=0)=>`<div class="tabs">${[['grid','אפליקציות'],['more','שליחה'],['edit','עריכה'],['phone','מכשירים']].map(([i,l],k)=>`<span class="${k==a?'a':''}">${I(i)}${l}</span>`).join('')}</div>`;
+const remote=(extra='',o={})=>`${topBar(o.room,o.dot,o.pwOn)}${o.banner||''}${o.noChips?'':chips(o.chip)}${wheel(o.dim)}${row()}${vol(o.vol,o.mute)}${tabs(o.tab??-1)}${extra}`;
+const appTile=([n,b,c],pin)=>`<div class="app ${pin?'pin':''}" style="background:${b};color:${c}">${n}</div>`;
+const sheet=(inner,base)=>`${base}<div class="scrim"></div><div class="sheet">${inner}</div>`;
+const li=(ic,t,s,sel,end='')=>`<div class="li ${sel?'sel':''}"><div class="ico">${I(ic)}</div><div class="t"><b>${t}</b><small>${s}</small></div>${end}</div>`;
+const base=remote('',{tab:-1});
+
+const S=[
+['א. התחברות (פעם אחת בכל טלפון)','סורקים את הקוד בטלוויזיה, לוחצים אחת, וזהו.',[
+ ['סריקה מהטלוויזיה',`<div class="big"><div class="eb">חיבור לטלוויזיה</div><div class="qr">${I('qr')}</div><div class="h1">סרקו את הקוד במסך</div><div class="p">פותחים במסך: הגדרות ← טלפון ← חיבור טלפון</div></div><div class="btn ghost">${I('kbd')}אין מצלמה? הקלדת קוד</div>`],
+ ['הקלדת קוד',`<div class="eb">חיבור לטלוויזיה</div><div class="h1">הקלידו את הקוד</div><div class="p">8 הספרות שמופיעות בטלוויזיה</div><div class="field" style="justify-content:center;letter-spacing:.3em;font-size:calc(22*var(--u))">4821 07_</div><div style="flex:1"></div><div class="btn gold">חיבור</div>`],
+ ['מתחברים',`<div class="big"><div class="spin"></div><div class="h1">מתחברים…</div><div class="p">זה לוקח כמה שניות</div></div>`],
+ ['מחובר',`<div class="big"><div class="pw on" style="align-self:center;width:calc(76*var(--u));height:calc(76*var(--u))">${I('check')}</div><div class="h1">מחובר לסלון</div><div class="p">מעכשיו הטלפון הוא השלט</div></div><div class="btn gold">לשלט</div>`],
+ ['הקוד פג או נדחה',`<div class="big"><div class="pw" style="align-self:center;width:calc(76*var(--u));height:calc(76*var(--u))">${I('x')}</div><div class="h1">הקוד פג</div><div class="p">פתחו שוב את הקוד בטלוויזיה וסרקו מחדש</div></div><div class="btn gold">${I('qr')}סריקה מחדש</div>`],
+]],
+['ב. השלט עצמו','המסך הראשי. כל הכפתורים במקום קבוע, כדי שאפשר יהיה להפעיל בלי להסתכל.',[
+ ['מסך הבית בטלוויזיה',remote('',{})],
+ ['בתוך אפליקציה (Netflix פתוחה)',remote('',{chip:0,banner:`<div class="banner"><span style="color:#ffdaa2">${I('tv')}</span>כרגע בטלוויזיה: Netflix</div>`,noChips:true})],
+ ['השתקה',remote('',{mute:true})],
+ ['טלוויזיה כבויה',`${topBar('סלון','off')}<div class="big"><div class="pw" style="align-self:center;width:calc(120*var(--u));height:calc(120*var(--u))"><svg style="width:45%;height:45%"><use href="#pw"/></svg></div><div class="h1">הטלוויזיה כבויה</div><div class="p">לחיצה אחת מדליקה אותה</div></div><div class="btn gold">הדלקה</div>${tabs()}`],
+ ['כיבוי (לחיצה ארוכה)',remote(`<div class="toast">${I('moon')} מכבים את הסלון…</div>`,{pwOn:true})],
+ ['חלון אישור פתוח בטלוויזיה',remote('',{banner:`<div class="banner warn">${I('tv')}יש חלון אישור בטלוויזיה. אשרו בשלט הרגיל</div>`,dim:true,noChips:true})],
+ ['אין חיבור',remote('',{dot:'warn',banner:`<div class="banner err">${I('x')}אין חיבור לטלוויזיה · מנסים שוב</div>`,dim:true,noChips:true})],
+ ['פקודה בוצעה (חיווי קצר)',remote(`<div class="toast">${I('check')} YouTube נפתח</div>`,{chip:1})],
+]],
+['ג. חדרים','החדר הפעיל תמיד למעלה. לחיצה על שם החדר מחליפה.',[
+ ['החלפת חדר',sheet(`<div class="eb">החדרים שלי</div>${li('tv','סלון','מחובר · Netflix',true,`<span style="color:#ffdaa2">${I('check')}</span>`)}${li('tv','חדר שינה','כבויה · לחיצה מדליקה',false)}${li('tv','חדר ילדים','לא זמין כרגע',false)}`,base)],
+ ['אין חדרים',`${topBar('מסך','off')}<div class="big"><div class="h1">אין חדרים זמינים</div><div class="p">הטלפון מחובר, אבל עוד לא קיבל גישה לאף חדר</div></div><div class="btn gold">${I('qr')}חיבור חדר</div>`],
+]],
+['ד. אפליקציות','השורה העליונה בשלט היא קיצורים. הכפתור הרביעי פותח את כל האפליקציות.',[
+ ['כל האפליקציות',sheet(`<div class="eb">אפליקציות · סלון</div><div class="apps">${APPS.map(a=>appTile(a)).join('')}</div>`,base)],
+ ['עריכת הבית',`<div class="top"><div class="room">עריכת הבית</div><div class="btn ghost" style="height:calc(40*var(--u));padding:0 calc(14*var(--u))">סיום</div></div><div class="p">גוררים לסידור. המסומנות מופיעות בשלט ובטלוויזיה</div>${APPS.slice(0,6).map((a,i)=>`<div class="li"><span class="grab">${I('drag')}</span><div class="app" style="width:calc(44*var(--u));aspect-ratio:1;background:${a[1]};color:${a[2]};font-size:calc(9*var(--u))">${a[0].slice(0,3)}</div><div class="t"><b>${a[0]}</b></div><span style="color:${i<3?'#ffdaa2':'#ffffff40'}">${I(i<3?'pin':'check')}</span></div>`).join('')}`],
+ ['תצוגת מסך הבית',`<div class="top"><div class="room">תצוגת הבית</div><div class="pw" style="background:#ffffff12;color:#f8f0e4;box-shadow:none">${I('x')}</div></div><div class="shot"><div class="d">${'<i></i>'.repeat(6)}</div></div><div class="p">כך נראה מסך הבית בסלון עכשיו</div><div class="btn ghost">${I('upd')}רענון</div>`],
+]],
+['ה. שליחה לטלוויזיה','כל מה שעובר מהטלפון למסך, במקום אחד.',[
+ ['תפריט שליחה',sheet(`<div class="eb">שליחה לסלון</div><div class="apps">${[['link','קישור'],['img','תמונה'],['vid','סרטון'],['cast','שיקוף מסך'],['kbd','הקלדה'],['cam','צילום מסך']].map(([i,l])=>`<div class="app" style="background:#ffffff0d;box-shadow:inset 0 0 0 1px #ffffff17;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(6*var(--u));color:#f8f0e4;font-weight:500"><span style="color:#ffdaa2">${I(i)}</span>${l}</div>`).join('')}</div>`,base)],
+ ['קישור',`${topBar()}<div class="eb">שליחת קישור</div><div class="field">https://youtu.be/…</div><div class="seg"><span class="on">אוטומטי</span><span>נגן</span><span>דפדפן</span></div><div class="p">YouTube ו־Netflix נפתחים באפליקציה שלהם</div><div style="flex:1"></div><div class="btn gold">${I('link')}שליחה לסלון</div>`],
+ ['תמונה או סרטון בדרך',`${topBar()}<div class="eb">שליחת סרטון</div><div class="card"><div class="shot" style="aspect-ratio:16/10"></div><div style="height:calc(12*var(--u))"></div><div class="bar"><i></i></div><div class="p" style="margin-top:calc(6*var(--u))">מעביר… 64%</div></div><div style="flex:1"></div><div class="btn ghost">ביטול</div>`],
+ ['מוצג בטלוויזיה',`${topBar()}<div class="banner ok">${I('check')}התמונה מוצגת בסלון</div><div class="shot"></div><div class="p">מעבירים תמונות בחצים של השלט</div><div style="flex:1"></div><div class="btn">${I('img')}לשים כרקע הבית</div><div class="btn gold">${I('x')}סגירה בטלוויזיה</div>`],
+ ['הקלדה',`${topBar()}<div class="eb">הקלדה בטלוויזיה</div><div class="field" style="direction:rtl;justify-content:flex-start">אבא|</div><div class="p">הטקסט מופיע בשדה שפתוח בטלוויזיה</div><div style="flex:1"></div><div class="kb">${'קראטוןםפשדגכעיחלךףזסבהנמצתץ'.split('').slice(0,30).map(c=>`<i>${c}</i>`).join('')}</div><div class="btn gold">שליחה</div>`],
+ ['שיקוף מסך',`${topBar()}<div class="big"><div class="ico" style="align-self:center;width:calc(90*var(--u));height:calc(90*var(--u));border-radius:50%">${I('cast')}</div><div class="h1">שיקוף מסך</div><div class="p">מה שעל הטלפון יופיע בסלון</div></div><div class="btn gold">התחלה</div><div class="btn ghost">ביטול</div>`],
+]],
+['ו. מכשירים ועדכונים','רק לבעלים. בני משפחה ואורחים לא רואים את זה.',[
+ ['מכשירים',`<div class="top"><div class="room">מכשירים</div></div>${li('phone','האייפון שלי','בעלים · הטלפון הזה',true)}${li('phone','אייפון של נועה','שלט משפחתי · בלי הגדרות',false)}${li('guest','אורח','קישור אחד בלבד · פג בעוד שעה',false,`<span style="color:#ff9b82">${I('x')}</span>`)}<div style="flex:1"></div><div class="btn gold">${I('qr')}חיבור טלפון נוסף</div><div class="btn ghost" style="color:#ff9b82">התנתקות מהטלפון הזה</div>`],
+ ['עדכונים',`<div class="top"><div class="room">עדכונים</div></div>${li('tv','סלון','מסך 1.2.1 · מעודכן',false,`<span style="color:#7fdca0">${I('check')}</span>`)}${li('tv','חדר שינה','יש גרסה חדשה 1.2.2',true,`<span style="color:#ffdaa2">${I('upd')}</span>`)}<div class="banner">${I('tv')}ההתקנה עצמה מאושרת בשלט הרגיל בטלוויזיה</div><div style="flex:1"></div><div class="btn gold">${I('upd')}עדכון חדר שינה</div>`],
+]],
+['ז. אורח','חבר שסרק קוד אורח. רק שליחת קישור או תמונה, שבעל הבית מאשר במסך.',[
+ ['מסך אורח',`${topBar('סלון','')}<div class="banner">${I('guest')}גישת אורח · שליחה אחת באישור בטלוויזיה</div><div class="apps" style="grid-template-columns:1fr 1fr">${[['link','קישור'],['img','תמונה']].map(([i,l])=>`<div class="app" style="aspect-ratio:1;background:#ffffff0d;box-shadow:inset 0 0 0 1px #ffffff17;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(8*var(--u));color:#f8f0e4;font-weight:500;font-size:calc(15*var(--u))"><span style="color:#ffdaa2">${I(i)}</span>${l}</div>`).join('')}</div><div style="flex:1"></div>`],
+ ['ממתין לאישור',`${topBar()}<div class="big"><div class="spin"></div><div class="h1">ממתין לאישור</div><div class="p">בעל הבית צריך ללחוץ OK בשלט של הטלוויזיה</div></div><div class="btn ghost">ביטול</div>`],
+]],
+];
+document.getElementById('out').innerHTML=S.map(([t,lead,fr])=>`<h2>${t}</h2><p class="lead">${lead}</p><div class="grid">${fr.map(([c,h])=>`<div><div class="cap">${c}</div><div class="ph"><div class="s">${h}</div></div></div>`).join('')}</div>`).join('');
+</script></body></html>

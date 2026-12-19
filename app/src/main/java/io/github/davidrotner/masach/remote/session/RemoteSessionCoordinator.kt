@@ -308,7 +308,9 @@ class RemoteSessionCoordinator(
 
     @Synchronized
     fun handleCommand(command: ServerMessage.Command, now: Instant = now()) {
-        val decision = gate.handle(command, now)
+        // Remote input has a two-second TTL. Compare it on the authenticated
+        // hub timeline even when the TV wall clock runs ahead.
+        val decision = gate.handle(command, serverAlignedNow(now))
         when (decision) {
             is GateDecision.Command -> {
                 transport.acknowledgeCommand(decision.terminal)
@@ -813,7 +815,7 @@ class RemoteSessionCoordinator(
         val effects = screenshots.handleRequest(
             request,
             now,
-            screenshotContext(allowLocalFieldForRequest = true),
+            screenshotContext(allowLocalFieldForRequest = request.approvalMode != io.github.davidrotner.masach.remote.screenshots.ScreenshotContract.OWNER_MODE),
         )
         if (effects.any { it is ScreenshotEffect.ShowApproval }) {
             // A valid Home-only approval blurs the nickname field before the

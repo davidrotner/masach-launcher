@@ -5,14 +5,22 @@
   "$defs": {
     "VisibleAppCatalogEntry": {
       "type": "object",
-      "required": ["packageId", "label"],
+      "required": [
+        "packageId",
+        "label"
+      ],
       "properties": {
-        "packageId": {"$ref": "common.schema.json#/$defs/PackageName"},
+        "packageId": {
+          "$ref": "common.schema.json#/$defs/PackageName"
+        },
         "label": {
           "type": "string",
           "minLength": 1,
           "maxLength": 128,
           "pattern": "^[^\\u0000-\\u001F\\u007F]+$"
+        },
+        "icon": {
+          "$ref": "#/$defs/AppIconDataUri"
         }
       },
       "additionalProperties": false
@@ -29,15 +37,31 @@
         "visibleApps"
       ],
       "properties": {
-        "type": {"const": "app.catalog"},
-        "protocolVersion": {"$ref": "common.schema.json#/$defs/ProtocolVersion"},
-        "deviceId": {"$ref": "common.schema.json#/$defs/OpaqueId"},
-        "instanceId": {"$ref": "common.schema.json#/$defs/OpaqueId"},
-        "catalogRevision": {"type": "integer", "minimum": 0, "maximum": 2147483647},
-        "reportedAt": {"$ref": "common.schema.json#/$defs/Timestamp"},
+        "type": {
+          "const": "app.catalog"
+        },
+        "protocolVersion": {
+          "$ref": "common.schema.json#/$defs/ProtocolVersion"
+        },
+        "deviceId": {
+          "$ref": "common.schema.json#/$defs/OpaqueId"
+        },
+        "instanceId": {
+          "$ref": "common.schema.json#/$defs/OpaqueId"
+        },
+        "catalogRevision": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647
+        },
+        "reportedAt": {
+          "$ref": "common.schema.json#/$defs/Timestamp"
+        },
         "visibleApps": {
           "type": "array",
-          "items": {"$ref": "#/$defs/VisibleAppCatalogEntry"},
+          "items": {
+            "$ref": "#/$defs/VisibleAppCatalogEntry"
+          },
           "maxItems": 512,
           "uniqueItems": true
         }
@@ -46,13 +70,25 @@
     },
     "AppCatalogSnapshot": {
       "type": "object",
-      "required": ["revision", "reportedAt", "visibleApps"],
+      "required": [
+        "revision",
+        "reportedAt",
+        "visibleApps"
+      ],
       "properties": {
-        "revision": {"type": "integer", "minimum": 0, "maximum": 2147483647},
-        "reportedAt": {"$ref": "common.schema.json#/$defs/Timestamp"},
+        "revision": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647
+        },
+        "reportedAt": {
+          "$ref": "common.schema.json#/$defs/Timestamp"
+        },
         "visibleApps": {
           "type": "array",
-          "items": {"$ref": "#/$defs/VisibleAppCatalogEntry"},
+          "items": {
+            "$ref": "#/$defs/VisibleAppCatalogEntry"
+          },
           "maxItems": 512,
           "uniqueItems": true
         }
@@ -61,38 +97,115 @@
     },
     "AppCatalogResponse": {
       "type": "object",
-      "required": ["protocolVersion", "deviceId", "availability", "catalog"],
+      "required": [
+        "protocolVersion",
+        "deviceId",
+        "availability",
+        "catalog"
+      ],
       "properties": {
-        "protocolVersion": {"$ref": "common.schema.json#/$defs/ProtocolVersion"},
-        "deviceId": {"$ref": "common.schema.json#/$defs/OpaqueId"},
-        "availability": {"type": "string", "enum": ["available", "unknown"]},
+        "protocolVersion": {
+          "$ref": "common.schema.json#/$defs/ProtocolVersion"
+        },
+        "deviceId": {
+          "$ref": "common.schema.json#/$defs/OpaqueId"
+        },
+        "availability": {
+          "type": "string",
+          "enum": [
+            "available",
+            "unknown"
+          ]
+        },
         "catalog": {
           "oneOf": [
-            {"$ref": "#/$defs/AppCatalogSnapshot"},
-            {"type": "null"}
+            {
+              "$ref": "#/$defs/AppCatalogSnapshot"
+            },
+            {
+              "type": "null"
+            }
           ]
         }
       },
       "allOf": [
         {
           "if": {
-            "properties": {"availability": {"const": "available"}},
-            "required": ["availability"]
+            "properties": {
+              "availability": {
+                "const": "available"
+              }
+            },
+            "required": [
+              "availability"
+            ]
           },
           "then": {
-            "properties": {"catalog": {"$ref": "#/$defs/AppCatalogSnapshot"}}
+            "properties": {
+              "catalog": {
+                "$ref": "#/$defs/AppCatalogSnapshot"
+              }
+            }
           }
         },
         {
           "if": {
-            "properties": {"availability": {"const": "unknown"}},
-            "required": ["availability"]
+            "properties": {
+              "availability": {
+                "const": "unknown"
+              }
+            },
+            "required": [
+              "availability"
+            ]
           },
           "then": {
-            "properties": {"catalog": {"type": "null"}}
+            "properties": {
+              "catalog": {
+                "type": "null"
+              }
+            }
           }
         }
       ],
+      "additionalProperties": true
+    },
+    "AppIconDataUri": {
+      "description": "Small launcher icon as a PNG data URI (TV-rendered, at most 96x96). Display only.",
+      "type": "string",
+      "maxLength": 24576,
+      "pattern": "^data:image/png;base64,[A-Za-z0-9+/]+={0,2}$"
+    },
+    "AppIconMessage": {
+      "type": "object",
+      "required": [
+        "type",
+        "protocolVersion",
+        "deviceId",
+        "instanceId",
+        "packageId",
+        "icon"
+      ],
+      "properties": {
+        "type": {
+          "const": "app.icon"
+        },
+        "protocolVersion": {
+          "$ref": "common.schema.json#/$defs/ProtocolVersion"
+        },
+        "deviceId": {
+          "$ref": "common.schema.json#/$defs/OpaqueId"
+        },
+        "instanceId": {
+          "$ref": "common.schema.json#/$defs/OpaqueId"
+        },
+        "packageId": {
+          "$ref": "common.schema.json#/$defs/PackageName"
+        },
+        "icon": {
+          "$ref": "#/$defs/AppIconDataUri"
+        }
+      },
       "additionalProperties": true
     }
   }

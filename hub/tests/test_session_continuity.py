@@ -3,12 +3,17 @@ from __future__ import annotations
 import asyncio
 import json
 import unittest
+from datetime import timedelta
+from unittest.mock import patch
+
+from hub.util import now_dt, parse_iso
 
 from hub.config import Timing
 from hub.crypto import pairing_transcript
 from hub.tests.support import (
     HubEnv,
     gen_key_jwk,
+    heartbeat_payload,
     home_state,
     sign_proof,
 )
@@ -84,6 +89,89 @@ class SessionContinuityTest(unittest.IsolatedAsyncioTestCase):
                 "action": "openLink", "params": {"url": LINK_URL, "openMode": "auto"},
             },
         )
+
+    async def test_new_tv_process_resets_only_its_own_state_revision(self):
+        env = self.env
+        await env.open_tv_ws(self.tv1, state_revision=83)
+        await env.open_tv_ws(self.tv2, state_revision=42)
+        self.tv1["instance_id"] = "instance_tv_restart_01"
+        ws = await env.open_tv_ws(self.tv1, send_state=False)
+        def snapshot(tv):
+            return env.server.store.fetchone(
+                "SELECT state_json, state_revision FROM devices WHERE id=?", (tv["device_id"],))
+        self.assertIsNone(snapshot(self.tv1)["state_json"])
+        await ws.send_json(home_state(self.tv1["device_id"], self.tv1["instance_id"], revision=1))
+        await ws.send_json(heartbeat_payload(self.tv1["device_id"], self.tv1["instance_id"], state_revision=1))
+        self.assertEqual((await ws.receive_json(timeout=2))["type"], "heartbeat.ack")
+        self.assertEqual(snapshot(self.tv1)["state_revision"], 1)
+        self.assertEqual(snapshot(self.tv2)["state_revision"], 42)
+
+    async def test_owner_reopens_after_years_then_disconnects(self):
+        env = self.env
+        env.server.hub.timing = Timing(owner_session_days=-1)
+        first = await env.pair_browser(self.tv1)
+        self.assertIn("Expires=", first["cookie_header"])
+        second = await env.pair_browser(self.tv2, existing_cookie=first["cookie"])
+        self.assertIn("Expires=", second["cookie_header"])
+        cookie = second["cookie"]
+        with patch("hub.service.now_dt", return_value=now_dt() + timedelta(days=3650)):
+            status, body, _, cookies = await env.request("GET", "/v1/session", cookie=cookie)
+            self.assertEqual(status, 200)
+            self.assertEqual(len(body["grants"]), 2)
+            self.assertIn("Expires=", cookies[0])
+            status, *_ = await env.request("DELETE", "/v1/session", cookie=cookie,
+                                           origin=env.config.public_origin, csrf=body["csrfToken"])
+            self.assertEqual(status, 200)
+            status, *_ = await env.request("GET", "/v1/session", cookie=cookie)
+            self.assertEqual(status, 401)
+
+    async def test_private_owner_adds_second_room_after_94_minutes(self):
+        env = self.env
+        env.server.hub.timing = Timing(owner_session_days=7)
+        first = await env.pair_browser(self.tv1)
+        self.assertIn("Max-Age=", first["cookie_header"])
+        start = now_dt()
+        with patch("hub.service.now_dt", return_value=start + timedelta(minutes=94)):
+            second = await env.pair_browser(self.tv2, existing_cookie=first["cookie"])
+            self.assertEqual(len(second["session"]["grants"]), 2)
+            self.assertNotEqual(first["cookie"], second["cookie"])
+            self.assertIn("Max-Age=", second["cookie_header"])
+            row = env.server.store.fetchone("SELECT * FROM sessions")
+            self.assertEqual(parse_iso(row["absolute_expires_at"]) - parse_iso(row["created_at"]),
+                             timedelta(days=30))
+        with patch("hub.service.now_dt", return_value=start + timedelta(days=8)):
+            status, *_ = await env.request("GET", "/v1/session", cookie=second["cookie"])
+            self.assertEqual(status, 401)
+
+    async def test_one_day_owner_cookie_and_guest_isolation(self):
+        env = self.env
+        env.server.hub.timing = Timing(owner_session_days=1)
+        owner = await env.pair_browser(self.tv1)
+        header = owner["cookie_header"]
+        self.assertIn("Secure; HttpOnly; SameSite=Strict; Path=/; Max-Age=", header)
+        self.assertAlmostEqual(int(header.split("Max-Age=")[1]), 7 * 86400, delta=1)
+        guest = await env.pair_browser(self.tv2, "guest_share")
+        self.assertNotIn("Max-Age=", guest["cookie_header"])
+        with patch("hub.service.now_dt", return_value=now_dt() + timedelta(minutes=94)):
+            status, *_ = await env.request("GET", "/v1/session", cookie=owner["cookie"])
+            self.assertEqual(status, 200)
+            status, *_ = await env.request("GET", "/v1/session", cookie=guest["cookie"])
+            self.assertEqual(status, 401)
+
+    async def test_family_and_mixed_sessions_keep_short_limits(self):
+        env = self.env
+        env.server.hub.timing = Timing(owner_session_days=-1)
+        first = await env.pair_browser(self.tv1)
+        mixed = await env.pair_browser(self.tv2, "family_remote", existing_cookie=first["cookie"])
+        self.assertNotIn("Expires=", mixed["cookie_header"])
+        self.assertNotIn("Max-Age=", mixed["cookie_header"])
+        family = await env.pair_browser(self.tv3, "family_remote")
+        self.assertNotIn("Max-Age=", family["cookie_header"])
+        for row in env.server.store.fetchall("SELECT * FROM sessions"):
+            self.assertLessEqual(parse_iso(row["absolute_expires_at"]) - parse_iso(row["last_activity_at"]),
+                                 timedelta(hours=12))
+            self.assertLessEqual(parse_iso(row["idle_expires_at"]) - parse_iso(row["last_activity_at"]),
+                                 timedelta(minutes=30))
 
     async def test_second_room_continuity_rotates_session_and_csrf(self) -> None:
         env = self.env

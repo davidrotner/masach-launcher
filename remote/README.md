@@ -1,5 +1,7 @@
 # Masach Remote — ממשק דפדפן סטטי (2.0)
 
+> 18.12.2026 · [חיבור טלפון](../docs/agent/DECISIONS.md) מתבצע בסריקה ובאישור בטלפון. תיאור הצימוד הידני להלן מתייחס לתהליך הקודם. [בדיקות 2.0](../docs/agent/MASACH-2.0-ACCEPTANCE.md)
+
 ממשק Same-Origin קליל ל־Safari במובייל (וגם לדפדפן שולחני) שנטען ישירות מה־hub, בלי סקריפטים חיצוניים, בלי כלי build ובלי תלויות npm. ברירת המחדל עברית RTL; יש מתג מלא לאנגלית LTR. השפה נשמרת ב־`localStorage` תחת `masach.lang` בלבד — אין שם טוקנים, קודים או נתוני חדר.
 
 > הכתיבה כאן היא של שכבת הלקוח בלבד. ה־hub חייב להגיש את הקבצים הסטטיים Same-Origin תחת `/` ואת `/pair`, ולאכוף את חוזי v1 (עוגיית `__Host-masach_session`, Host/Origin/CSRF, `Cache-Control: no-store`, TLS תקף). ראה `contracts/README.md`.

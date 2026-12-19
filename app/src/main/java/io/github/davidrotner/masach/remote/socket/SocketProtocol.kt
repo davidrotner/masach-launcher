@@ -244,7 +244,7 @@ object SocketWireParser {
         if (role != CommandRole.ROOM_OWNER) throw SocketParseException(SocketParseFailure.INVALID_FIELD)
         val grantId = root.requiredOpaqueId("grantId")
         val approvalMode = root.requiredString("approvalMode")
-        if (approvalMode != ScreenshotContract.APPROVAL_MODE) {
+        if (approvalMode != ScreenshotContract.APPROVAL_MODE && approvalMode != ScreenshotContract.OWNER_MODE) {
             throw SocketParseException(SocketParseFailure.INVALID_FIELD)
         }
         val captureScope = root.requiredString("captureScope")
@@ -787,6 +787,27 @@ object SocketMessages {
         return text
     }
 
+    private val ICON_DATA_URI = Regex("^data:image/png;base64,[A-Za-z0-9+/]+={0,2}$")
+    const val MAX_ICON_DATA_URI = 24576
+
+    fun appIconJson(deviceId: String, instanceId: String, packageId: String, icon: String): String {
+        require(SocketContract.isOpaqueId(deviceId)) { "deviceId" }
+        require(SocketContract.isOpaqueId(instanceId)) { "instanceId" }
+        if (!CommandContract.isPackageName(packageId) || icon.length > MAX_ICON_DATA_URI ||
+            !ICON_DATA_URI.matches(icon)
+        ) {
+            throw SocketParseException(SocketParseFailure.INVALID_FIELD)
+        }
+        return PairingJson.stringify(JsonValue.Obj(linkedMapOf(
+            "type" to JsonValue.Str("app.icon"),
+            "protocolVersion" to JsonValue.Str(SocketContract.PROTOCOL_VERSION),
+            "deviceId" to JsonValue.Str(deviceId),
+            "instanceId" to JsonValue.Str(instanceId),
+            "packageId" to JsonValue.Str(packageId),
+            "icon" to JsonValue.Str(icon),
+        )))
+    }
+
     fun screenshotResultJson(
         deviceId: String,
         instanceId: String,
@@ -982,7 +1003,7 @@ object SocketMessages {
                             "maxBytes" to numberJson(shot.maxBytes.toLong()),
                             "maxWidth" to numberJson(shot.maxWidth.toLong()),
                             "maxHeight" to numberJson(shot.maxHeight.toLong()),
-                            "requiresPhysicalApprovalPerCapture" to JsonValue.Bool(true),
+                            "requiresPhysicalApprovalPerCapture" to JsonValue.Bool(shot.requiresPhysicalApprovalPerCapture),
                             "homeWindowOnly" to JsonValue.Bool(true),
                         )
                     ),

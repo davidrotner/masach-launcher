@@ -1,5 +1,5 @@
-import { createApi, newRequestId } from './api.js?v=3';
-import { beginBrowserPairing, readPairCodeFromHash, validatePairingCode } from './pairing.js?v=5';
+import { createApi, newRequestId } from './api.js?v=6';
+import { beginBrowserPairing, readPairCodeFromHash, validatePairingCode } from './pairing.js?v=6';
 import { validateLinkUrl } from './link-policy.js';
 import {
   IMAGE_TRANSFER_HEADER_BYTES,
@@ -11,6 +11,7 @@ import {
   canLoadApps,
   canManageGrants,
   canOpenApps,
+  homeMode,
   canOpenMediaPanel,
   canRequestAppOpen,
   canRequestScreenshot,
@@ -64,19 +65,19 @@ import {
   pollTransferVerification,
   runTransferUpload,
 } from './media.js';
-import { formatCountdown, translate } from './i18n.js?v=5';
+import { formatCountdown, translate } from './i18n.js?v=6';
 import {
   presentFeedback,
   renderApp,
   renderAppsCardOnly,
-  renderLocalToolsCardsOnly,
+  renderFieldTypingCard, renderScreenshotCard,
   renderMediaPanelOnly,
   renderProfileEditorPreviewOnly,
   renderStatusCardOnly,
   renderTrustPanelOnly,
   renderUpdatePanelOnly,
   esc,
-} from './ui.js?v=5';
+} from './ui.js?v=6';
 
 const app = document.getElementById('app');
 const announcer = document.getElementById('announcer');
@@ -390,6 +391,8 @@ function hasDeviceRead(session = state.session) {
 
 function resetRoomRuntime() {
   roomEpoch += 1;
+  state.homeBusy = state.homeError = false;
+  state.powerNote = null;
   localFieldEpoch += 1;
   screenshotEpoch += 1;
   resetMediaRuntime();
@@ -978,6 +981,16 @@ function patchDpadControls(device, grant) {
   for (const btn of buttons) {
     btn.disabled = !enabled;
   }
+  const volumeRow = app.querySelector('.volume-row');
+  if (volumeRow) {
+    const canVolume = Boolean(device.pairedHome) && grant?.role === 'room_owner';
+    volumeRow.hidden = !canVolume;
+    for (const btn of volumeRow.querySelectorAll('button')) {
+      btn.disabled = !canVolume || status.kind !== 'active';
+    }
+  }
+  const homeBtn = app.querySelector('.key-row [data-action="go-home"]');
+  if (homeBtn) homeBtn.disabled = state.homeBusy || !homeMode(grant, device);
   const notice = app.querySelector('[data-slot="dpad-disabled"]');
   if (notice) {
     notice.hidden = enabled;
@@ -988,8 +1001,8 @@ function patchDpadControls(device, grant) {
 function patchAppsControls(device, grant) {
   const status = deriveRoomStatus(device);
   const role = grant?.role || device.access?.role;
-  const canOpen = canOpenApps(grant, device, status) && role !== 'guest_share';
-  const enabled = canOpen && !state.appsBusy;
+  const canOpen = (canOpenApps(grant, device, status) || homeMode(grant, device) === 'home') && role !== 'guest_share';
+  const enabled = canOpen && !state.appsBusy && !state.homeBusy;
   const buttons = app.querySelectorAll('.app-btn');
   for (const btn of buttons) btn.disabled = !enabled;
   const notice = app.querySelector('[data-slot="apps-disabled"]');
@@ -1082,7 +1095,8 @@ function patchLocalTools() {
   const device = activeDevice();
   const grant = activeGrant(device);
   if (!device || !grant) return;
-  replaceInner('[data-slot="local-tools"]', renderLocalToolsCardsOnly(state, device, grant));
+  replaceInner('[data-slot="local-tools"]', renderFieldTypingCard(state, device, grant));
+  replaceInner('[data-slot="home-preview"]', renderScreenshotCard(state, device, grant));
 }
 
 function handleFieldSubmit(event) {
@@ -1156,7 +1170,7 @@ async function handleRequestScreenshot() {
   const requestId = newRequestId('shot');
   state.localTools.screenshot = {
     busy: true, requestId: null, status: null,
-    feedback: { tone: 'pending', key: 'screenshot.requesting' }, image: null,
+    feedback: { tone: 'pending', key: cap.requiresPhysicalApprovalPerCapture ? 'screenshot.requesting' : 'screenshot.fetching' }, image: null,
   };
   patchLocalTools();
   let receipt;
@@ -1186,13 +1200,13 @@ async function handleRequestScreenshot() {
   }
   state.localTools.screenshot = {
     busy: true, requestId, status: { status: 'pending_approval' },
-    feedback: { tone: 'pending', key: 'screenshot.pendingApproval' }, image: null,
+    feedback: { tone: 'pending', key: cap.requiresPhysicalApprovalPerCapture ? 'screenshot.pendingApproval' : 'screenshot.fetching' }, image: null,
   };
   patchLocalTools();
-  await pollScreenshotStatus(device.id, requestId, epoch);
+  await pollScreenshotStatus(device.id, requestId, epoch, cap);
 }
 
-async function pollScreenshotStatus(deviceId, requestId, epoch) {
+async function pollScreenshotStatus(deviceId, requestId, epoch, cap) {
   const started = Date.now();
   const maxMs = 45000;
   let consecutiveErrors = 0;
@@ -1232,7 +1246,7 @@ async function pollScreenshotStatus(deviceId, requestId, epoch) {
     if (parsed.status === 'pending_approval') {
       state.localTools.screenshot = {
         busy: true, requestId, status: parsed,
-        feedback: { tone: 'pending', key: 'screenshot.pendingApproval' }, image: null,
+        feedback: { tone: 'pending', key: cap.requiresPhysicalApprovalPerCapture ? 'screenshot.pendingApproval' : 'screenshot.fetching' }, image: null,
       };
       patchLocalTools();
       // eslint-disable-next-line no-await-in-loop
@@ -2409,12 +2423,103 @@ function handleStopPlayback() {
   enqueueCommand({ kind: 'stop', action: 'stopPlayback', params: {} });
 }
 
+async function sleepTv() {
+  const device = activeDevice();
+  if (!device?.pairedHome || state.homeBusy || activeGrant()?.role !== 'room_owner'
+      || deriveRoomStatus(device).kind !== 'active') return;
+  const epoch = roomEpoch;
+  state.homeBusy = true;
+  state.powerNote = null;
+  patchRemoteLive();
+  try {
+    await api.requestHome(device.id, 'sleep');
+    if (epoch !== roomEpoch) return;
+    state.powerNote = 'remote.sleepSent';
+    await sleep(1000);
+    if (epoch === roomEpoch) await loadDevices({ silent: true });
+  } catch {
+    if (epoch === roomEpoch) state.powerNote = 'remote.homeFailed';
+  } finally {
+    if (epoch === roomEpoch) {
+      state.homeBusy = false;
+      if (state.screen === 'remote') patchRemoteLive();
+      window.setTimeout(() => {
+        if (epoch !== roomEpoch) return;
+        state.powerNote = null;
+        if (state.screen === 'remote') patchRemoteLive();
+      }, 4500);
+    }
+  }
+}
+
+async function sendVolume(key) {
+  const device = activeDevice();
+  if (!device?.pairedHome || activeGrant()?.role !== 'room_owner'
+      || !['up', 'down', 'mute'].includes(key)) return;
+  const epoch = roomEpoch;
+  try {
+    await api.requestVolume(device.id, key);
+  } catch (error) {
+    if (epoch !== roomEpoch || error?.status === 429) return;
+    state.powerNote = 'remote.volumeFailed';
+    if (state.screen === 'remote') patchRemoteLive();
+    window.setTimeout(() => {
+      if (epoch !== roomEpoch || state.powerNote !== 'remote.volumeFailed') return;
+      state.powerNote = null;
+      if (state.screen === 'remote') patchRemoteLive();
+    }, 4500);
+  }
+}
+
+async function goHome(mode, packageId = null) {
+  const device = activeDevice();
+  const grant = activeGrant(device);
+  if (!mode || state.homeBusy || homeMode(grant, device) !== mode) return;
+  const epoch = roomEpoch;
+  const current = () => epoch === roomEpoch && state.screen === 'remote' &&
+    state.gate === 'session' && activeDevice()?.id === device.id &&
+    activeGrant()?.grantId === grant.grantId;
+  state.homeBusy = true;
+  state.homeError = false;
+  patchRemoteLive();
+  try {
+    await api.requestHome(device.id, mode);
+    const deadline = Date.now() + 10000;
+    while (current() && Date.now() < deadline) {
+      await sleep(550);
+      if (!current()) return;
+      await loadDevices({ silent: true });
+      if (!current()) return;
+      if (!deriveRoomStatus(activeDevice()).canControl) continue;
+      await loadAppCatalog(device.id, { force: true, silent: true });
+      if (!current()) return;
+      state.homeBusy = false;
+      if (packageId && deriveRoomStatus(activeDevice()).canControl) handleAppOpen(packageId);
+      return;
+    }
+    if (current()) state.homeError = true;
+  } catch {
+    if (current()) state.homeError = true;
+  } finally {
+    if (epoch === roomEpoch) {
+      state.homeBusy = false;
+      if (current()) patchRemoteLive();
+    }
+  }
+}
+
 function handleAppOpen(packageId) {
   if (typeof packageId !== 'string' || !packageId) return;
   const device = activeDevice();
   const grant = activeGrant(device);
   if (!device || !grant) return;
   const catalog = state.appCatalogs[device.id];
+  if (state.homeBusy || state.appsBusy) return;
+  if (homeMode(grant, device) === 'home' && catalog?.status === 'ready'
+      && catalog.apps.some((entry) => entry.packageId === packageId)) {
+    goHome('home', packageId);
+    return;
+  }
   if (!canRequestAppOpen(grant, device, catalog, packageId, { busy: state.appsBusy })) return;
   if (commandQueue.length >= 12) return;
   state.appsBusy = true;
@@ -3550,9 +3655,21 @@ app.addEventListener('click', (event) => {
     case 'pair-retry-session':
       finishApprovedPairing();
       break;
+    case 'sleep-tv':
+      sleepTv();
+      break;
+    case 'volume':
+      sendVolume(target.getAttribute('data-volume'));
+      break;
+    case 'go-home':
+      goHome(homeMode(activeGrant(), activeDevice()));
+      break;
     case 'room-select': {
       const id = target.getAttribute('data-device-id');
-      if (id) selectRoom(id);
+      if (id) {
+        selectRoom(id);
+        if (target.dataset.wake === 'true') goHome('wake');
+      }
       break;
     }
     case 'switch-room':

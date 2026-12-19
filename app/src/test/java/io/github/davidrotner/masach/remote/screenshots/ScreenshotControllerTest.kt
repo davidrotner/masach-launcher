@@ -84,6 +84,17 @@ class ScreenshotControllerTest {
         filterIsInstance<ScreenshotEffect.Feedback>().any { it.sent == sent }
 
     @Test
+    fun pairedOwnerCapturesCleanHomeWithoutApprovalOnlyWhenEnabled() {
+        val direct = request().copy(approvalMode = ScreenshotContract.OWNER_MODE)
+        val ctx = context(capability = ScreenshotCapability(supported = true, requiresPhysicalApprovalPerCapture = false))
+        val effects = ScreenshotController().handleRequest(direct, t0, ctx)
+        assertTrue(effects.single() is ScreenshotEffect.StartCapture)
+        assertNull(ScreenshotController().handleRequest(direct, t0, context()).startCapture())
+        assertNull(ScreenshotController().handleRequest(direct, t0, ctx.copy(protectedContent = true)).startCapture())
+        assertNull(ScreenshotController().handleRequest(direct, t0, ctx.copy(externalAppForeground = true)).startCapture())
+    }
+
+    @Test
     fun defaultRejectRequiresFreshPhysicalOkPerRequestAndNoCaptureBeforeApproval() {
         val controller = ScreenshotController()
         val ctx = context()

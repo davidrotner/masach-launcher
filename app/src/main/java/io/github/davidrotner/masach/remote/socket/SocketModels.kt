@@ -191,7 +191,6 @@ data class TvHomeScreenshotCapabilities(
         require(maxBytes in 1..ScreenshotContract.MAX_BYTES) { "maxBytes" }
         require(maxWidth in 1..ScreenshotContract.MAX_DIMENSION) { "maxWidth" }
         require(maxHeight in 1..ScreenshotContract.MAX_DIMENSION) { "maxHeight" }
-        require(requiresPhysicalApprovalPerCapture) { "per-capture physical approval required" }
         require(homeWindowOnly) { "home window only required" }
     }
 }

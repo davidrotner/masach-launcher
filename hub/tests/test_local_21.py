@@ -300,6 +300,24 @@ class LocalFieldTypingTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(err["error"]["code"], "no_live_connection")
 
 
+class FragmentedUploadTest(unittest.IsolatedAsyncioTestCase):
+    async def test_read_fragments_and_enforce_total_limit(self):
+        from types import SimpleNamespace
+        from hub.web import read_json
+        from hub.util import ApiError
+
+        async def fragments(_):
+            yield b'{"a":'
+            yield b'123}'
+
+        req = SimpleNamespace(headers={"Content-Type": "application/json"},
+                              content=SimpleNamespace(iter_chunked=fragments))
+        self.assertEqual(await read_json(req, max_bytes=9), {"a": 123})
+        with self.assertRaises(ApiError) as error:
+            await read_json(req, max_bytes=8)
+        self.assertEqual(error.exception.status, 413)
+
+
 class ScreenshotFlowTest(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self) -> None:
         self.env = HubEnv(timing=Timing(
@@ -337,6 +355,13 @@ class ScreenshotFlowTest(unittest.IsolatedAsyncioTestCase):
         return await self.env.request(
             "POST", f"/v1/tv/screenshots/{request_id}", ssl_ctx=tv["ssl"], json_body=body
         )
+
+    async def test_direct_owner_preview_negotiated_from_tv_capability(self):
+        self.caps["homeScreenshot"]["requiresPhysicalApprovalPerCapture"] = False
+        ws = await self.env.open_tv_ws(self.tv, capabilities=self.caps, state_revision=4)
+        status, body, *_ = await self.request_shot(self.owner, self.tv["device_id"], "shot_direct_0001")
+        self.assertEqual(status, 202, body)
+        self.assertEqual((await ws.receive_json(timeout=2))["approvalMode"], "paired_owner")
 
     async def test_owner_physical_capture_upload_single_delivery_and_mixed_permissions(self) -> None:
         env = self.env

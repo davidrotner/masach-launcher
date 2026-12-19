@@ -414,6 +414,18 @@ export function createApi({
       });
     },
 
+    requestHome(deviceId, mode) {
+      return request(`/v1/devices/${encodeURIComponent(deviceId)}/home`, {
+        method: 'POST', csrf: true, body: { mode },
+      });
+    },
+
+    requestVolume(deviceId, key) {
+      return request(`/v1/devices/${encodeURIComponent(deviceId)}/volume`, {
+        method: 'POST', csrf: true, body: { key },
+      });
+    },
+
     getAppCatalog(deviceId) {
       return request(`/v1/devices/${encodeURIComponent(deviceId)}/apps`);
     },

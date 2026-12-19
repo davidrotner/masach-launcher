@@ -8,6 +8,7 @@ import java.time.Instant
 /** Frozen 2.1 approved Home-only screenshot bounds from contracts/LOCAL-2.1.md. */
 object ScreenshotContract {
     const val PROTOCOL_VERSION = "1.0"
+    const val OWNER_MODE = "paired_owner"
     const val APPROVAL_MODE = "physical_remote_per_capture"
     const val CAPTURE_SCOPE = "masach_home_window"
     const val FORMAT = "png"
@@ -108,7 +109,7 @@ data class ScreenshotRequest(
         require(SocketIds.isOpaque(targetInstanceId)) { "targetInstanceId" }
         require(SocketIds.isOpaque(requestId)) { "requestId" }
         require(SocketIds.isOpaque(grantId)) { "grantId" }
-        require(approvalMode == ScreenshotContract.APPROVAL_MODE) { "approvalMode" }
+        require(approvalMode == ScreenshotContract.APPROVAL_MODE || approvalMode == ScreenshotContract.OWNER_MODE) { "approvalMode" }
         require(captureScope == ScreenshotContract.CAPTURE_SCOPE) { "captureScope" }
         require(format == ScreenshotContract.FORMAT) { "format" }
         require(maxBytes in 1..ScreenshotContract.MAX_BYTES) { "maxBytes" }

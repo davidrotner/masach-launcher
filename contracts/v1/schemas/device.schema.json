@@ -146,6 +146,7 @@
         },
         "capabilities": {"$ref": "common.schema.json#/$defs/DeviceCapabilities"},
         "revision": {"type": "integer", "minimum": 0},
+        "pairedHome": {"type": "boolean"},
         "access": {"$ref": "#/$defs/DeviceAccess"}
       },
       "additionalProperties": true

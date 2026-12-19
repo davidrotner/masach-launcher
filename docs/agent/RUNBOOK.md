@@ -1,5 +1,9 @@
 # RUNBOOK — בנייה מקומית
 
+[מפת הפרויקט](README.md) · [בדיקות הפצה](../spec/RELEASE-CHECKS.md) · [שחזור חתימה](../spec/SIGNING-RECOVERY.md)
+
+לפני עבודה בדקו את הענף ואת הפער מול הגרסה הציבורית. לאחר שחרור עדכנו את [מצב הגרסאות](CURRENT_STATE.md) ואת [יומן השינויים](../CHANGELOG.md). התקנה על מכשיר דורשת אימות נפרד.
+
 ## דרישות
 
 - **JDK מלא 17 או 21** עם `java`, `javac` ו-`jlink`. JRE בלבד (למשל ברירת המחדל של Host) אינו מספיק: Gradle נופל על `jlink` חסר או על `compileDebugJavaWithJavac`.
