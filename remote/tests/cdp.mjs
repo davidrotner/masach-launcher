@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-export async function launchChrome({ headless = true } = {}) {
+export async function launchChrome({ headless = true, extraArgs = [] } = {}) {
   const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'masach-chrome-'));
   const chromeBin = process.env.CHROME_BIN || 'google-chrome';
   const args = [
@@ -25,6 +25,7 @@ export async function launchChrome({ headless = true } = {}) {
     '--remote-debugging-port=0',
     `--user-data-dir=${userDataDir}`,
     ...(headless ? ['--headless=new'] : []),
+    ...extraArgs,
     'about:blank',
   ];
   const proc = spawn(chromeBin, args, { stdio: ['ignore', 'ignore', 'pipe'] });
