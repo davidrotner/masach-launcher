@@ -17,6 +17,15 @@ async function step(name, fn) {
     await fn();
     stepCount += 1;
     console.log(`ok ${stepCount} - ${name} (${Date.now() - started}ms)`);
+    if (QA_DIR && globalThis.qaPage) {
+      const qp = globalThis.qaPage;
+      const base = path.join(QA_DIR, `step-${String(stepCount).padStart(2, '0')}`);
+      await qp.evaluate('window.scrollTo(0, 0)');
+      await qp.screenshot(`${base}-top.png`).catch(() => {});
+      await qp.evaluate('window.scrollTo(0, document.documentElement.scrollHeight)');
+      await qp.screenshot(`${base}-end.png`).catch(() => {});
+      await qp.evaluate('window.scrollTo(0, 0)');
+    }
   } catch (err) {
     console.error(`not ok - ${name}`);
     throw err;
@@ -38,6 +47,7 @@ async function main() {
   let page;
   try {
     page = await chrome.newPage();
+    globalThis.qaPage = page;
     await page.setViewport(390, 844, { mobile: true });
     await page.navigate(`${hub.url}/`);
     await page.waitFor('document.querySelector("[data-gate=pair-form]") !== null', { label: 'pair gate' });
@@ -156,7 +166,6 @@ async function main() {
       }))()`);
       assert.equal(view.h1, 'סלון');
       // 2.0 wheel layout: preview, link and typing live behind "more".
-      await page.evaluate('document.querySelector(".remote-more").open = true');
       assert.ok(await page.evaluate('document.querySelector("[data-slot=home-preview] #screenshot-request-btn").offsetWidth > 0'));
       assert.deepEqual(view.apps, [
         'com.example.synthetic.settings',

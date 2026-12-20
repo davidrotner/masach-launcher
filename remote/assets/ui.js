@@ -994,10 +994,14 @@ function renderMediaCard(state, device, grant) {
       ${policy.allowVideo ? `<p class="help" data-slot="media-video-limits">${esc(t(lang, 'media.videoLimits'))}</p>` : ''}
       <p class="help">${esc(t(lang, 'media.heicNote'))} ${policy.allowVideo ? '' : esc(t(lang, 'media.videoNote'))}</p>
       <form class="form" data-form="media" novalidate>
-        <label class="field-label" for="media-file-input">${esc(t(lang, pickLabelKey))}</label>
+        <span class="field-label" id="media-file-label">${esc(t(lang, pickLabelKey))}</span>
+        <label class="file-pick${canChoose ? '' : ' is-disabled'}" for="media-file-input">
+          <span class="file-pick__btn">${esc(t(lang, 'media.choose'))}</span>
+          <span class="file-pick__name">${esc(media.fileName || t(lang, 'media.noFile'))}</span>
         <input
+          aria-labelledby="media-file-label"
           id="media-file-input"
-          class="input input--file"
+          class="input--file file-pick__input"
           name="media"
           type="file"
           accept="${esc(acceptValue)}"
@@ -1009,6 +1013,7 @@ function renderMediaCard(state, device, grant) {
           data-focus-key="media-file-input"
           ${inputDisabled}
         >
+        </label>
         <p id="media-file-help" class="help">${esc(t(lang, pickHelpKey))}</p>
         <div class="actions">
           <button type="submit" id="media-send-btn" class="btn btn--primary btn--wide" data-focus-key="media-send" ${canSend ? '' : 'disabled'}>
@@ -1068,12 +1073,11 @@ function renderRemoteScreen(state, device, grant) {
       ${statusCard}
       ${canLoadApps(grant) ? renderAppsCard(state, device, grant, rs) : ''}
       ${renderDpad(state, device, grant, rs)}
-      <details class="remote-more">
-        <summary>${icon('send')}<span>${esc(t(lang, 'remote.more'))}</span></summary>
+      <div class="remote-extras">
         <div data-slot="home-preview">${renderScreenshotCard(state, device, grant, rs)}</div>
         ${renderLinkCard(state, device, grant, rs)}
         <div class="local-tools" data-slot="local-tools">${renderFieldTypingCard(state, device, grant, rs)}</div>
-      </details>
+      </div>
       ${renderTabs(state, device, grant, 'remote')}
     </section>`;
 }

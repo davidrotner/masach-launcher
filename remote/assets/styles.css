@@ -1398,3 +1398,16 @@ html, body { background: radial-gradient(120% 60% at 85% 0%, #3a3128 0%, #1d1b1a
 .app-btn__glyph { background: hsl(var(--tile-h, 30) 45% 32%); }
 
 .volume-row { margin-top: 9px; }
+
+/* Dock locked to the bottom of the viewport on every room screen. */
+.dock-tabs { position: fixed; inset-inline: 0; bottom: 0; margin: 0; z-index: 20; backdrop-filter: blur(12px); }
+.room-screen { padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px)); }
+.remote-extras { display: grid; gap: 16px; }
+.remote-extras > div:empty { display: none; }
+
+.file-pick { position: relative; display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 6px; border: 1px dashed rgba(231, 185, 133, 0.36); border-radius: 16px; background: rgba(231, 185, 133, 0.05); cursor: pointer; }
+.file-pick.is-disabled { cursor: not-allowed; opacity: .6; }
+.file-pick:focus-within { outline: 2px solid var(--focus); outline-offset: 3px; }
+.file-pick__btn { flex: none; min-height: 44px; display: grid; place-items: center; padding: 0 18px; border-radius: var(--radius-pill); background: linear-gradient(180deg, #fff4e4, #ecc79d); color: var(--apply-fg); font-weight: 500; font-size: .88rem; }
+.file-pick__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); }
+.file-pick__input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: inherit; }
